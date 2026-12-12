@@ -1,0 +1,20 @@
+# Archivos generados por Godot 4
+.godot/
+
+# Archivos de importación específicos de Android / Builds
+*.apk
+*.aab
+*.exe
+*.x86_64
+*.pck
+*.zip
+android/
+
+# Archivos de sistema operativo (Linux y Windows)
+.DS_Store
+Thumbs.db
+*~
+*.swp
+
+# Carpetas locales de herramientas de IA si no quieres compartirlas
+.aider*

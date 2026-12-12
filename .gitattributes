@@ -1,0 +1,10 @@
+* text=auto eol=lf
+*.tscn text eol=lf
+*.tres text eol=lf
+*.gd text eol=lf
+*.godot text eol=lf
+*.glb binary
+*.gltf text eol=lf
+*.png binary
+*.ogg binary
+*.wav binary

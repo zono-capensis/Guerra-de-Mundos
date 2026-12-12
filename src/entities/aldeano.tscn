@@ -31,8 +31,9 @@ mesh = SubResource("CapsuleMesh_cuerpo")
 surface_material_override/0 = SubResource("StandardMaterial3D_tunica")
 
 [node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
-path_desired_distance = 0.4
-target_desired_distance = 0.4
+path_desired_distance = 0.6
+target_desired_distance = 0.6
+path_height_offset = 0.5
 radius = 0.45
 height = 1.8
 

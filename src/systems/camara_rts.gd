@@ -1,7 +1,7 @@
 class_name CamaraRTS
 extends Node3D
 
-## Controlador de cámara elevada estilo RTS compatible con PC (ratón/WASD) y pantalla táctil.
+## Controlador de cámara elevada RTS: pan por WASD/flechas, botón central o 2 dedos; zoom por rueda o pellizco.
 
 @export_group("Movimiento")
 @export var velocidad_pan_teclado: float = 24.0
@@ -24,7 +24,9 @@ extends Node3D
 var _posicion_objetivo: Vector3 = Vector3.ZERO
 var _zoom_objetivo: float = 18.0
 var _zoom_actual: float = 18.0
+var _arrastrando_boton_central: bool = false
 var _toques_activos: Dictionary = {}
+var _centro_dos_dedos_previo: Vector2 = Vector2.ZERO
 var _distancia_pellizco_previa: float = 0.0
 
 
@@ -39,10 +41,8 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_procesar_teclado(delta)
-	var peso_movimiento: float = clampf(suavizado_movimiento * delta, 0.0, 1.0)
-	global_position = global_position.lerp(_posicion_objetivo, peso_movimiento)
-	var peso_zoom: float = clampf(suavizado_zoom * delta, 0.0, 1.0)
-	_zoom_actual = lerpf(_zoom_actual, _zoom_objetivo, peso_zoom)
+	global_position = global_position.lerp(_posicion_objetivo, clampf(suavizado_movimiento * delta, 0.0, 1.0))
+	_zoom_actual = lerpf(_zoom_actual, _zoom_objetivo, clampf(suavizado_zoom * delta, 0.0, 1.0))
 	_aplicar_transformacion_camara()
 
 
@@ -50,11 +50,13 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
 		_manejar_toque(event as InputEventScreenTouch)
 	elif event is InputEventScreenDrag:
-		_manejar_arrastre(event as InputEventScreenDrag)
+		_manejar_arrastre_tactil(event as InputEventScreenDrag)
 	elif event is InputEventMagnifyGesture:
 		_manejar_gesto_pellizco(event as InputEventMagnifyGesture)
 	elif event is InputEventMouseButton:
-		_manejar_rueda_raton(event as InputEventMouseButton)
+		_manejar_boton_raton(event as InputEventMouseButton)
+	elif event is InputEventMouseMotion:
+		_manejar_movimiento_raton(event as InputEventMouseMotion)
 
 
 func _procesar_teclado(delta: float) -> void:
@@ -71,9 +73,7 @@ func _procesar_teclado(delta: float) -> void:
 		return
 	entrada = entrada.normalized()
 	var factor_zoom: float = _zoom_actual / maxf(zoom_inicial, 1.0)
-	var derecha: Vector3 = _obtener_vector_derecha_plano()
-	var atras: Vector3 = _obtener_vector_atras_plano()
-	var desplazamiento: Vector3 = (derecha * entrada.x + atras * entrada.y)
+	var desplazamiento: Vector3 = _vector_derecha() * entrada.x + _vector_atras() * entrada.y
 	_posicion_objetivo += desplazamiento * (velocidad_pan_teclado * factor_zoom * delta)
 	_restringir_posicion_objetivo()
 
@@ -84,39 +84,36 @@ func _manejar_toque(evento: InputEventScreenTouch) -> void:
 	else:
 		_toques_activos.erase(evento.index)
 	if _toques_activos.size() == 2:
-		_distancia_pellizco_previa = _calcular_distancia_entre_toques()
+		_centro_dos_dedos_previo = _calcular_centro_dos_toques()
+		_distancia_pellizco_previa = _calcular_distancia_dos_toques()
 	else:
 		_distancia_pellizco_previa = 0.0
 
 
-func _manejar_arrastre(evento: InputEventScreenDrag) -> void:
+func _manejar_arrastre_tactil(evento: InputEventScreenDrag) -> void:
 	_toques_activos[evento.index] = evento.position
-	if _toques_activos.size() == 1:
-		var factor_zoom: float = _zoom_actual / maxf(zoom_inicial, 1.0)
-		var derecha: Vector3 = _obtener_vector_derecha_plano()
-		var atras: Vector3 = _obtener_vector_atras_plano()
-		_posicion_objetivo -= derecha * (evento.relative.x * sensibilidad_arrastre * factor_zoom)
-		_posicion_objetivo -= atras * (evento.relative.y * sensibilidad_arrastre * factor_zoom)
-		_restringir_posicion_objetivo()
-	elif _toques_activos.size() == 2:
-		var distancia_actual: float = _calcular_distancia_entre_toques()
+	if _toques_activos.size() == 2:
+		var centro_actual: Vector2 = _calcular_centro_dos_toques()
+		var distancia_actual: float = _calcular_distancia_dos_toques()
 		if _distancia_pellizco_previa > 0.0:
-			var delta_distancia: float = distancia_actual - _distancia_pellizco_previa
-			_zoom_objetivo = clampf(
-				_zoom_objetivo - delta_distancia * sensibilidad_pellizco,
-				zoom_minimo,
-				zoom_maximo
-			)
+			_aplicar_pan_pantalla(centro_actual - _centro_dos_dedos_previo)
+			var delta_dist: float = distancia_actual - _distancia_pellizco_previa
+			_zoom_objetivo = clampf(_zoom_objetivo - delta_dist * sensibilidad_pellizco, zoom_minimo, zoom_maximo)
+		_centro_dos_dedos_previo = centro_actual
 		_distancia_pellizco_previa = distancia_actual
+	elif evento.index == 1:
+		_aplicar_pan_pantalla(evento.relative)
 
 
 func _manejar_gesto_pellizco(evento: InputEventMagnifyGesture) -> void:
-	if evento.factor <= 0.0:
+	if evento.factor > 0.0:
+		_zoom_objetivo = clampf(_zoom_objetivo / evento.factor, zoom_minimo, zoom_maximo)
+
+
+func _manejar_boton_raton(evento: InputEventMouseButton) -> void:
+	if evento.button_index == MOUSE_BUTTON_MIDDLE:
+		_arrastrando_boton_central = evento.pressed
 		return
-	_zoom_objetivo = clampf(_zoom_objetivo / evento.factor, zoom_minimo, zoom_maximo)
-
-
-func _manejar_rueda_raton(evento: InputEventMouseButton) -> void:
 	if not evento.pressed:
 		return
 	if evento.button_index == MOUSE_BUTTON_WHEEL_UP:
@@ -125,21 +122,34 @@ func _manejar_rueda_raton(evento: InputEventMouseButton) -> void:
 		_zoom_objetivo = clampf(_zoom_objetivo + paso_zoom_rueda, zoom_minimo, zoom_maximo)
 
 
-func _calcular_distancia_entre_toques() -> float:
+func _manejar_movimiento_raton(evento: InputEventMouseMotion) -> void:
+	if _arrastrando_boton_central:
+		_aplicar_pan_pantalla(evento.relative)
+
+
+func _aplicar_pan_pantalla(delta_pantalla: Vector2) -> void:
+	var factor_zoom: float = _zoom_actual / maxf(zoom_inicial, 1.0)
+	_posicion_objetivo -= _vector_derecha() * (delta_pantalla.x * sensibilidad_arrastre * factor_zoom)
+	_posicion_objetivo -= _vector_atras() * (delta_pantalla.y * sensibilidad_arrastre * factor_zoom)
+	_restringir_posicion_objetivo()
+
+
+func _calcular_centro_dos_toques() -> Vector2:
 	var valores: Array = _toques_activos.values()
-	if valores.size() < 2:
-		return 0.0
-	var p1: Vector2 = valores[0] as Vector2
-	var p2: Vector2 = valores[1] as Vector2
-	return p1.distance_to(p2)
+	return ((valores[0] as Vector2) + (valores[1] as Vector2)) * 0.5 if valores.size() >= 2 else Vector2.ZERO
 
 
-func _obtener_vector_derecha_plano() -> Vector3:
+func _calcular_distancia_dos_toques() -> float:
+	var valores: Array = _toques_activos.values()
+	return (valores[0] as Vector2).distance_to(valores[1] as Vector2) if valores.size() >= 2 else 0.0
+
+
+func _vector_derecha() -> Vector3:
 	var v: Vector3 = Vector3(global_transform.basis.x.x, 0.0, global_transform.basis.x.z)
 	return v.normalized() if v.length_squared() > 0.0 else Vector3.RIGHT
 
 
-func _obtener_vector_atras_plano() -> Vector3:
+func _vector_atras() -> Vector3:
 	var v: Vector3 = Vector3(global_transform.basis.z.x, 0.0, global_transform.basis.z.z)
 	return v.normalized() if v.length_squared() > 0.0 else Vector3.BACK
 

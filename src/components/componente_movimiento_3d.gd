@@ -1,13 +1,14 @@
 class_name ComponenteMovimiento3D
 extends Node
 
-## Componente reutilizable de movimiento 3D sobre NavigationMesh para entidades CharacterBody3D.
+## Componente reutilizable de movimiento 3D sobre NavigationMesh controlado por CommandBus.
 
 signal destino_alcanzado()
 
 @export var velocidad_movimiento: float = 5.5
 @export var velocidad_rotacion: float = 10.0
 @export var gravedad: float = 20.0
+@export var separacion_formacion: float = 1.6
 @export var agente_navegacion: NavigationAgent3D
 
 var _cuerpo: CharacterBody3D = null
@@ -18,6 +19,13 @@ func _ready() -> void:
 	_cuerpo = get_parent() as CharacterBody3D
 	if agente_navegacion == null and _cuerpo != null:
 		agente_navegacion = _cuerpo.get_node_or_null("NavigationAgent3D") as NavigationAgent3D
+	if CommandBus != null:
+		CommandBus.orden_mover_emitida.connect(_al_recibir_orden_mover)
+
+
+func _exit_tree() -> void:
+	if CommandBus != null and CommandBus.orden_mover_emitida.is_connected(_al_recibir_orden_mover):
+		CommandBus.orden_mover_emitida.disconnect(_al_recibir_orden_mover)
 
 
 func _physics_process(delta: float) -> void:
@@ -48,6 +56,28 @@ func detener() -> void:
 
 func esta_en_movimiento() -> bool:
 	return _moviendose
+
+
+func _al_recibir_orden_mover(orden: OrdenMover) -> void:
+	if orden == null or _cuerpo == null:
+		return
+	var indice: int = orden.unidades.find(_cuerpo)
+	if indice == -1:
+		return
+	var destino_final: Vector3 = _calcular_destino_formacion(
+		orden.destino,
+		indice,
+		orden.unidades.size()
+	)
+	establecer_destino(destino_final)
+
+
+func _calcular_destino_formacion(centro: Vector3, indice: int, total: int) -> Vector3:
+	if total <= 1:
+		return centro
+	var angulo: float = (TAU / float(total)) * float(indice)
+	var radio: float = separacion_formacion
+	return centro + Vector3(cos(angulo) * radio, 0.0, sin(angulo) * radio)
 
 
 func _aplicar_gravedad(delta: float) -> void:

@@ -22,13 +22,3 @@ func obtener_componente_movimiento() -> ComponenteMovimiento3D:
 
 func obtener_agente_navegacion() -> NavigationAgent3D:
 	return _agente_navegacion
-
-
-func mover_a(destino: Vector3) -> void:
-	if _componente_movimiento != null:
-		_componente_movimiento.establecer_destino(destino)
-
-
-func detener() -> void:
-	if _componente_movimiento != null:
-		_componente_movimiento.detener()

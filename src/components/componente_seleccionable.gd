@@ -3,6 +3,8 @@ extends Node3D
 
 ## Gestiona el estado de selección y el indicador visual en el suelo para su entidad padre.
 
+const GRUPO_SELECCIONABLES: StringName = &"componentes_seleccionables"
+
 @export var seleccionado_inicialmente: bool = false
 
 @onready var _aro_seleccion: MeshInstance3D = $AroSeleccion as MeshInstance3D
@@ -13,11 +15,21 @@ var _entidad_padre: Node3D = null
 
 func _ready() -> void:
 	_entidad_padre = get_parent() as Node3D
+	add_to_group(GRUPO_SELECCIONABLES)
 	_actualizar_visual()
 	if EventBus != null:
 		EventBus.seleccion_limpiada.connect(_al_limpiar_seleccion)
 	if seleccionado_inicialmente:
 		seleccionar()
+
+
+func _exit_tree() -> void:
+	if EventBus != null and EventBus.seleccion_limpiada.is_connected(_al_limpiar_seleccion):
+		EventBus.seleccion_limpiada.disconnect(_al_limpiar_seleccion)
+
+
+func obtener_entidad_padre() -> Node3D:
+	return _entidad_padre
 
 
 func esta_seleccionado() -> bool:

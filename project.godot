@@ -19,6 +19,7 @@ config/icon="res://icon.svg"
 
 EventBus="*res://src/autoload/event_bus.gd"
 CommandBus="*res://src/autoload/command_bus.gd"
+ResourceManager="*res://src/autoload/resource_manager.gd"
 
 [display]
 

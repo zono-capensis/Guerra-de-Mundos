@@ -1,0 +1,50 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://src/components/componente_recurso.gd" id="1_recurso"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_mina"]
+size = Vector3(1.8, 1.6, 1.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_roca"]
+size = Vector3(1.8, 1.3, 1.6)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_roca"]
+albedo_color = Color(0.42, 0.43, 0.45, 1)
+roughness = 0.92
+
+[sub_resource type="BoxMesh" id="BoxMesh_veta"]
+size = Vector3(0.75, 0.65, 0.75)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_oro"]
+albedo_color = Color(0.95, 0.78, 0.16, 1)
+metallic = 0.6
+roughness = 0.35
+
+[node name="MinaOro" type="StaticBody3D" groups=["recurso_recolectable"]]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("BoxShape3D_mina")
+
+[node name="RocaBase" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
+mesh = SubResource("BoxMesh_roca")
+surface_material_override/0 = SubResource("StandardMaterial3D_roca")
+
+[node name="VetaOro1" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.866025, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866025, 0.45, 1.15, 0.35)
+mesh = SubResource("BoxMesh_veta")
+surface_material_override/0 = SubResource("StandardMaterial3D_oro")
+
+[node name="VetaOro2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.866025, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866025, -0.45, 1.0, -0.25)
+mesh = SubResource("BoxMesh_veta")
+surface_material_override/0 = SubResource("StandardMaterial3D_oro")
+
+[node name="ComponenteRecurso" type="Node" parent="."]
+script = ExtResource("1_recurso")
+tipo_recurso = 2
+cantidad_actual = 300
+cantidad_por_ciclo = 2
+tiempo_por_ciclo = 1.5
+radio_interaccion = 2.4

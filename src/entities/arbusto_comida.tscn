@@ -1,0 +1,61 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://src/components/componente_recurso.gd" id="1_recurso"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_arbusto"]
+height = 1.4
+radius = 0.75
+
+[sub_resource type="SphereMesh" id="SphereMesh_follaje"]
+radius = 0.75
+height = 1.1
+radial_segments = 10
+rings = 5
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_follaje"]
+albedo_color = Color(0.22, 0.56, 0.24, 1)
+roughness = 0.9
+
+[sub_resource type="SphereMesh" id="SphereMesh_baya"]
+radius = 0.16
+height = 0.32
+radial_segments = 6
+rings = 4
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_baya"]
+albedo_color = Color(0.86, 0.16, 0.18, 1)
+roughness = 0.5
+
+[node name="ArbustoComida" type="StaticBody3D" groups=["recurso_recolectable"]]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("CylinderShape3D_arbusto")
+
+[node name="Follaje" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+mesh = SubResource("SphereMesh_follaje")
+surface_material_override/0 = SubResource("StandardMaterial3D_follaje")
+
+[node name="Baya1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0.85, 0.3)
+mesh = SubResource("SphereMesh_baya")
+surface_material_override/0 = SubResource("StandardMaterial3D_baya")
+
+[node name="Baya2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 0.8, 0.35)
+mesh = SubResource("SphereMesh_baya")
+surface_material_override/0 = SubResource("StandardMaterial3D_baya")
+
+[node name="Baya3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, 1.0, -0.35)
+mesh = SubResource("SphereMesh_baya")
+surface_material_override/0 = SubResource("StandardMaterial3D_baya")
+
+[node name="ComponenteRecurso" type="Node" parent="."]
+script = ExtResource("1_recurso")
+tipo_recurso = 0
+cantidad_actual = 120
+cantidad_por_ciclo = 2
+tiempo_por_ciclo = 1.5
+radio_interaccion = 2.2

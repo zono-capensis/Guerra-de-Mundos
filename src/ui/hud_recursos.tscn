@@ -1,0 +1,120 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/ui/hud_recursos.gd" id="1_hud"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_barra"]
+bg_color = Color(0.08, 0.1, 0.12, 0.72)
+border_width_bottom = 2
+border_color = Color(0.76, 0.65, 0.36, 0.65)
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="HudRecursos" type="CanvasLayer"]
+layer = 10
+script = ExtResource("1_hud")
+
+[node name="RaizSuperior" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 56.0
+grow_horizontal = 2
+mouse_filter = 2
+
+[node name="PanelBarra" type="PanelContainer" parent="RaizSuperior"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -330.0
+offset_right = 330.0
+offset_bottom = 48.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_barra")
+
+[node name="Margen" type="MarginContainer" parent="RaizSuperior/PanelBarra"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 8
+
+[node name="ContenedorRecursos" type="HBoxContainer" parent="RaizSuperior/PanelBarra/Margen"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="ItemComida" type="HBoxContainer" parent="RaizSuperior/PanelBarra/Margen/ContenedorRecursos"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="ColorComida" type="ColorRect" parent="RaizSuperior/PanelBarra/Margen/ContenedorRecursos/ItemComida"]
+custom_minimum_size = Vector2(14, 14)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+color = Color(0.88, 0.28, 0.25, 1)
+
+[node name="LabelComida" type="Label" parent="RaizSuperior/PanelBarra/Margen/ContenedorRecursos/ItemComida"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 18
+text = "Comida: 200"
+
+[node name="ItemMadera" type="HBoxContainer" parent="RaizSuperior/PanelBarra/Margen/ContenedorRecursos"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="ColorMadera" type="ColorRect" parent="RaizSuperior/PanelBarra/Margen/ContenedorRecursos/ItemMadera"]
+custom_minimum_size = Vector2(14, 14)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+color = Color(0.58, 0.37, 0.18, 1)
+
+[node name="LabelMadera" type="Label" parent="RaizSuperior/PanelBarra/Margen/ContenedorRecursos/ItemMadera"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 18
+text = "Madera: 200"
+
+[node name="ItemOro" type="HBoxContainer" parent="RaizSuperior/PanelBarra/Margen/ContenedorRecursos"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="ColorOro" type="ColorRect" parent="RaizSuperior/PanelBarra/Margen/ContenedorRecursos/ItemOro"]
+custom_minimum_size = Vector2(14, 14)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+color = Color(0.95, 0.78, 0.18, 1)
+
+[node name="LabelOro" type="Label" parent="RaizSuperior/PanelBarra/Margen/ContenedorRecursos/ItemOro"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 18
+text = "Oro: 100"
+
+[node name="ItemPrestigio" type="HBoxContainer" parent="RaizSuperior/PanelBarra/Margen/ContenedorRecursos"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="ColorPrestigio" type="ColorRect" parent="RaizSuperior/PanelBarra/Margen/ContenedorRecursos/ItemPrestigio"]
+custom_minimum_size = Vector2(14, 14)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+color = Color(0.62, 0.38, 0.92, 1)
+
+[node name="LabelPrestigio" type="Label" parent="RaizSuperior/PanelBarra/Margen/ContenedorRecursos/ItemPrestigio"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 18
+text = "Prestigio: 0"

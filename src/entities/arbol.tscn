@@ -1,0 +1,51 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://src/components/componente_recurso.gd" id="1_recurso"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_tronco"]
+height = 3.0
+radius = 0.65
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_tronco"]
+top_radius = 0.22
+bottom_radius = 0.32
+height = 1.6
+radial_segments = 8
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tronco"]
+albedo_color = Color(0.45, 0.28, 0.14, 1)
+roughness = 0.92
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_copa"]
+top_radius = 0.05
+bottom_radius = 1.1
+height = 2.2
+radial_segments = 8
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_copa"]
+albedo_color = Color(0.18, 0.48, 0.2, 1)
+roughness = 0.88
+
+[node name="Arbol" type="StaticBody3D" groups=["recurso_recolectable"]]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+shape = SubResource("CylinderShape3D_tronco")
+
+[node name="Tronco" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+mesh = SubResource("CylinderMesh_tronco")
+surface_material_override/0 = SubResource("StandardMaterial3D_tronco")
+
+[node name="Copa" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3, 0)
+mesh = SubResource("CylinderMesh_copa")
+surface_material_override/0 = SubResource("StandardMaterial3D_copa")
+
+[node name="ComponenteRecurso" type="Node" parent="."]
+script = ExtResource("1_recurso")
+tipo_recurso = 1
+cantidad_actual = 150
+cantidad_por_ciclo = 2
+tiempo_por_ciclo = 1.5
+radio_interaccion = 2.2

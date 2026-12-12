@@ -1,10 +1,15 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://src/systems/inicializador_navegacion.gd" id="1_nav_init"]
 [ext_resource type="Script" path="res://src/systems/camara_rts.gd" id="2_camara_rts"]
 [ext_resource type="PackedScene" path="res://src/entities/aldeano.tscn" id="3_aldeano"]
 [ext_resource type="Script" path="res://src/systems/sistema_seleccion.gd" id="4_seleccion"]
 [ext_resource type="Script" path="res://src/ui/rectangulo_seleccion.gd" id="5_rectangulo"]
+[ext_resource type="PackedScene" path="res://src/ui/hud_recursos.tscn" id="6_hud_recursos"]
+[ext_resource type="PackedScene" path="res://src/entities/centro_urbano.tscn" id="7_centro_urbano"]
+[ext_resource type="PackedScene" path="res://src/entities/arbol.tscn" id="8_arbol"]
+[ext_resource type="PackedScene" path="res://src/entities/mina_oro.tscn" id="9_mina_oro"]
+[ext_resource type="PackedScene" path="res://src/entities/arbusto_comida.tscn" id="10_arbusto"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_cielo"]
 sky_top_color = Color(0.28, 0.56, 0.88, 1)
@@ -63,6 +68,37 @@ shape = SubResource("BoxShape3D_terreno")
 mesh = SubResource("PlaneMesh_terreno")
 surface_material_override/0 = SubResource("StandardMaterial3D_terreno")
 
+[node name="Edificios" type="Node3D" parent="NavigationRegion3D"]
+
+[node name="CentroUrbano" parent="NavigationRegion3D/Edificios" instance=ExtResource("7_centro_urbano")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4)
+
+[node name="Recursos" type="Node3D" parent="NavigationRegion3D"]
+
+[node name="Arbol1" parent="NavigationRegion3D/Recursos" instance=ExtResource("8_arbol")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, -3)
+
+[node name="Arbol2" parent="NavigationRegion3D/Recursos" instance=ExtResource("8_arbol")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.5, 0, -6)
+
+[node name="Arbol3" parent="NavigationRegion3D/Recursos" instance=ExtResource("8_arbol")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 0, -7.5)
+
+[node name="MinaOro1" parent="NavigationRegion3D/Recursos" instance=ExtResource("9_mina_oro")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, -4)
+
+[node name="MinaOro2" parent="NavigationRegion3D/Recursos" instance=ExtResource("9_mina_oro")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 0, -7.5)
+
+[node name="ArbustoComida1" parent="NavigationRegion3D/Recursos" instance=ExtResource("10_arbusto")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, 5)
+
+[node name="ArbustoComida2" parent="NavigationRegion3D/Recursos" instance=ExtResource("10_arbusto")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0, 7)
+
+[node name="ArbustoComida3" parent="NavigationRegion3D/Recursos" instance=ExtResource("10_arbusto")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, 4.5)
+
 [node name="CamaraRTS" type="Node3D" parent="."]
 script = ExtResource("2_camara_rts")
 
@@ -87,13 +123,15 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("5_rectangulo")
 
+[node name="HudRecursos" parent="." instance=ExtResource("6_hud_recursos")]
+
 [node name="Unidades" type="Node3D" parent="."]
 
 [node name="Aldeano1" parent="Unidades" instance=ExtResource("3_aldeano")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, 2.5)
 
 [node name="Aldeano2" parent="Unidades" instance=ExtResource("3_aldeano")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3)
 
 [node name="Aldeano3" parent="Unidades" instance=ExtResource("3_aldeano")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 2.5)

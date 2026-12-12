@@ -1,0 +1,74 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://src/systems/inicializador_navegacion.gd" id="1_nav_init"]
+[ext_resource type="Script" path="res://src/systems/camara_rts.gd" id="2_camara_rts"]
+[ext_resource type="PackedScene" path="res://src/entities/aldeano.tscn" id="3_aldeano"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_cielo"]
+sky_top_color = Color(0.28, 0.56, 0.88, 1)
+sky_horizon_color = Color(0.68, 0.78, 0.88, 1)
+ground_bottom_color = Color(0.22, 0.26, 0.2, 1)
+ground_horizon_color = Color(0.58, 0.64, 0.56, 1)
+
+[sub_resource type="Sky" id="Sky_entorno"]
+sky_material = SubResource("ProceduralSkyMaterial_cielo")
+
+[sub_resource type="Environment" id="Environment_entorno"]
+background_mode = 2
+sky = SubResource("Sky_entorno")
+ambient_light_source = 3
+ambient_light_sky_contribution = 0.85
+tonemap_mode = 2
+
+[sub_resource type="NavigationMesh" id="NavigationMesh_terreno"]
+geometry_parsed_geometry_type = 1
+agent_height = 2.0
+agent_radius = 0.5
+agent_max_climb = 0.25
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_terreno"]
+size = Vector3(120, 1, 120)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_terreno"]
+size = Vector2(120, 120)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_terreno"]
+albedo_color = Color(0.37, 0.53, 0.29, 1)
+roughness = 0.92
+
+[node name="MapaPrueba" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_entorno")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.819152, -0.439385, 0.368688, 0, 0.642788, 0.766044, -0.573576, -0.627507, 0.526541, 0, 20, 0)
+light_color = Color(1, 0.97, 0.9, 1)
+light_energy = 1.15
+shadow_enabled = true
+
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]
+navigation_mesh = SubResource("NavigationMesh_terreno")
+script = ExtResource("1_nav_init")
+
+[node name="Terreno" type="StaticBody3D" parent="NavigationRegion3D"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationRegion3D/Terreno"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+shape = SubResource("BoxShape3D_terreno")
+
+[node name="MallaTerreno" type="MeshInstance3D" parent="NavigationRegion3D/Terreno"]
+mesh = SubResource("PlaneMesh_terreno")
+surface_material_override/0 = SubResource("StandardMaterial3D_terreno")
+
+[node name="CamaraRTS" type="Node3D" parent="."]
+script = ExtResource("2_camara_rts")
+
+[node name="Camera3D" type="Camera3D" parent="CamaraRTS"]
+transform = Transform3D(1, 0, 0, 0, 0.615661, 0.788011, 0, -0.788011, 0.615661, 0, 14.1842, 11.0819)
+current = true
+fov = 50.0
+
+[node name="Unidades" type="Node3D" parent="."]
+
+[node name="Aldeano" parent="Unidades" instance=ExtResource("3_aldeano")]

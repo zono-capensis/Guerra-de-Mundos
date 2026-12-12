@@ -1,0 +1,44 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://src/entities/aldeano.gd" id="1_aldeano"]
+[ext_resource type="Script" path="res://src/components/componente_movimiento_3d.gd" id="2_movimiento"]
+[ext_resource type="PackedScene" path="res://src/components/componente_seleccionable.tscn" id="3_seleccionable"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_colision"]
+radius = 0.4
+height = 1.8
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_cuerpo"]
+radius = 0.4
+height = 1.8
+radial_segments = 12
+rings = 4
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tunica"]
+albedo_color = Color(0.22, 0.45, 0.78, 1)
+roughness = 0.8
+
+[node name="Aldeano" type="CharacterBody3D"]
+script = ExtResource("1_aldeano")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("CapsuleShape3D_colision")
+
+[node name="MallaProvisional" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+mesh = SubResource("CapsuleMesh_cuerpo")
+surface_material_override/0 = SubResource("StandardMaterial3D_tunica")
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
+path_desired_distance = 0.4
+target_desired_distance = 0.4
+radius = 0.45
+height = 1.8
+
+[node name="ComponenteMovimiento3D" type="Node" parent="." node_paths=PackedStringArray("agente_navegacion")]
+script = ExtResource("2_movimiento")
+agente_navegacion = NodePath("../NavigationAgent3D")
+
+[node name="ComponenteSeleccionable" parent="." instance=ExtResource("3_seleccionable")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)

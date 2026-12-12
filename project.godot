@@ -11,8 +11,14 @@ config_version=5
 [application]
 
 config/name="Guerra de Mundos"
+run/main_scene="res://levels/mapa_prueba.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
 config/icon="res://icon.svg"
+
+[autoload]
+
+EventBus="*res://src/autoload/event_bus.gd"
+CommandBus="*res://src/autoload/command_bus.gd"
 
 [display]
 

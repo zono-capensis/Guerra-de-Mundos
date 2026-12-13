@@ -39,6 +39,8 @@ height = 2.4
 radial_segments = 6
 
 [node name="Hoplita" type="CharacterBody3D"]
+collision_layer = 2
+collision_mask = 1
 script = ExtResource("1_unidad")
 ruta_datos_unidad = "res://data/units/hoplita.tres"
 
@@ -65,8 +67,10 @@ surface_material_override/0 = SubResource("StandardMaterial3D_bronce")
 path_desired_distance = 0.6
 target_desired_distance = 0.6
 path_height_offset = 0.5
-radius = 0.45
+avoidance_enabled = true
 height = 1.85
+radius = 0.55
+max_speed = 6.0
 
 [node name="ComponenteMovimiento3D" type="Node" parent="." node_paths=PackedStringArray("agente_navegacion")]
 script = ExtResource("2_movimiento")

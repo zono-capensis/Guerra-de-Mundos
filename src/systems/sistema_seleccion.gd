@@ -3,6 +3,8 @@ extends Node
 
 ## Gestiona selección individual/múltiple por rectángulo 2D y delega órdenes contextuales.
 
+const GRUPO_SELECCION: StringName = &"sistema_seleccion_activo"
+
 @export var umbral_arrastre_px: float = 12.0
 @export var distancia_raycast: float = 500.0
 @export var vista_rectangulo: RectanguloSeleccion
@@ -19,10 +21,10 @@ var _actual_toque: Vector2 = Vector2.ZERO
 
 
 func _ready() -> void:
+	add_to_group(GRUPO_SELECCION)
 	if EventBus != null:
 		EventBus.estado_modo_construccion_cambiado.connect(_al_cambiar_modo_construccion)
 		EventBus.estado_modo_decreto_cambiado.connect(_al_cambiar_modo_decreto)
-
 
 func _exit_tree() -> void:
 	if EventBus == null:

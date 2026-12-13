@@ -63,6 +63,8 @@ func _al_recibir_orden_recolectar(orden: OrdenRecolectar) -> void:
 	var comp: ComponenteRecurso = BuscadorEntornoRTS.buscar_componente_recurso(orden.objetivo_recurso)
 	if indice == -1 or comp == null or comp.esta_agotado():
 		return
+	if orden.objetivo_recurso == _nodo_recurso and (_estado == Estado.YENDO_A_RECURSO or _estado == Estado.RECOLECTANDO):
+		return
 	_indice_grupo = indice
 	_tipo_objetivo = comp.tipo_recurso
 	componente_inventario.preparar_para_tipo(_tipo_objetivo)
@@ -80,7 +82,6 @@ func _al_cancelar_por_otra_orden(orden: Resource) -> void:
 		_comp_recurso = null
 		_temporizador_ciclo = 0.0
 
-
 func _procesar_yendo_a_recurso() -> void:
 	if not _es_recurso_valido():
 		_manejar_recurso_perdido()
@@ -89,7 +90,6 @@ func _procesar_yendo_a_recurso() -> void:
 		componente_movimiento.detener()
 		_estado = Estado.RECOLECTANDO
 		_temporizador_ciclo = 0.0
-
 
 func _procesar_recolectando(delta: float) -> void:
 	if not _es_recurso_valido():
@@ -109,7 +109,6 @@ func _procesar_recolectando(delta: float) -> void:
 		_iniciar_entrega()
 	elif not _es_recurso_valido():
 		_manejar_recurso_perdido()
-
 
 func _procesar_yendo_a_entregar() -> void:
 	var equipo: int = maxi(BuscadorEntornoRTS.obtener_equipo(_cuerpo), 0)
@@ -158,12 +157,11 @@ func _manejar_recurso_perdido() -> void:
 
 
 func _buscar_siguiente_recurso() -> void:
-	var siguiente: Node3D = BuscadorEntornoRTS.buscar_recurso_cercano(get_tree(), _cuerpo.global_position, _tipo_objetivo)
+	var solo_explorados: bool = BuscadorEntornoRTS.obtener_equipo(_cuerpo) == 0
+	var siguiente: Node3D = BuscadorEntornoRTS.buscar_recurso_cercano(get_tree(), _cuerpo.global_position, _tipo_objetivo, solo_explorados)
 	var comp: ComponenteRecurso = BuscadorEntornoRTS.buscar_componente_recurso(siguiente)
-	if siguiente != null and comp != null:
-		_iniciar_viaje_a_recurso(siguiente, comp)
-	else:
-		_estado = Estado.INACTIVO
+	if siguiente != null and comp != null: _iniciar_viaje_a_recurso(siguiente, comp)
+	else: _estado = Estado.INACTIVO
 
 
 func _esta_en_rango(objetivo: Vector3, radio: float) -> bool:

@@ -5,6 +5,7 @@ extends Node
 
 @export var prestigio_por_ciclo_por_aldeano: int = 1
 @export var tiempo_por_ciclo: float = 2.0
+@export var tiempo_por_ciclo_pasivo: float = 4.0
 @export var capacidad_maxima_veneradores: int = 4
 @export var radio_veneracion: float = 3.8
 
@@ -35,9 +36,9 @@ func _physics_process(delta: float) -> void:
 
 func _procesar_pasivo(delta: float, cantidad_ciclo: int, equipo: int) -> void:
 	_acumulador_tiempo += delta
-	if _acumulador_tiempo < tiempo_por_ciclo:
+	if _acumulador_tiempo < tiempo_por_ciclo_pasivo:
 		return
-	_acumulador_tiempo -= tiempo_por_ciclo
+	_acumulador_tiempo -= tiempo_por_ciclo_pasivo
 	if cantidad_ciclo > 0 and ResourceManager != null:
 		ResourceManager.agregar_recurso(ResourceManager.TipoRecurso.PRESTIGIO, cantidad_ciclo, equipo)
 

@@ -39,8 +39,9 @@ mesh = SubResource("PrismMesh_techo")
 surface_material_override/0 = SubResource("StandardMaterial3D_techo")
 
 [node name="NavigationObstacle3D" type="NavigationObstacle3D" parent="."]
-radius = 2.1
+radius = 2.3
 height = 2.6
+avoidance_enabled = true
 
 [node name="ComponenteSalud" type="Node3D" parent="."]
 script = ExtResource("3_salud")

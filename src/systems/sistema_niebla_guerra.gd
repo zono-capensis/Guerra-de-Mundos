@@ -3,6 +3,7 @@ extends Node3D
 
 ## Niebla de Guerra ligera (Image + ImageTexture) compatible con renderizador Mobile y ocultación de enemigos.
 
+const GRUPO_NIEBLA: StringName = &"sistema_niebla_guerra"
 const ESTADO_NO_EXPLORADO: int = 0
 const ESTADO_PENUMBRA: int = 128
 const ESTADO_ACTIVA: int = 255
@@ -22,6 +23,7 @@ var _acumulador: float = 0.0
 
 
 func _ready() -> void:
+	add_to_group(GRUPO_NIEBLA)
 	_inicializar_textura_y_plano()
 	call_deferred("actualizar_niebla")
 
@@ -58,6 +60,18 @@ func obtener_estado_en_posicion(pos_mundo: Vector3) -> int:
 
 func esta_en_vision_activa(pos_mundo: Vector3) -> bool:
 	return obtener_estado_en_posicion(pos_mundo) == ESTADO_ACTIVA
+
+
+func es_posicion_explorada(posicion_mundo: Vector3) -> bool:
+	return obtener_estado_en_posicion(posicion_mundo) > ESTADO_NO_EXPLORADO
+
+
+func obtener_celdas_niebla() -> PackedByteArray:
+	return _celdas
+
+
+func obtener_tamano_mapa() -> Vector2:
+	return tamano_mapa
 
 
 func _inicializar_textura_y_plano() -> void:

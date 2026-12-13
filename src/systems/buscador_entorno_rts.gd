@@ -53,14 +53,24 @@ static func buscar_componente_investigacion(entidad: Node3D) -> ComponenteInvest
 	return _buscar_hijo_tipo(entidad, ComponenteInvestigacion) as ComponenteInvestigacion
 
 
-static func buscar_recurso_cercano(arbol: SceneTree, origen: Vector3, tipo_recurso: int) -> Node3D:
+static func buscar_recurso_cercano(
+	arbol: SceneTree,
+	origen: Vector3,
+	tipo_recurso: int,
+	solo_explorados: bool = false
+) -> Node3D:
 	if arbol == null:
 		return null
+	var niebla: SistemaNieblaGuerra = null
+	if solo_explorados:
+		niebla = arbol.get_first_node_in_group(SistemaNieblaGuerra.GRUPO_NIEBLA) as SistemaNieblaGuerra
 	var mejor: Node3D = null
 	var menor_dist_sq: float = INF
 	for nodo: Node in arbol.get_nodes_in_group(ComponenteRecurso.GRUPO_RECURSO_RECOLECTABLE):
 		var nodo_3d: Node3D = nodo as Node3D
 		if nodo_3d == null or nodo_3d.is_queued_for_deletion():
+			continue
+		if niebla != null and not niebla.es_posicion_explorada(nodo_3d.global_position):
 			continue
 		var comp: ComponenteRecurso = buscar_componente_recurso(nodo_3d)
 		if comp == null or comp.esta_agotado() or comp.tipo_recurso != tipo_recurso:

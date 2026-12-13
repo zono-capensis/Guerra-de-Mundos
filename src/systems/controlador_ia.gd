@@ -130,6 +130,7 @@ func _intentar_iniciar_obra(centro: CentroUrbano, datos: DatosEdificio) -> bool:
 	padre.add_child(obra)
 	obra.global_position = ubicacion["posicion"] as Vector3
 	obra.configurar(datos, equipo_id)
+	InicializadorNavegacion.solicitar_rehorneado_activo(get_tree())
 	CommandBus.emitir_orden_construir(constructores, obra, equipo_id)
 	return true
 

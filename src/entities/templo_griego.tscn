@@ -80,8 +80,9 @@ mesh = SubResource("PrismMesh_fronton")
 surface_material_override/0 = SubResource("StandardMaterial3D_dorado")
 
 [node name="NavigationObstacle3D" type="NavigationObstacle3D" parent="."]
-radius = 3.0
+radius = 3.3
 height = 3.6
+avoidance_enabled = true
 
 [node name="ComponenteSeleccionable" parent="." instance=ExtResource("1_seleccionable")]
 transform = Transform3D(5.2, 0, 0, 0, 1, 0, 0, 0, 5.8, 0, 0.05, 0)

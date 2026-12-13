@@ -77,6 +77,7 @@ func _completar_edificio() -> void:
 			edificio_nuevo.global_transform = global_transform
 			if EventBus != null:
 				EventBus.notificar_edificio_completado(edificio_nuevo, datos_edificio)
+			InicializadorNavegacion.solicitar_rehorneado_activo(get_tree())
 	queue_free()
 
 
@@ -88,8 +89,9 @@ func _aplicar_dimensiones() -> void:
 		_colision.shape = caja
 		_colision.position = Vector3(0.0, huella.y * 0.5, 0.0)
 	if _obstaculo != null:
-		_obstaculo.radius = maxf(huella.x, huella.z) * 0.55
+		_obstaculo.radius = maxf(huella.x, huella.z) * 0.65
 		_obstaculo.height = huella.y
+		_obstaculo.avoidance_enabled = true
 	if _malla_base != null:
 		_malla_base.scale = Vector3(huella.x, 0.25, huella.z)
 		_malla_base.position = Vector3(0.0, 0.125, 0.0)

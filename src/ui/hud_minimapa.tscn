@@ -1,0 +1,44 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/ui/hud_minimapa.gd" id="1_minimapa"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_marco"]
+bg_color = Color(0.06, 0.08, 0.1, 0.86)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.76, 0.65, 0.36, 0.78)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="HudMinimapa" type="CanvasLayer"]
+layer = 12
+
+[node name="MarcoMinimapa" type="PanelContainer" parent="."]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 14.0
+offset_top = -192.0
+offset_right = 192.0
+offset_bottom = -14.0
+grow_vertical = 0
+mouse_filter = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_marco")
+
+[node name="Margen" type="MarginContainer" parent="MarcoMinimapa"]
+layout_mode = 2
+mouse_filter = 1
+theme_override_constants/margin_left = 4
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 4
+theme_override_constants/margin_bottom = 4
+
+[node name="LienzoMinimapa" type="Control" parent="MarcoMinimapa/Margen"]
+custom_minimum_size = Vector2(170, 170)
+layout_mode = 2
+mouse_filter = 0
+script = ExtResource("1_minimapa")

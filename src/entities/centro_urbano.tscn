@@ -54,6 +54,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.85, 0)
 mesh = SubResource("BoxMesh_techo")
 surface_material_override/0 = SubResource("StandardMaterial3D_terracota")
 
+[node name="NavigationObstacle3D" type="NavigationObstacle3D" parent="."]
+radius = 3.2
+height = 3.2
+avoidance_enabled = true
+
 [node name="ComponenteSalud" type="Node3D" parent="."]
 script = ExtResource("3_salud")
 salud_maxima = 1000.0

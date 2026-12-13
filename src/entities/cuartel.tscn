@@ -56,8 +56,9 @@ mesh = SubResource("BoxMesh_estandarte")
 surface_material_override/0 = SubResource("StandardMaterial3D_azul")
 
 [node name="NavigationObstacle3D" type="NavigationObstacle3D" parent="."]
-radius = 2.9
+radius = 3.1
 height = 3.2
+avoidance_enabled = true
 
 [node name="ComponenteSalud" type="Node3D" parent="."]
 script = ExtResource("3_salud")

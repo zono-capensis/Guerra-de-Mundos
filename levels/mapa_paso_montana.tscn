@@ -1,0 +1,285 @@
+[gd_scene load_steps=34 format=3]
+
+[ext_resource type="Script" path="res://src/systems/inicializador_navegacion.gd" id="1_nav_init"]
+[ext_resource type="Script" path="res://src/systems/camara_rts.gd" id="2_camara_rts"]
+[ext_resource type="PackedScene" path="res://src/entities/aldeano.tscn" id="3_aldeano"]
+[ext_resource type="Script" path="res://src/systems/sistema_seleccion.gd" id="4_seleccion"]
+[ext_resource type="Script" path="res://src/ui/rectangulo_seleccion.gd" id="5_rectangulo"]
+[ext_resource type="PackedScene" path="res://src/ui/hud_recursos.tscn" id="6_hud_recursos"]
+[ext_resource type="PackedScene" path="res://src/entities/centro_urbano.tscn" id="7_centro_urbano"]
+[ext_resource type="PackedScene" path="res://src/entities/arbol.tscn" id="8_arbol"]
+[ext_resource type="PackedScene" path="res://src/entities/mina_oro.tscn" id="9_mina_oro"]
+[ext_resource type="PackedScene" path="res://src/entities/arbusto_comida.tscn" id="10_arbusto"]
+[ext_resource type="Script" path="res://src/systems/sistema_construccion.gd" id="11_construccion"]
+[ext_resource type="PackedScene" path="res://src/entities/edificio_en_construccion.tscn" id="12_obra"]
+[ext_resource type="PackedScene" path="res://src/ui/hud_construccion.tscn" id="13_hud_const"]
+[ext_resource type="PackedScene" path="res://src/ui/hud_produccion.tscn" id="14_hud_prod"]
+[ext_resource type="PackedScene" path="res://src/ui/modal_patrocinadores.tscn" id="15_modal_pat"]
+[ext_resource type="PackedScene" path="res://src/ui/hud_decreto.tscn" id="16_hud_dec"]
+[ext_resource type="Script" path="res://src/systems/sistema_decreto_tactico.gd" id="17_sis_dec"]
+[ext_resource type="Script" path="res://src/systems/controlador_ia.gd" id="18_ia"]
+[ext_resource type="Script" path="res://src/systems/sistema_niebla_guerra.gd" id="19_niebla"]
+[ext_resource type="PackedScene" path="res://src/ui/modal_fin_partida.tscn" id="20_modal_fin"]
+[ext_resource type="PackedScene" path="res://src/ui/modal_civilizacion.tscn" id="21_modal_civ"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_cielo"]
+sky_top_color = Color(0.24, 0.5, 0.82, 1)
+sky_horizon_color = Color(0.72, 0.78, 0.84, 1)
+ground_bottom_color = Color(0.24, 0.24, 0.22, 1)
+ground_horizon_color = Color(0.58, 0.6, 0.55, 1)
+
+[sub_resource type="Sky" id="Sky_entorno"]
+sky_material = SubResource("ProceduralSkyMaterial_cielo")
+
+[sub_resource type="Environment" id="Environment_entorno"]
+background_mode = 2
+sky = SubResource("Sky_entorno")
+ambient_light_source = 3
+ambient_light_sky_contribution = 0.85
+tonemap_mode = 2
+
+[sub_resource type="NavigationMesh" id="NavigationMesh_terreno"]
+geometry_parsed_geometry_type = 1
+agent_height = 2.0
+agent_radius = 0.5
+agent_max_climb = 0.25
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_terreno"]
+size = Vector3(120, 1, 120)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_terreno"]
+size = Vector2(120, 120)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_terreno"]
+albedo_color = Color(0.42, 0.48, 0.3, 1)
+roughness = 0.94
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_barrera"]
+size = Vector3(51, 6, 8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_base_roca"]
+size = Vector3(51, 3.6, 7.6)
+
+[sub_resource type="PrismMesh" id="PrismMesh_pico"]
+size = Vector3(14, 7.5, 7.4)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_roca"]
+albedo_color = Color(0.46, 0.45, 0.44, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pico"]
+albedo_color = Color(0.56, 0.55, 0.54, 1)
+roughness = 0.9
+
+[node name="MapaPasoMontana" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_entorno")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.819152, -0.439385, 0.368688, 0, 0.642788, 0.766044, -0.573576, -0.627507, 0.526541, 0, 20, 0)
+light_color = Color(1, 0.96, 0.88, 1)
+light_energy = 1.15
+shadow_enabled = true
+
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]
+navigation_mesh = SubResource("NavigationMesh_terreno")
+script = ExtResource("1_nav_init")
+
+[node name="Terreno" type="StaticBody3D" parent="NavigationRegion3D" groups=["terreno"]]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationRegion3D/Terreno"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+shape = SubResource("BoxShape3D_terreno")
+
+[node name="MallaTerreno" type="MeshInstance3D" parent="NavigationRegion3D/Terreno"]
+mesh = SubResource("PlaneMesh_terreno")
+surface_material_override/0 = SubResource("StandardMaterial3D_terreno")
+
+[node name="BarrerasMontanosas" type="Node3D" parent="NavigationRegion3D"]
+
+[node name="BarreraOeste" type="StaticBody3D" parent="NavigationRegion3D/BarrerasMontanosas"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.5, 0, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationRegion3D/BarrerasMontanosas/BarreraOeste"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
+shape = SubResource("BoxShape3D_barrera")
+
+[node name="NavigationObstacle3D" type="NavigationObstacle3D" parent="NavigationRegion3D/BarrerasMontanosas/BarreraOeste"]
+radius = 4.2
+height = 6.0
+
+[node name="BaseRoca" type="MeshInstance3D" parent="NavigationRegion3D/BarrerasMontanosas/BarreraOeste"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
+mesh = SubResource("BoxMesh_base_roca")
+surface_material_override/0 = SubResource("StandardMaterial3D_roca")
+
+[node name="Pico1" type="MeshInstance3D" parent="NavigationRegion3D/BarrerasMontanosas/BarreraOeste"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 4.8, 0)
+mesh = SubResource("PrismMesh_pico")
+surface_material_override/0 = SubResource("StandardMaterial3D_pico")
+
+[node name="Pico2" type="MeshInstance3D" parent="NavigationRegion3D/BarrerasMontanosas/BarreraOeste"]
+transform = Transform3D(1, 0, 0, 0, 1.2, 0, 0, 0, 1, -4, 5.6, 0)
+mesh = SubResource("PrismMesh_pico")
+surface_material_override/0 = SubResource("StandardMaterial3D_roca")
+
+[node name="BarreraEste" type="StaticBody3D" parent="NavigationRegion3D/BarrerasMontanosas"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.5, 0, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationRegion3D/BarrerasMontanosas/BarreraEste"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
+shape = SubResource("BoxShape3D_barrera")
+
+[node name="NavigationObstacle3D" type="NavigationObstacle3D" parent="NavigationRegion3D/BarrerasMontanosas/BarreraEste"]
+radius = 4.2
+height = 6.0
+
+[node name="BaseRoca" type="MeshInstance3D" parent="NavigationRegion3D/BarrerasMontanosas/BarreraEste"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
+mesh = SubResource("BoxMesh_base_roca")
+surface_material_override/0 = SubResource("StandardMaterial3D_roca")
+
+[node name="Pico1" type="MeshInstance3D" parent="NavigationRegion3D/BarrerasMontanosas/BarreraEste"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 4.8, 0)
+mesh = SubResource("PrismMesh_pico")
+surface_material_override/0 = SubResource("StandardMaterial3D_pico")
+
+[node name="Pico2" type="MeshInstance3D" parent="NavigationRegion3D/BarrerasMontanosas/BarreraEste"]
+transform = Transform3D(1, 0, 0, 0, 1.2, 0, 0, 0, 1, 4, 5.6, 0)
+mesh = SubResource("PrismMesh_pico")
+surface_material_override/0 = SubResource("StandardMaterial3D_roca")
+
+[node name="Edificios" type="Node3D" parent="NavigationRegion3D"]
+
+[node name="CentroUrbano" parent="NavigationRegion3D/Edificios" instance=ExtResource("7_centro_urbano")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 28)
+
+[node name="CentroUrbanoEnemigo" parent="NavigationRegion3D/Edificios" instance=ExtResource("7_centro_urbano")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -28)
+equipo_id = 1
+
+[node name="Recursos" type="Node3D" parent="NavigationRegion3D"]
+
+[node name="ArbolJ1" parent="NavigationRegion3D/Recursos" instance=ExtResource("8_arbol")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, 29)
+
+[node name="ArbolJ2" parent="NavigationRegion3D/Recursos" instance=ExtResource("8_arbol")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 0, 26)
+
+[node name="MinaOroJ1" parent="NavigationRegion3D/Recursos" instance=ExtResource("9_mina_oro")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 28)
+
+[node name="ArbustoJ1" parent="NavigationRegion3D/Recursos" instance=ExtResource("10_arbusto")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, 36)
+
+[node name="ArbustoJ2" parent="NavigationRegion3D/Recursos" instance=ExtResource("10_arbusto")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 36)
+
+[node name="ArbolIA1" parent="NavigationRegion3D/Recursos" instance=ExtResource("8_arbol")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -29)
+
+[node name="ArbolIA2" parent="NavigationRegion3D/Recursos" instance=ExtResource("8_arbol")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 0, -26)
+
+[node name="MinaOroIA1" parent="NavigationRegion3D/Recursos" instance=ExtResource("9_mina_oro")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, -28)
+
+[node name="ArbustoIA1" parent="NavigationRegion3D/Recursos" instance=ExtResource("10_arbusto")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, -36)
+
+[node name="ArbustoIA2" parent="NavigationRegion3D/Recursos" instance=ExtResource("10_arbusto")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -36)
+
+[node name="MinaOroCentroOeste" parent="NavigationRegion3D/Recursos" instance=ExtResource("9_mina_oro")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, 8)
+
+[node name="MinaOroCentroEste" parent="NavigationRegion3D/Recursos" instance=ExtResource("9_mina_oro")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -8)
+
+[node name="ArbolCentro1" parent="NavigationRegion3D/Recursos" instance=ExtResource("8_arbol")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, -8)
+
+[node name="ArbolCentro2" parent="NavigationRegion3D/Recursos" instance=ExtResource("8_arbol")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, 8)
+
+[node name="CamaraRTS" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 30)
+script = ExtResource("2_camara_rts")
+
+[node name="Camera3D" type="Camera3D" parent="CamaraRTS"]
+transform = Transform3D(1, 0, 0, 0, 0.615661, 0.788011, 0, -0.788011, 0.615661, 0, 14.1842, 11.0819)
+current = true
+fov = 50.0
+
+[node name="SistemaSeleccion" type="Node" parent="." node_paths=PackedStringArray("vista_rectangulo")]
+script = ExtResource("4_seleccion")
+vista_rectangulo = NodePath("../CapaSeleccionUI/RectanguloSeleccion")
+
+[node name="SistemaConstruccion" type="Node" parent="." node_paths=PackedStringArray("contenedor_edificios", "sistema_seleccion")]
+script = ExtResource("11_construccion")
+escena_obra = ExtResource("12_obra")
+contenedor_edificios = NodePath("../NavigationRegion3D/Edificios")
+sistema_seleccion = NodePath("../SistemaSeleccion")
+
+[node name="SistemaDecretoTactico" type="Node" parent="."]
+script = ExtResource("17_sis_dec")
+
+[node name="ControladorIA" type="Node" parent="." node_paths=PackedStringArray("contenedor_edificios")]
+script = ExtResource("18_ia")
+escena_obra = ExtResource("12_obra")
+contenedor_edificios = NodePath("../NavigationRegion3D/Edificios")
+
+[node name="SistemaNieblaGuerra" type="Node3D" parent="."]
+script = ExtResource("19_niebla")
+
+[node name="CapaSeleccionUI" type="CanvasLayer" parent="."]
+
+[node name="RectanguloSeleccion" type="Control" parent="CapaSeleccionUI"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("5_rectangulo")
+
+[node name="HudRecursos" parent="." instance=ExtResource("6_hud_recursos")]
+
+[node name="HudConstruccion" parent="." instance=ExtResource("13_hud_const")]
+
+[node name="HudProduccion" parent="." instance=ExtResource("14_hud_prod")]
+
+[node name="HudDecreto" parent="." instance=ExtResource("16_hud_dec")]
+
+[node name="ModalPatrocinadores" parent="." instance=ExtResource("15_modal_pat")]
+
+[node name="ModalFinPartida" parent="." instance=ExtResource("20_modal_fin")]
+
+[node name="ModalCivilizacion" parent="." instance=ExtResource("21_modal_civ")]
+
+[node name="Unidades" type="Node3D" parent="." groups=["contenedor_unidades"]]
+
+[node name="Aldeano1" parent="Unidades" instance=ExtResource("3_aldeano")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, 34)
+
+[node name="Aldeano2" parent="Unidades" instance=ExtResource("3_aldeano")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 34.5)
+
+[node name="Aldeano3" parent="Unidades" instance=ExtResource("3_aldeano")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 34)
+
+[node name="Enemigos" type="Node3D" parent="." groups=["contenedor_enemigos"]]
+
+[node name="AldeanoEnemigo1" parent="Enemigos" instance=ExtResource("3_aldeano")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, -22)
+equipo_id = 1
+
+[node name="AldeanoEnemigo2" parent="Enemigos" instance=ExtResource("3_aldeano")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -21.5)
+equipo_id = 1
+
+[node name="AldeanoEnemigo3" parent="Enemigos" instance=ExtResource("3_aldeano")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, -22)
+equipo_id = 1

@@ -25,7 +25,11 @@ func _ready() -> void:
 	if _boton_comenzar != null:
 		_boton_comenzar.pressed.connect(_al_comenzar_partida)
 	_cargar_opciones()
-	abrir_selector()
+	if CivilizacionManager != null and CivilizacionManager.civilizacion_preseleccionada:
+		if _fondo != null:
+			_fondo.visible = false
+	else:
+		abrir_selector()
 
 
 func esta_abierto() -> bool:

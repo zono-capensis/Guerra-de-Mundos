@@ -1,0 +1,131 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/ui/menu_principal.gd" id="1_menu"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_menu"]
+bg_color = Color(0.08, 0.1, 0.14, 0.96)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.84, 0.69, 0.34, 0.9)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[node name="MenuPrincipal" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_menu")
+
+[node name="Fondo" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.05, 0.08, 0.11, 1)
+
+[node name="Centro" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="PanelMenu" type="PanelContainer" parent="Centro"]
+custom_minimum_size = Vector2(980, 620)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_menu")
+
+[node name="Margen" type="MarginContainer" parent="Centro/PanelMenu"]
+layout_mode = 2
+theme_override_constants/margin_left = 26
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 26
+theme_override_constants/margin_bottom = 20
+
+[node name="VBox" type="VBoxContainer" parent="Centro/PanelMenu/Margen"]
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="Titulo" type="Label" parent="Centro/PanelMenu/Margen/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.82, 0.36, 1)
+theme_override_font_sizes/font_size = 34
+text = "Guerra de Mundos"
+horizontal_alignment = 1
+
+[node name="Subtitulo" type="Label" parent="Centro/PanelMenu/Margen/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.82, 0.88, 1)
+theme_override_font_sizes/font_size = 16
+text = "RTS Histórico 3D"
+horizontal_alignment = 1
+
+[node name="SeccionMapa" type="VBoxContainer" parent="Centro/PanelMenu/Margen/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="TituloMapa" type="Label" parent="Centro/PanelMenu/Margen/VBox/SeccionMapa"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "1. Selección de Mapa"
+horizontal_alignment = 1
+
+[node name="BotonesMapa" type="HBoxContainer" parent="Centro/PanelMenu/Margen/VBox/SeccionMapa"]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="DescripcionMapa" type="Label" parent="Centro/PanelMenu/Margen/VBox/SeccionMapa"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.84, 0.78, 1)
+theme_override_font_sizes/font_size = 14
+text = "Descripción del mapa"
+horizontal_alignment = 1
+
+[node name="SeccionJugador" type="VBoxContainer" parent="Centro/PanelMenu/Margen/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="TituloJugador" type="Label" parent="Centro/PanelMenu/Margen/VBox/SeccionJugador"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "2. Tu Civilización"
+horizontal_alignment = 1
+
+[node name="TarjetasJugador" type="HBoxContainer" parent="Centro/PanelMenu/Margen/VBox/SeccionJugador"]
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="SeccionIA" type="VBoxContainer" parent="Centro/PanelMenu/Margen/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="TituloIA" type="Label" parent="Centro/PanelMenu/Margen/VBox/SeccionIA"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "3. Civilización Rival (IA)"
+horizontal_alignment = 1
+
+[node name="BotonesIA" type="HBoxContainer" parent="Centro/PanelMenu/Margen/VBox/SeccionIA"]
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="BotonIniciar" type="Button" parent="Centro/PanelMenu/Margen/VBox"]
+custom_minimum_size = Vector2(280, 60)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 20
+text = "Iniciar Partida"

@@ -8,6 +8,8 @@ const RUTAS_CIVILIZACIONES: Array[String] = [
 	"res://data/civilizations/nordicos.tres",
 ]
 
+var civilizacion_preseleccionada: bool = false
+
 var _catalogo: Array[DatosCivilizacion] = []
 var _por_equipo: Dictionary = {}
 

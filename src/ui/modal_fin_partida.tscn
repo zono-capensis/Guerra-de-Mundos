@@ -38,7 +38,7 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="PanelFin" type="PanelContainer" parent="FondoBloqueante/Centro"]
-custom_minimum_size = Vector2(460, 240)
+custom_minimum_size = Vector2(540, 250)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_fin")
 
@@ -66,9 +66,19 @@ theme_override_font_sizes/font_size = 18
 text = "Has destruido el Centro Urbano enemigo."
 horizontal_alignment = 1
 
-[node name="BotonReiniciar" type="Button" parent="FondoBloqueante/Centro/PanelFin/Margen/VBox"]
-custom_minimum_size = Vector2(240, 60)
+[node name="FilaBotones" type="HBoxContainer" parent="FondoBloqueante/Centro/PanelFin/Margen/VBox"]
 layout_mode = 2
-size_flags_horizontal = 4
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="BotonReiniciar" type="Button" parent="FondoBloqueante/Centro/PanelFin/Margen/VBox/FilaBotones"]
+custom_minimum_size = Vector2(220, 60)
+layout_mode = 2
 theme_override_font_sizes/font_size = 18
 text = "Reiniciar Partida"
+
+[node name="BotonMenuPrincipal" type="Button" parent="FondoBloqueante/Centro/PanelFin/Margen/VBox/FilaBotones"]
+custom_minimum_size = Vector2(220, 60)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Menú Principal"

@@ -9,7 +9,8 @@ const COLOR_DERROTA: Color = Color(0.92, 0.28, 0.25, 1.0)
 @onready var _fondo: ColorRect = $FondoBloqueante as ColorRect
 @onready var _titulo: Label = $FondoBloqueante/Centro/PanelFin/Margen/VBox/TituloResultado as Label
 @onready var _subtitulo: Label = $FondoBloqueante/Centro/PanelFin/Margen/VBox/SubtituloResultado as Label
-@onready var _boton_reiniciar: Button = $FondoBloqueante/Centro/PanelFin/Margen/VBox/BotonReiniciar as Button
+@onready var _boton_reiniciar: Button = $FondoBloqueante/Centro/PanelFin/Margen/VBox/FilaBotones/BotonReiniciar as Button
+@onready var _boton_menu: Button = $FondoBloqueante/Centro/PanelFin/Margen/VBox/FilaBotones/BotonMenuPrincipal as Button
 
 
 func _ready() -> void:
@@ -19,6 +20,8 @@ func _ready() -> void:
 		_fondo.mouse_filter = Control.MOUSE_FILTER_STOP
 	if _boton_reiniciar != null:
 		_boton_reiniciar.pressed.connect(_al_pulsar_reiniciar)
+	if _boton_menu != null:
+		_boton_menu.pressed.connect(_al_pulsar_menu_principal)
 	if EventBus != null:
 		EventBus.partida_finalizada.connect(_mostrar_resultado)
 
@@ -50,3 +53,10 @@ func _al_pulsar_reiniciar() -> void:
 		_fondo.visible = false
 	if GameState != null:
 		GameState.reiniciar_partida()
+
+
+func _al_pulsar_menu_principal() -> void:
+	if _fondo != null:
+		_fondo.visible = false
+	if GameState != null:
+		GameState.ir_a_menu_principal()

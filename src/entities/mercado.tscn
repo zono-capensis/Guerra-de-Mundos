@@ -1,0 +1,36 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://src/entities/mercado.gd" id="1_mercado"]
+[ext_resource type="PackedScene" path="res://src/components/componente_seleccionable.tscn" id="2_sel"]
+[ext_resource type="Script" path="res://src/components/componente_salud.gd" id="3_sal"]
+[ext_resource type="Script" path="res://src/components/componente_entrenamiento.gd" id="4_ent"]
+[ext_resource type="Resource" path="res://data/units/caravana_llama.tres" id="5_llama"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_mercado"]
+size = Vector3(4.8, 3.4, 4.8)
+
+[node name="Mercado" type="StaticBody3D"]
+script = ExtResource("1_mercado")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0)
+shape = SubResource("BoxShape3D_mercado")
+
+[node name="NavigationObstacle3D" type="NavigationObstacle3D" parent="."]
+radius = 2.9
+avoidance_enabled = true
+affect_navigation_mesh = true
+
+[node name="ComponenteSeleccionable" parent="." instance=ExtResource("2_sel")]
+transform = Transform3D(3.6, 0, 0, 0, 1, 0, 0, 0, 3.6, 0, 0, 0)
+
+[node name="ComponenteSalud" type="Node3D" parent="."]
+script = ExtResource("3_sal")
+salud_maxima = 1100.0
+armadura_estructural = 0.6
+altura_barra_3d = 4.2
+
+[node name="ComponenteEntrenamiento" type="Node" parent="."]
+script = ExtResource("4_ent")
+unidades_entrenables = Array[Resource]([ExtResource("5_llama")])
+distancia_aparicion = 4.4

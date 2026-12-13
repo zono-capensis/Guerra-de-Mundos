@@ -65,9 +65,10 @@ func _evaluar_apertura() -> bool:
 		var dx: float = unidad.global_position.x - global_position.x
 		var dz: float = unidad.global_position.z - global_position.z
 		var dist_sq: float = dx * dx + dz * dz
-		if eq != equipo_id and dist_sq <= r_enemigo_sq:
+		var es_aliado: bool = GameState.son_aliados(eq, equipo_id) if GameState != null else (eq == equipo_id)
+		if not es_aliado and dist_sq <= r_enemigo_sq:
 			return false
-		if eq == equipo_id and dist_sq <= r_aliado_sq:
+		if es_aliado and dist_sq <= r_aliado_sq:
 			hay_aliado = true
 	return hay_aliado
 

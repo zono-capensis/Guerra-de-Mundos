@@ -25,10 +25,12 @@ static func obtener_clave_icono_entidad(entidad: Node3D) -> String:
 	if entidad is Muralla: return "muralla"
 	if entidad is PuertaMuralla: return "puerta"
 	if entidad is Cuartel: return "cuartel"
+	if entidad is Mercado: return "mercado"
+	if entidad is CaravanaLlama: return "caravana_llama"
 	var nombre: String = entidad.name.to_lower()
 	for clave: String in [
-		"torre", "establo", "taller_asedio", "templo", "granero", "almacen",
-		"granja", "casa", "hoplita", "arquero", "caballeria", "catapulta",
+		"torre", "establo", "taller_asedio", "templo", "granero", "almacen", "mercado",
+		"granja", "casa", "hoplita", "arquero", "caballeria", "catapulta", "caravana_llama",
 		"minotauro", "anubita", "valquiria",
 	]:
 		if nombre.contains(clave):
@@ -52,11 +54,11 @@ static func obtener_nombre_entidad(entidad: Node3D) -> String:
 	if entidad == null: return ""
 	var tabla: Dictionary = {
 		"centro_urbano": "Centro Urbano", "casa": "Casa", "granero": "Granero",
-		"almacen": "Almacén", "granja": "Granja", "templo": "Templo", "cuartel": "Cuartel",
+		"almacen": "Almacén", "granja": "Granja", "templo": "Templo", "cuartel": "Cuartel", "mercado": "Mercado",
 		"establo": "Establo", "taller_asedio": "Taller de Asedio", "muralla": "Muralla",
 		"puerta": "Puerta", "torre": "Torre de Vigilancia", "aldeano": "Aldeano",
 		"hoplita": "Hoplita", "arquero": "Arquero", "caballeria": "Caballería",
-		"catapulta": "Catapulta", "unidad_mitica": "Unidad Mítica",
+		"catapulta": "Catapulta", "caravana_llama": "Caravana de Llamas", "unidad_mitica": "Unidad Mítica",
 	}
 	return String(tabla.get(obtener_clave_icono_entidad(entidad), entidad.name))
 
@@ -65,7 +67,7 @@ static func obtener_clave_icono_unidad(datos: DatosUnidad) -> String:
 	if datos == null: return "hoplita"
 	if datos.categoria == DatosUnidad.CategoriaUnidad.MITICA: return "unidad_mitica"
 	var id_u: String = datos.id_unidad.to_lower()
-	if id_u in ["aldeano", "hoplita", "arquero", "caballeria", "catapulta"]: return id_u
+	if id_u in ["aldeano", "hoplita", "arquero", "caballeria", "catapulta", "caravana_llama"]: return id_u
 	match datos.categoria:
 		DatosUnidad.CategoriaUnidad.ALDEANO: return "aldeano"
 		DatosUnidad.CategoriaUnidad.ARQUERO: return "arquero"

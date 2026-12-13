@@ -14,6 +14,7 @@ extends CanvasLayer
 @export var datos_muralla: DatosEdificio
 @export var datos_torre: DatosEdificio
 @export var datos_centro_urbano: DatosEdificio
+@export var datos_mercado: DatosEdificio
 
 @onready var _panel_barra: PanelContainer = $RaizInferior/PanelBarra as PanelContainer
 @onready var _panel_cancelar: PanelContainer = $RaizInferior/PanelCancelar as PanelContainer
@@ -28,6 +29,7 @@ extends CanvasLayer
 @onready var _boton_muralla: Button = $RaizInferior/PanelBarra/Margen/MatrizEdificios/BotonMuralla as Button
 @onready var _boton_torre: Button = $RaizInferior/PanelBarra/Margen/MatrizEdificios/BotonTorre as Button
 @onready var _boton_centro_urbano: Button = $RaizInferior/PanelBarra/Margen/MatrizEdificios/BotonCentroUrbano as Button
+@onready var _boton_mercado: Button = $RaizInferior/PanelBarra/Margen/MatrizEdificios/BotonMercado as Button
 @onready var _boton_rotar: Button = $RaizInferior/PanelBarra/Margen/MatrizEdificios/BotonRotar as Button
 @onready var _boton_cancelar: Button = $RaizInferior/PanelCancelar/MargenCancelar/BotonCancelar as Button
 
@@ -73,6 +75,7 @@ func _registrar_casillas() -> void:
 		{"btn": _boton_muralla, "datos": datos_muralla, "icono": "muralla", "desc": "Traza una muralla continua (inicio -> fin). Selecciona un tramo central para convertirlo en Puerta."},
 		{"btn": _boton_torre, "datos": datos_torre, "icono": "torre", "desc": "Torre defensiva con gran visión y disparo automático de flechas."},
 		{"btn": _boton_centro_urbano, "datos": datos_centro_urbano, "icono": "centro_urbano", "desc": "Funda un Centro Urbano sobre un Asentamiento Neutral libre. Eleva el tope de población a 100."},
+		{"btn": _boton_mercado, "datos": datos_mercado, "icono": "mercado", "desc": "Intercambia Comida/Madera por Oro con precios dinámicos y entrena Caravanas de Llamas."},
 	]
 	for e: Dictionary in _entradas:
 		var btn: Button = e["btn"] as Button
@@ -81,7 +84,7 @@ func _registrar_casillas() -> void:
 		var desc: String = String(e["desc"])
 		if btn == null:
 			continue
-		TemaMitologico.aplicar_estilo_casilla(btn, GeneradorIconosAoM.obtener_icono(icono_key), Vector2(54.0, 54.0))
+		TemaMitologico.aplicar_estilo_casilla(btn, GeneradorIconosAoM.obtener_icono(icono_key), Vector2(48.0, 48.0))
 		btn.pressed.connect(func() -> void: _solicitar(datos))
 		btn.mouse_entered.connect(func() -> void: _mostrar_tooltip_edificio(datos, desc))
 		btn.button_down.connect(func() -> void: _mostrar_tooltip_edificio(datos, desc))

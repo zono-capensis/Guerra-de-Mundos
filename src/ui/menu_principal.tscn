@@ -123,19 +123,39 @@ layout_mode = 2
 theme_override_constants/separation = 12
 alignment = 1
 
-[node name="SeccionDificultad" type="VBoxContainer" parent="Centro/PanelMenu/Margen/VBox"]
+[node name="FilaDificultadFormato" type="HBoxContainer" parent="Centro/PanelMenu/Margen/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 26
+alignment = 1
+
+[node name="SeccionDificultad" type="VBoxContainer" parent="Centro/PanelMenu/Margen/VBox/FilaDificultadFormato"]
 layout_mode = 2
 theme_override_constants/separation = 4
 
-[node name="TituloDificultad" type="Label" parent="Centro/PanelMenu/Margen/VBox/SeccionDificultad"]
+[node name="TituloDificultad" type="Label" parent="Centro/PanelMenu/Margen/VBox/FilaDificultadFormato/SeccionDificultad"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 15
-text = "4. Dificultad de la IA"
+text = "4. Dificultad IA"
 horizontal_alignment = 1
 
-[node name="BotonesDificultad" type="HBoxContainer" parent="Centro/PanelMenu/Margen/VBox/SeccionDificultad"]
+[node name="BotonesDificultad" type="HBoxContainer" parent="Centro/PanelMenu/Margen/VBox/FilaDificultadFormato/SeccionDificultad"]
 layout_mode = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="SeccionFormato" type="VBoxContainer" parent="Centro/PanelMenu/Margen/VBox/FilaDificultadFormato"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="TituloFormato" type="Label" parent="Centro/PanelMenu/Margen/VBox/FilaDificultadFormato/SeccionFormato"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "5. Formato de Partida"
+horizontal_alignment = 1
+
+[node name="BotonesFormato" type="HBoxContainer" parent="Centro/PanelMenu/Margen/VBox/FilaDificultadFormato/SeccionFormato"]
+layout_mode = 2
+theme_override_constants/separation = 10
 alignment = 1
 
 [node name="FilaAcciones" type="HBoxContainer" parent="Centro/PanelMenu/Margen/VBox"]

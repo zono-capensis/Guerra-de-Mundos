@@ -11,8 +11,8 @@ const GRUPO_CAMARA_RTS: StringName = &"camara_rts_activa"
 @export var velocidad_pan_bordes: float = 26.0
 @export var sensibilidad_arrastre: float = 0.04
 @export var suavizado_movimiento: float = 12.0
-@export var limite_mapa_min: Vector2 = Vector2(-84.0, -84.0)
-@export var limite_mapa_max: Vector2 = Vector2(84.0, 84.0)
+@export var limite_mapa_min: Vector2 = Vector2(-125.0, -125.0)
+@export var limite_mapa_max: Vector2 = Vector2(125.0, 125.0)
 
 @export_group("Zoom y Perspectiva")
 @export var zoom_inicial: float = 22.0

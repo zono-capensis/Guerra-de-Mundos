@@ -14,6 +14,7 @@ extends CanvasLayer
 @onready var _barra_progreso: ProgressBar = $RaizProduccion/PanelProduccion/Margen/HBoxPrincipal/ColumnaInfo/FilaProgreso/BarraProgreso as ProgressBar
 @onready var _contenedor_botones: HBoxContainer = $RaizProduccion/PanelProduccion/Margen/HBoxPrincipal/ColumnaAcciones/FilaCasillas/ContenedorUnidades as HBoxContainer
 @onready var _panel_defensa: PanelAccionesDefensa = $RaizProduccion/PanelProduccion/Margen/HBoxPrincipal/ColumnaAcciones/FilaCasillas/SeccionDefensa as PanelAccionesDefensa
+@onready var _panel_comercio: PanelComercioMercado = $RaizProduccion/PanelProduccion/Margen/HBoxPrincipal/ColumnaAcciones/FilaCasillas/SeccionComercio as PanelComercioMercado
 @onready var _boton_avanzar_edad: Button = $RaizProduccion/PanelProduccion/Margen/HBoxPrincipal/ColumnaAcciones/FilaCasillas/BotonAvanzarEdad as Button
 @onready var _boton_decreto: Button = $RaizProduccion/PanelProduccion/Margen/HBoxPrincipal/ColumnaAcciones/FilaCasillas/BotonDecretoPanel as Button
 @onready var _panel_tecnologias: PanelTecnologiasEdificio = $RaizProduccion/PanelProduccion/Margen/HBoxPrincipal/ColumnaAcciones/SeccionTecnologias as PanelTecnologiasEdificio
@@ -79,7 +80,7 @@ func _al_seleccionar_entidad(entidad: Node3D) -> void:
 	_fila_progreso.visible = _entrenador_actual != null or (_avance_actual != null and _avance_actual.esta_avanzando())
 	if _entrenador_actual != null: _al_actualizar_cola(_entrenador_actual.cola, _entrenador_actual.obtener_progreso_normalizado())
 	_panel_tecnologias.mostrar_para_edificio(entidad, BuscadorEntornoRTS.buscar_componente_investigacion(entidad))
-	_panel_defensa.mostrar_para_entidad(entidad)
+	_panel_defensa.mostrar_para_entidad(entidad); _panel_comercio.mostrar_para_entidad(entidad)
 	_actualizar_boton_edad(); _actualizar_boton_decreto(); _panel.visible = true
 
 func _mostrar_recurso(entidad: Node3D, comp_rec: ComponenteRecurso) -> void:
@@ -92,7 +93,7 @@ func _mostrar_recurso(entidad: Node3D, comp_rec: ComponenteRecurso) -> void:
 	_titulo.text = CatalogoUIAoM.obtener_nombre_recurso_nodo(entidad, _recurso_actual)
 	_al_cambiar_recurso_nodo(_recurso_actual.cantidad_actual, _recurso_actual.obtener_cantidad_inicial())
 	_construir_botones(); _fila_progreso.visible = false
-	_panel_tecnologias.ocultar(); _panel_defensa.ocultar()
+	_panel_tecnologias.ocultar(); _panel_defensa.ocultar(); _panel_comercio.ocultar()
 	_boton_avanzar_edad.visible = false; _boton_decreto.visible = false; _panel.visible = true
 
 func _al_cambiar_recurso_nodo(actual: int, inicial: int) -> void:
@@ -102,7 +103,7 @@ func _al_cambiar_recurso_nodo(actual: int, inicial: int) -> void:
 
 func _ocultar_panel() -> void:
 	_desconectar_componentes(); _edificio_actual = null
-	_panel_tecnologias.ocultar(); _panel_defensa.ocultar()
+	_panel_tecnologias.ocultar(); _panel_defensa.ocultar(); _panel_comercio.ocultar()
 	_panel.visible = false; CatalogoUIAoM.ocultar_tooltip()
 
 func _desconectar_componentes() -> void:
@@ -147,7 +148,7 @@ func _al_cambiar_progreso_edad(avanzando: bool, progreso_norm: float) -> void:
 	if avanzando: _label_cola.text = "Edad %d%%" % int(round(progreso_norm * 100.0)); _barra_progreso.value = progreso_norm * 100.0
 	_actualizar_boton_edad()
 func _refrescar_economia(_r: Dictionary, eq: int = 0) -> void:
-	if eq == 0: _actualizar_disponibilidad(); _actualizar_boton_edad(); _panel_defensa.refrescar()
+	if eq == 0: _actualizar_disponibilidad(); _actualizar_boton_edad(); _panel_defensa.refrescar(); _panel_comercio.refrescar()
 func _refrescar_poblacion(_a: int, _m: int, eq: int = 0) -> void:
 	if eq == 0: _actualizar_disponibilidad()
 

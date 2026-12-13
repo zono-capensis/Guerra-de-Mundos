@@ -114,6 +114,7 @@ func _estilizar_montanas() -> void:
 func _poblar_decoracion_ambiental() -> void:
 	var raiz: Node = get_parent()
 	if raiz == null: return
+	GestorPartidaMultibando.configurar_bases_mapa(raiz)
 	var deco: Node3D = Node3D.new()
 	deco.name = "DecoracionAmbiental"
 	raiz.add_child(deco)
@@ -142,9 +143,9 @@ func _poblar_decoracion_ambiental() -> void:
 		GeneradorTerrenoHexKayKit.generar_en_escena(raiz as Node3D, int(bioma), plazas_hex)
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = 4091 + int(bioma) * 97
-	for _i: int in range(65):
-		var pos: Vector3 = Vector3(rng.randf_range(-82.0, 82.0), 0.0, rng.randf_range(-82.0, 82.0))
-		if (bioma == Bioma.VALLE_RIO and absf(pos.z) < 6.2) or pos.distance_to(Vector3(-62.0, 0.0, 62.0)) < 11.0 or pos.distance_to(Vector3(62.0, 0.0, -62.0)) < 11.0:
+	for _i: int in range(85):
+		var pos: Vector3 = Vector3(rng.randf_range(-118.0, 118.0), 0.0, rng.randf_range(-118.0, 118.0))
+		if (bioma == Bioma.VALLE_RIO and absf(pos.z) < 7.2) or (absf(pos.x) > 78.0 and absf(pos.z) > 78.0):
 			continue
 		if rng.randf() < 0.36:
 			var r: float = rng.randf_range(0.28, 0.62)
@@ -155,9 +156,9 @@ func _poblar_decoracion_ambiental() -> void:
 			var mata: MeshInstance3D = PaletasCulturales.prisma(deco, Vector3(0.42, h, 0.14), Vector3(pos.x, h * 0.45, pos.z), mat_cesped, Vector3(0.0, rng.randf_range(0.0, 180.0), 0.0))
 			mata.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if bioma == Bioma.VALLE_RIO:
-		for x_j: int in range(-78, 80, 6):
-			if absf(float(x_j) + 28.0) < 11.0 or absf(float(x_j) - 28.0) < 11.0: continue
-			for lado_z: float in [-4.9, 4.9]:
+		for x_j: int in range(-116, 118, 7):
+			if absf(float(x_j) + 42.0) < 12.5 or absf(float(x_j) - 42.0) < 12.5: continue
+			for lado_z: float in [-5.4, 5.4]:
 				var junco: MeshInstance3D = PaletasCulturales.cilindro(deco, 0.02, 0.06, 1.05, Vector3(float(x_j) + rng.randf_range(-1.2, 1.2), 0.52, lado_z), mat_cesped, 5)
 				junco.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 

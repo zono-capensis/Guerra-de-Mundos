@@ -131,16 +131,25 @@ static func buscar_posicion_construccion_libre(mundo: World3D, centro: Vector3, 
 			var signo: float = 1.0 if (paso % 2) == 0 else -1.0
 			var angulo: float = ang_base + signo * float(int(ceil(float(paso) * 0.5))) * (TAU / 12.0)
 			var pos: Vector3 = Vector3(centro.x + cos(angulo) * radio, 0.0, centro.z + sin(angulo) * radio)
-			if absf(pos.x) > 50.0 or absf(pos.z) > 50.0: continue
+			if absf(pos.x) > 120.0 or absf(pos.z) > 120.0: continue
 			if _es_punto_construible(mundo, pos, forma, huella.y): return {"valido": true, "posicion": pos}
 	return {"valido": false, "posicion": Vector3.ZERO}
 
 static func buscar_objetivo_jugador(arbol: SceneTree, origen_ia: Vector3, equipo_ia: int) -> Node3D:
-	var amenaza: Node3D = BuscadorEntornoRTS.buscar_enemigo_cercano(arbol, origen_ia, equipo_ia, 28.0)
+	var amenaza: Node3D = BuscadorEntornoRTS.buscar_enemigo_cercano(arbol, origen_ia, equipo_ia, 32.0)
 	if amenaza != null: return amenaza
-	var centro_jugador: CentroUrbano = buscar_centro_urbano_equipo(arbol, 0)
-	if centro_jugador != null: return centro_jugador
-	return BuscadorEntornoRTS.buscar_enemigo_cercano(arbol, origen_ia, equipo_ia, 200.0)
+	var mejor_tc: CentroUrbano = null
+	var menor_d: float = INF
+	for nodo: Node in arbol.get_nodes_in_group(CentroUrbano.GRUPO_PUNTO_ENTREGA):
+		var c: CentroUrbano = nodo as CentroUrbano
+		if c == null or c.is_queued_for_deletion(): continue
+		var es_en: bool = GameState.son_enemigos(equipo_ia, c.equipo_id) if GameState != null else (c.equipo_id != equipo_ia)
+		if not es_en: continue
+		var d: float = origen_ia.distance_squared_to(c.global_position)
+		if d < menor_d:
+			menor_d = d; mejor_tc = c
+	if mejor_tc != null: return mejor_tc
+	return BuscadorEntornoRTS.buscar_enemigo_cercano(arbol, origen_ia, equipo_ia, 380.0)
 
 static func _es_punto_construible(mundo: World3D, pos: Vector3, forma: BoxShape3D, altura: float) -> bool:
 	var rayo: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(pos + Vector3(0.0, 5.0, 0.0), pos + Vector3(0.0, -5.0, 0.0))

@@ -12,7 +12,7 @@ const ALTURAS_OBJ: Dictionary = {
 	"aldeano": 1.65, "hoplita": 1.85, "arquero": 1.75, "caballeria": 2.30, "catapulta": 2.25,
 	"minotauro": 2.45, "anubita": 2.25, "valquiria": 2.35,
 	"centro_urbano": 4.40, "casa": 2.75, "cuartel": 3.30, "torre": 5.20, "templo": 3.90,
-	"granero": 3.40, "almacen": 2.80, "granja": 0.45, "establo": 3.00, "taller_asedio": 3.30,
+	"granero": 3.40, "almacen": 2.80, "granja": 0.45, "establo": 3.00, "taller_asedio": 3.30, "mercado": 3.40,
 	"muralla": 2.40, "puerta": 3.00, "arbol": 4.20, "mina_oro": 1.55, "arbusto": 1.25,
 }
 

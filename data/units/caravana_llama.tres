@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="DatosUnidad" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://data/units/datos_unidad.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://src/entities/caravana_llama.tscn" id="2_escena"]
+
+[resource]
+script = ExtResource("1_script")
+id_unidad = "caravana_llama"
+nombre_visible = "Caravana de Llamas"
+categoria = 0
+costo_comida = 100
+costo_madera = 0
+costo_oro = 40
+costo_prestigio = 0
+costo_poblacion = 1
+tiempo_entrenamiento = 8.0
+salud_maxima = 115.0
+dano_ataque = 0.0
+rango_ataque = 0.0
+cadencia_ataque = 1.0
+velocidad_movimiento = 5.4
+es_distancia = false
+escena_unidad = ExtResource("2_escena")

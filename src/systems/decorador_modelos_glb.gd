@@ -8,7 +8,9 @@ const COLOR_ENEMIGO: Color = Color(0.88, 0.18, 0.18, 1.0)
 
 
 static func obtener_color_equipo(equipo_id: int) -> Color:
-	return COLOR_ENEMIGO if equipo_id == 1 else COLOR_ALIADO
+	if GameState != null:
+		return GameState.obtener_color_jugador(equipo_id)
+	return COLOR_ENEMIGO if equipo_id >= 1 else COLOR_ALIADO
 
 
 static func obtener_tamano_colision(entidad: Node3D) -> Vector3:

@@ -13,6 +13,7 @@ var _datos_centro: DatosEdificio = null
 
 func _ready() -> void:
 	add_to_group(GRUPO_ASENTAMIENTOS)
+	add_to_group(&"asentamiento_neutral")
 	_datos_centro = load(RUTA_DATOS_CENTRO) as DatosEdificio
 
 

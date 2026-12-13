@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://px6f2sfw3w0h"
-path="res://.godot/imported/templo.glb-e8435d09c1a92eda836bfd3b21735967.scn"
+uid="uid://de6mala6i3x18"
+path="res://.godot/imported/mercado.glb-0b62accf44ec979b32bb74ff74012398.scn"
 
 [deps]
 
-source_file="res://assets/models/buildings/templo.glb"
-dest_files=["res://.godot/imported/templo.glb-e8435d09c1a92eda836bfd3b21735967.scn"]
+source_file="res://assets/models/buildings/mercado.glb"
+dest_files=["res://.godot/imported/mercado.glb-0b62accf44ec979b32bb74ff74012398.scn"]
 
 [params]
 

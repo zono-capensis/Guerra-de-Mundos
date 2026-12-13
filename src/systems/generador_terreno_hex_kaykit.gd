@@ -1,12 +1,12 @@
 class_name GeneradorTerrenoHexKayKit
 extends RefCounted
 
-## Genera la rejilla hexagonal KayKit (180x180 m) mediante MultiMeshInstance3D a Y=0.0 para Mobile.
+## Genera la rejilla hexagonal KayKit (260x260 m) mediante MultiMeshInstance3D a Y=0.0 para Mobile.
 
 const CARPETA_TERRENO: String = "res://assets/models/terrain/"
-const ESCALA_HEX: float = 2.2
-const LIMITE_MAPA: float = 92.0
-const LIMITE_PERIMETRO: float = 86.5
+const ESCALA_HEX: float = 2.6
+const LIMITE_MAPA: float = 132.0
+const LIMITE_PERIMETRO: float = 125.5
 const PASO_ROT_HEX: float = PI / 3.0
 
 static var _cache_mallas: Dictionary = {}
@@ -47,11 +47,9 @@ static func generar_en_escena(raiz: Node3D, bioma: int, centros_plaza: Array[Vec
 	raiz.add_child(contenedor)
 	for clave: String in ["hex_cesped", "hex_camino", "hex_agua", "hex_puente", "hex_montana"]:
 		var xfms: Array[Transform3D] = listas[clave] as Array[Transform3D]
-		if xfms.is_empty():
-			continue
+		if xfms.is_empty(): continue
 		var mm_node: MultiMeshInstance3D = _crear_multimesh(clave, xfms, clave == "hex_montana")
-		if mm_node != null:
-			contenedor.add_child(mm_node)
+		if mm_node != null: contenedor.add_child(mm_node)
 	_ocultar_plano_terreno_antiguo(raiz)
 	return contenedor
 
@@ -59,16 +57,16 @@ static func generar_en_escena(raiz: Node3D, bioma: int, centros_plaza: Array[Vec
 static func _clasificar_celda(p: Vector2, bioma: int, plazas: Array[Vector3], y_tope: float, rng: RandomNumberGenerator, listas: Dictionary) -> void:
 	var rot_azar: float = float(rng.randi_range(0, 5)) * PASO_ROT_HEX
 	var es_borde: bool = absf(p.x) >= LIMITE_PERIMETRO or absf(p.y) >= LIMITE_PERIMETRO
-	if bioma == 2 and absf(p.y) <= 4.6 and not es_borde:
-		if absf(p.x + 28.0) <= 9.2 or absf(p.x - 28.0) <= 9.2:
+	if bioma == 2 and absf(p.y) <= 5.4 and not es_borde:
+		if absf(p.x + 42.0) <= 10.6 or absf(p.x - 42.0) <= 10.6:
 			(listas["hex_puente"] as Array[Transform3D]).append(_xfm(p.x, y_tope, p.y, 0.0, ESCALA_HEX * 1.006, ESCALA_HEX))
 		else:
 			(listas["hex_agua"] as Array[Transform3D]).append(_xfm(p.x, y_tope, p.y, rot_azar, ESCALA_HEX * 1.006, ESCALA_HEX))
 		return
-	var en_barrera_montana: bool = bioma == 1 and absf(p.y) <= 5.4 and absf(p.x) >= 13.5 and absf(p.x) <= 76.5
-	if es_borde or en_barrera_montana:
+	var en_barrera: bool = bioma == 1 and absf(p.y) <= 6.2 and absf(p.x) >= 19.5 and absf(p.x) <= 105.0
+	if es_borde or en_barrera:
 		(listas["hex_cesped"] as Array[Transform3D]).append(_xfm(p.x, y_tope, p.y, rot_azar, ESCALA_HEX * 1.006, ESCALA_HEX))
-		var esc_m_y: float = rng.randf_range(2.2, 3.3) if en_barrera_montana else rng.randf_range(1.6, 2.7)
+		var esc_m_y: float = rng.randf_range(2.6, 3.9) if en_barrera else rng.randf_range(2.0, 3.2)
 		(listas["hex_montana"] as Array[Transform3D]).append(_xfm(p.x, 0.0, p.y, rot_azar, ESCALA_HEX * 1.02, esc_m_y))
 		return
 	if _es_camino_o_plaza(p, bioma, plazas):
@@ -79,43 +77,42 @@ static func _clasificar_celda(p: Vector2, bioma: int, plazas: Array[Vector3], y_
 
 static func _es_camino_o_plaza(p: Vector2, bioma: int, plazas: Array[Vector3]) -> bool:
 	for centro: Vector3 in plazas:
-		var radio: float = 9.2 if centro.distance_to(Vector3(-62.0, 0.0, 62.0)) < 12.0 or centro.distance_to(Vector3(62.0, 0.0, -62.0)) < 12.0 else 6.4
-		if p.distance_to(Vector2(centro.x, centro.z)) <= radio:
+		var es_esquina: bool = absf(centro.x) > 75.0 and absf(centro.z) > 75.0
+		if p.distance_to(Vector2(centro.x, centro.z)) <= (11.0 if es_esquina else 7.2):
 			return true
 	if bioma == 2:
 		return (
-			_dist_segmento(p, Vector2(-62.0, 62.0), Vector2(-28.0, 6.0)) <= 3.6
-			or _dist_segmento(p, Vector2(-28.0, -6.0), Vector2(62.0, -62.0)) <= 3.6
-			or _dist_segmento(p, Vector2(-62.0, 62.0), Vector2(28.0, 6.0)) <= 3.2
-			or _dist_segmento(p, Vector2(28.0, -6.0), Vector2(62.0, -62.0)) <= 3.2
+			_dist_segmento(p, Vector2(-92.0, 92.0), Vector2(-42.0, 7.0)) <= 4.0
+			or _dist_segmento(p, Vector2(-42.0, -7.0), Vector2(-92.0, -92.0)) <= 4.0
+			or _dist_segmento(p, Vector2(92.0, 92.0), Vector2(42.0, 7.0)) <= 4.0
+			or _dist_segmento(p, Vector2(42.0, -7.0), Vector2(92.0, -92.0)) <= 4.0
+			or _dist_segmento(p, Vector2(-42.0, -7.0), Vector2(92.0, -92.0)) <= 3.6
 		)
-	return _dist_segmento(p, Vector2(-62.0, 62.0), Vector2(62.0, -62.0)) <= 3.8
+	return (
+		_dist_segmento(p, Vector2(-92.0, 92.0), Vector2(92.0, -92.0)) <= 4.2
+		or _dist_segmento(p, Vector2(-92.0, -92.0), Vector2(92.0, 92.0)) <= 3.8
+	)
 
 
 static func _dist_segmento(p: Vector2, a: Vector2, b: Vector2) -> float:
 	var ab: Vector2 = b - a
 	var l2: float = ab.length_squared()
-	if l2 <= 0.0001:
-		return p.distance_to(a)
-	var t: float = clampf((p - a).dot(ab) / l2, 0.0, 1.0)
-	return p.distance_to(a + ab * t)
+	if l2 <= 0.0001: return p.distance_to(a)
+	return p.distance_to(a + ab * clampf((p - a).dot(ab) / l2, 0.0, 1.0))
 
 
 static func _xfm(x: float, y: float, z: float, rot_y: float, esc_xz: float, esc_y: float) -> Transform3D:
-	var b: Basis = Basis(Vector3.UP, rot_y).scaled(Vector3(esc_xz, esc_y, esc_xz))
-	return Transform3D(b, Vector3(x, y, z))
+	return Transform3D(Basis(Vector3.UP, rot_y).scaled(Vector3(esc_xz, esc_y, esc_xz)), Vector3(x, y, z))
 
 
 static func _crear_multimesh(clave: String, xfms: Array[Transform3D], con_sombra: bool) -> MultiMeshInstance3D:
 	var malla: Mesh = _obtener_malla(clave)
-	if malla == null:
-		return null
+	if malla == null: return null
 	var mm: MultiMesh = MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.mesh = malla
 	mm.instance_count = xfms.size()
-	for i: int in range(xfms.size()):
-		mm.set_instance_transform(i, xfms[i])
+	for i: int in range(xfms.size()): mm.set_instance_transform(i, xfms[i])
 	var nodo: MultiMeshInstance3D = MultiMeshInstance3D.new()
 	nodo.name = "MultiMesh_" + clave
 	nodo.multimesh = mm
@@ -124,14 +121,11 @@ static func _crear_multimesh(clave: String, xfms: Array[Transform3D], con_sombra
 
 
 static func _obtener_malla(clave: String) -> Mesh:
-	if _cache_mallas.has(clave):
-		return _cache_mallas[clave] as Mesh
+	if _cache_mallas.has(clave): return _cache_mallas[clave] as Mesh
 	var ruta: String = CARPETA_TERRENO + clave + ".glb"
-	if not ResourceLoader.exists(ruta):
-		return null
+	if not ResourceLoader.exists(ruta): return null
 	var ps: PackedScene = load(ruta) as PackedScene
-	if ps == null:
-		return null
+	if ps == null: return null
 	var inst: Node3D = ps.instantiate() as Node3D
 	var mi: MeshInstance3D = _buscar_primera_malla(inst)
 	var malla: Mesh = mi.mesh if mi != null else null
@@ -143,17 +137,14 @@ static func _obtener_malla(clave: String) -> Mesh:
 
 
 static func _buscar_primera_malla(nodo: Node) -> MeshInstance3D:
-	if nodo is MeshInstance3D:
-		return nodo as MeshInstance3D
+	if nodo is MeshInstance3D: return nodo as MeshInstance3D
 	for h: Node in nodo.get_children():
 		var m: MeshInstance3D = _buscar_primera_malla(h)
-		if m != null:
-			return m
+		if m != null: return m
 	return null
 
 
 static func _ocultar_plano_terreno_antiguo(raiz: Node3D) -> void:
 	for nodo: Node in raiz.get_tree().get_nodes_in_group("terreno"):
 		var malla: MeshInstance3D = nodo.find_child("MallaTerreno", true, false) as MeshInstance3D
-		if malla != null:
-			malla.visible = false
+		if malla != null: malla.visible = false

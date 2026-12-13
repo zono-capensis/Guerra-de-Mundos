@@ -17,15 +17,13 @@ var poblacion_maxima: int:
 var _equipos: Dictionary = {}
 
 func _ready() -> void:
-	_asegurar_equipo(0)
-	_asegurar_equipo(1)
+	for i: int in range(4): _asegurar_equipo(i)
 	if GameState != null and GameState.modo_prueba:
 		aplicar_modo_prueba(0)
 
 func reiniciar() -> void:
 	_equipos.clear()
-	_asegurar_equipo(0)
-	_asegurar_equipo(1)
+	for i: int in range(4): _asegurar_equipo(i)
 	if GameState != null and GameState.modo_prueba:
 		aplicar_modo_prueba(0)
 		return

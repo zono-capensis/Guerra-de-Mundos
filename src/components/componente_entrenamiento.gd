@@ -101,6 +101,8 @@ func _generar_unidad(datos: DatosUnidad) -> void:
 		unidad.call("configurar_datos", datos)
 	if unidad.has_method("marcar_poblacion_ya_registrada"):
 		unidad.call("marcar_poblacion_ya_registrada", datos.costo_poblacion)
+	if unidad.has_method("establecer_mercado_origen"):
+		unidad.call("establecer_mercado_origen", _edificio)
 	var contenedor: Node = _obtener_contenedor_unidades(equipo)
 	if contenedor != null:
 		contenedor.add_child(unidad)

@@ -29,11 +29,21 @@ static func lanzar_rayo(viewport: Viewport, posicion_pantalla: Vector2, distanci
 static func despachar_sobre_objetivo(unidades: Array[Node3D], colisionador: Node3D) -> bool:
 	if unidades.is_empty() or colisionador == null or not colisionador.visible or CommandBus == null:
 		return false
-	if BuscadorEntornoRTS.obtener_equipo(colisionador) > 0 and BuscadorEntornoRTS.buscar_componente_salud(colisionador) != null:
+	var eq_col: int = BuscadorEntornoRTS.obtener_equipo(colisionador)
+	var es_enemigo: bool = GameState.son_enemigos(0, eq_col) if GameState != null else (eq_col > 0)
+	if es_enemigo and BuscadorEntornoRTS.buscar_componente_salud(colisionador) != null:
 		if _hay_con_combate(unidades):
 			CommandBus.emitir_orden_atacar(unidades, colisionador)
 			return true
 		return false
+	if colisionador is CentroUrbano and (GameState == null or GameState.son_aliados(0, eq_col)):
+		var asigno_caravana: bool = false
+		for u: Node3D in unidades:
+			if u != null and u.has_method("establecer_centro_destino"):
+				u.call("establecer_centro_destino", colisionador)
+				asigno_caravana = true
+		if asigno_caravana:
+			return true
 	if colisionador is EdificioEnConstruccion and _hay_con_constructor(unidades):
 		CommandBus.emitir_orden_construir(unidades, colisionador)
 		return true

@@ -4,12 +4,12 @@ extends Control
 ## Minimapa interactivo topográfico (ríos, puentes, montañas), Niebla de Guerra, entidades y visor.
 
 @export var intervalo_actualizacion: float = 0.15
-@export var tamano_mapa_por_defecto: Vector2 = Vector2(180.0, 180.0)
+@export var tamano_mapa_por_defecto: Vector2 = Vector2(260.0, 260.0)
 @export var nodo_marco: PanelContainer = null
 
 const COLOR_TERRENO: Color = Color(0.37, 0.53, 0.31, 1.0); const COLOR_RIO: Color = Color(0.18, 0.48, 0.68, 0.85)
 const COLOR_PUENTE: Color = Color(0.68, 0.56, 0.40, 1.0); const COLOR_MONTANA: Color = Color(0.36, 0.34, 0.30, 0.90)
-const COLOR_ALIADO: Color = Color(0.22, 0.8, 1.0, 1.0); const COLOR_ENEMIGO: Color = Color(0.96, 0.22, 0.22, 1.0)
+const COLOR_ASENTAMIENTO: Color = Color(0.95, 0.78, 0.22, 1.0); const COLOR_BORDE_OSCURO: Color = Color(0.10, 0.07, 0.04, 1.0)
 const COLOR_ORO: Color = Color(0.96, 0.84, 0.22, 1.0); const COLOR_COMIDA: Color = Color(0.94, 0.56, 0.24, 1.0)
 const COLOR_MADERA: Color = Color(0.22, 0.72, 0.28, 1.0); const COLOR_VISOR: Color = Color(1.0, 1.0, 1.0, 0.92)
 const COLOR_CARDINAL: Color = Color(0.96, 0.80, 0.38, 0.88)
@@ -30,29 +30,22 @@ func _obtener_niebla() -> SistemaNieblaGuerra: return get_tree().get_first_node_
 
 func _process(delta: float) -> void:
 	_acumulador += delta
-	if _acumulador < maxf(intervalo_actualizacion, 0.05): return
-	_acumulador = 0.0
-	_refrescar_minimapa()
+	if _acumulador >= maxf(intervalo_actualizacion, 0.05):
+		_acumulador = 0.0; _refrescar_minimapa()
 
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		var b: InputEventMouseButton = event as InputEventMouseButton
 		if b.button_index == MOUSE_BUTTON_LEFT:
-			_arrastrando = b.pressed
-			if b.pressed: _enfocar_desde_local(b.position)
+			_arrastrando = b.pressed; if b.pressed: _enfocar_desde_local(b.position)
 			accept_event()
-		elif b.button_index == MOUSE_BUTTON_RIGHT and b.pressed:
-			_despachar_mover_desde_local(b.position); accept_event()
-	elif event is InputEventMouseMotion and _arrastrando:
-		_enfocar_desde_local((event as InputEventMouseMotion).position); accept_event()
+		elif b.button_index == MOUSE_BUTTON_RIGHT and b.pressed: _despachar_mover_desde_local(b.position); accept_event()
+	elif event is InputEventMouseMotion and _arrastrando: _enfocar_desde_local((event as InputEventMouseMotion).position); accept_event()
 	elif event is InputEventScreenTouch:
 		var t: InputEventScreenTouch = event as InputEventScreenTouch
-		if t.index == 0:
-			_arrastrando = t.pressed
-			if t.pressed: _enfocar_desde_local(t.position)
-			accept_event()
-	elif event is InputEventScreenDrag and (event as InputEventScreenDrag).index == 0:
-		_enfocar_desde_local((event as InputEventScreenDrag).position); accept_event()
+		if t.index == 0: _arrastrando = t.pressed; if t.pressed: _enfocar_desde_local(t.position)
+		accept_event()
+	elif event is InputEventScreenDrag and (event as InputEventScreenDrag).index == 0: _enfocar_desde_local((event as InputEventScreenDrag).position); accept_event()
 
 func _draw() -> void:
 	var rect_total: Rect2 = Rect2(Vector2.ZERO, size)
@@ -61,9 +54,7 @@ func _draw() -> void:
 	var tam_mundo: Vector2 = niebla.obtener_tamano_mapa() if niebla != null else tamano_mapa_por_defecto
 	_dibujar_topografia(tam_mundo)
 	if _textura_niebla != null: draw_texture_rect(_textura_niebla, rect_total, false)
-	_dibujar_recursos(niebla, tam_mundo)
-	_dibujar_entidades(tam_mundo)
-	_dibujar_visor_camara(tam_mundo)
+	_dibujar_recursos(niebla, tam_mundo); _dibujar_asentamientos(niebla, tam_mundo); _dibujar_entidades(tam_mundo); _dibujar_visor_camara(tam_mundo)
 	draw_rect(rect_total, TemaMitologico.COLOR_BRONCE, false, 1.5)
 	var f: Font = ThemeDB.fallback_font
 	if f != null:
@@ -139,6 +130,15 @@ func _dibujar_recursos(niebla: SistemaNieblaGuerra, tam_mundo: Vector2) -> void:
 		var comp: ComponenteRecurso = BuscadorEntornoRTS.buscar_componente_recurso(rec)
 		var color: Color = COLOR_ORO if (comp != null and comp.tipo_recurso == ResourceManager.TipoRecurso.ORO) else (COLOR_COMIDA if (comp != null and comp.tipo_recurso == ResourceManager.TipoRecurso.COMIDA) else COLOR_MADERA)
 		draw_rect(Rect2(mundo_a_minimapa(rec.global_position, tam_mundo) - Vector2(1.5, 1.5), Vector2(3.0, 3.0)), color)
+func _dibujar_asentamientos(niebla: SistemaNieblaGuerra, tam_mundo: Vector2) -> void:
+	for nodo: Node in get_tree().get_nodes_in_group(&"asentamiento_neutral"):
+		var a: AsentamientoNeutral = nodo as AsentamientoNeutral
+		if a == null or not is_instance_valid(a) or not a.esta_libre(): continue
+		if niebla != null and not niebla.es_posicion_explorada(a.global_position): continue
+		var c: Vector2 = mundo_a_minimapa(a.global_position, tam_mundo)
+		var r: float = 4.6
+		var rombo: PackedVector2Array = PackedVector2Array([c + Vector2(0, -r), c + Vector2(r, 0), c + Vector2(0, r), c + Vector2(-r, 0)])
+		draw_colored_polygon(rombo, COLOR_ASENTAMIENTO); rombo.append(rombo[0]); draw_polyline(rombo, COLOR_BORDE_OSCURO, 1.4, true)
 
 func _dibujar_entidades(tam_mundo: Vector2) -> void:
 	var vistos: Dictionary = {}
@@ -148,9 +148,11 @@ func _dibujar_entidades(tam_mundo: Vector2) -> void:
 			if ent == null or not is_instance_valid(ent) or ent.is_queued_for_deletion() or vistos.has(ent.get_instance_id()): continue
 			vistos[ent.get_instance_id()] = true
 			var eq: int = BuscadorEntornoRTS.obtener_equipo(ent)
-			if eq < 0 or (eq > 0 and not ent.visible): continue
+			var es_en: bool = GameState.son_enemigos(0, eq) if GameState != null else (eq > 0)
+			if eq < 0 or (es_en and not ent.visible): continue
 			var lado: float = 6.0 if ent is StaticBody3D else 4.0
-			draw_rect(Rect2(mundo_a_minimapa(ent.global_position, tam_mundo) - Vector2(lado * 0.5, lado * 0.5), Vector2(lado, lado)), COLOR_ALIADO if eq == 0 else COLOR_ENEMIGO)
+			var col: Color = GameState.obtener_color_jugador(eq) if GameState != null else (Color(0.16, 0.45, 0.92) if eq == 0 else Color(0.88, 0.18, 0.18))
+			draw_rect(Rect2(mundo_a_minimapa(ent.global_position, tam_mundo) - Vector2(lado * 0.5, lado * 0.5), Vector2(lado, lado)), col)
 
 func _dibujar_visor_camara(tam_mundo: Vector2) -> void:
 	var cam: CamaraRTS = get_tree().get_first_node_in_group(CamaraRTS.GRUPO_CAMARA_RTS) as CamaraRTS

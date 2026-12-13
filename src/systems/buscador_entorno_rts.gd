@@ -101,7 +101,7 @@ static func buscar_enemigo_cercano(arbol: SceneTree, origen: Vector3, mi_equipo:
 		var nodo_3d: Node3D = nodo as Node3D
 		if nodo_3d == null or nodo_3d.is_queued_for_deletion(): continue
 		var eq: int = obtener_equipo(nodo_3d)
-		if eq < 0 or eq == mi_equipo: continue
+		if eq < 0 or (GameState != null and GameState.son_aliados(eq, mi_equipo)) or (GameState == null and eq == mi_equipo): continue
 		var salud: ComponenteSalud = buscar_componente_salud(nodo_3d)
 		if salud == null or not salud.esta_vivo(): continue
 		var d_sq: float = origen.distance_squared_to(nodo_3d.global_position)

@@ -117,6 +117,11 @@ static func _dibujar_por_clave(img: Image, id: String) -> void:
 			_rect(img, 10, 28, 26, 8, madera)
 			_circ(img, 16, 36, 6, bronce); _circ(img, 30, 36, 6, bronce)
 			_linea(img, 28, 28, 14, 12, madera, 4); _circ(img, 14, 12, 5, piedra)
+		"mercado":
+			_rect(img, 8, 14, 32, 8, rojo); _rect(img, 14, 14, 6, 8, oro); _rect(img, 28, 14, 6, 8, oro)
+			_rect(img, 10, 22, 4, 16, madera); _rect(img, 34, 22, 4, 16, madera); _rect(img, 12, 28, 24, 10, bronce)
+		"caravana_llama":
+			_rect(img, 13, 24, 20, 10, piedra); _rect(img, 28, 12, 6, 14, piedra); _rect(img, 17, 22, 11, 10, oro)
 		"unidad_mitica", "minotauro", "anubita", "valquiria":
 			_circ(img, 24, 26, 12, oro)
 			_tri(img, 10, 10, 18, 22, 22, 16, cian)

@@ -8,7 +8,7 @@ const ESTADO_NO_EXPLORADO: int = 0
 const ESTADO_PENUMBRA: int = 128
 const ESTADO_ACTIVA: int = 255
 
-@export var tamano_mapa: Vector2 = Vector2(180.0, 180.0)
+@export var tamano_mapa: Vector2 = Vector2(260.0, 260.0)
 @export var resolucion_rejilla: int = 96
 @export var intervalo_actualizacion: float = 0.2
 @export var radio_vision_unidad: float = 10.0
@@ -113,7 +113,8 @@ func _recolectar_fuentes_vision_aliadas() -> Array[Node3D]:
 			var entidad: Node3D = (nodo as ComponenteSeleccionable).obtener_entidad_padre() if nodo is ComponenteSeleccionable else (nodo as Node3D)
 			if entidad == null or entidad.is_queued_for_deletion() or registrados.has(entidad.get_instance_id()):
 				continue
-			if BuscadorEntornoRTS.obtener_equipo(entidad) == 0:
+			var eq_v: int = BuscadorEntornoRTS.obtener_equipo(entidad)
+			if eq_v == 0 or (GameState != null and GameState.son_aliados(0, eq_v)):
 				registrados[entidad.get_instance_id()] = true
 				fuentes.append(entidad)
 	return fuentes
@@ -127,7 +128,9 @@ func _actualizar_visibilidad_enemigos() -> void:
 			if entidad == null or entidad.is_queued_for_deletion() or procesados.has(entidad.get_instance_id()):
 				continue
 			procesados[entidad.get_instance_id()] = true
-			if BuscadorEntornoRTS.obtener_equipo(entidad) <= 0:
+			var eq_e: int = BuscadorEntornoRTS.obtener_equipo(entidad)
+			var es_enemigo: bool = GameState.son_enemigos(0, eq_e) if GameState != null else (eq_e > 0)
+			if not es_enemigo:
 				continue
 			var estado: int = obtener_estado_en_posicion(entidad.global_position)
 			if entidad is StaticBody3D:

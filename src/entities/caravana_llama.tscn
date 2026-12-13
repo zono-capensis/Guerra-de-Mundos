@@ -1,0 +1,37 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://src/entities/caravana_llama.gd" id="1_llama"]
+[ext_resource type="PackedScene" path="res://src/components/componente_seleccionable.tscn" id="2_sel"]
+[ext_resource type="Script" path="res://src/components/componente_movimiento_3d.gd" id="3_mov"]
+[ext_resource type="Script" path="res://src/components/componente_salud.gd" id="4_sal"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_llama"]
+radius = 0.55
+height = 1.9
+
+[node name="CaravanaLlama" type="CharacterBody3D"]
+collision_layer = 2
+collision_mask = 1
+script = ExtResource("1_llama")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+shape = SubResource("CapsuleShape3D_llama")
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
+path_desired_distance = 0.65
+target_desired_distance = 0.9
+radius = 0.6
+
+[node name="ComponenteSeleccionable" parent="." instance=ExtResource("2_sel")]
+transform = Transform3D(1.25, 0, 0, 0, 1, 0, 0, 0, 1.25, 0, 0, 0)
+
+[node name="ComponenteMovimiento3D" type="Node" parent="." node_paths=PackedStringArray("agente_navegacion")]
+script = ExtResource("3_mov")
+velocidad_movimiento = 5.4
+agente_navegacion = NodePath("../NavigationAgent3D")
+
+[node name="ComponenteSalud" type="Node3D" parent="."]
+script = ExtResource("4_sal")
+salud_maxima = 115.0
+altura_barra_3d = 2.4

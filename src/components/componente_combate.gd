@@ -68,7 +68,9 @@ func _al_cancelar_por_otra_orden(orden: Resource) -> void:
 
 func _asignar_objetivo(objetivo: Node3D) -> void:
 	if not is_instance_valid(objetivo) or objetivo == _cuerpo: return
-	if BuscadorEntornoRTS.obtener_equipo(objetivo) == BuscadorEntornoRTS.obtener_equipo(_cuerpo): return
+	var eq_obj: int = BuscadorEntornoRTS.obtener_equipo(objetivo)
+	var eq_mio: int = BuscadorEntornoRTS.obtener_equipo(_cuerpo)
+	if (GameState != null and GameState.son_aliados(eq_obj, eq_mio)) or (GameState == null and eq_obj == eq_mio): return
 	var salud: ComponenteSalud = BuscadorEntornoRTS.buscar_componente_salud(objetivo)
 	if salud == null or not salud.esta_vivo(): return
 	if es_estructura_defensiva:

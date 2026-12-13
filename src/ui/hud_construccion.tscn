@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://src/ui/hud_construccion.gd" id="1_hud_const"]
 [ext_resource type="Resource" path="res://data/buildings/casa.tres" id="2_casa"]
@@ -12,6 +12,7 @@
 [ext_resource type="Resource" path="res://data/buildings/establo.tres" id="11_establo"]
 [ext_resource type="Resource" path="res://data/buildings/taller_asedio.tres" id="12_taller"]
 [ext_resource type="Resource" path="res://data/buildings/centro_urbano.tres" id="13_centro"]
+[ext_resource type="Resource" path="res://data/buildings/mercado.tres" id="14_mercado"]
 
 [node name="HudConstruccion" type="CanvasLayer"]
 layer = 10
@@ -27,6 +28,7 @@ datos_taller = ExtResource("12_taller")
 datos_muralla = ExtResource("8_muralla")
 datos_torre = ExtResource("10_torre")
 datos_centro_urbano = ExtResource("13_centro")
+datos_mercado = ExtResource("14_mercado")
 
 [node name="RaizInferior" type="Control" parent="."]
 layout_mode = 3
@@ -69,9 +71,9 @@ layout_mode = 1
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
-offset_left = 214.0
-offset_top = -146.0
-offset_right = 594.0
+offset_left = 206.0
+offset_top = -132.0
+offset_right = 598.0
 offset_bottom = -10.0
 grow_vertical = 0
 mouse_filter = 0
@@ -79,17 +81,17 @@ mouse_filter = 0
 [node name="Margen" type="MarginContainer" parent="RaizInferior/PanelBarra"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/margin_left = 10
-theme_override_constants/margin_top = 8
-theme_override_constants/margin_right = 10
-theme_override_constants/margin_bottom = 8
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 7
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 7
 
 [node name="MatrizEdificios" type="GridContainer" parent="RaizInferior/PanelBarra/Margen"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/h_separation = 6
-theme_override_constants/v_separation = 6
-columns = 6
+theme_override_constants/h_separation = 5
+theme_override_constants/v_separation = 5
+columns = 7
 
 [node name="BotonCasa" type="Button" parent="RaizInferior/PanelBarra/Margen/MatrizEdificios"]
 custom_minimum_size = Vector2(54, 54)
@@ -152,14 +154,20 @@ focus_mode = 0
 text = ""
 
 [node name="BotonCentroUrbano" type="Button" parent="RaizInferior/PanelBarra/Margen/MatrizEdificios"]
-custom_minimum_size = Vector2(54, 54)
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+focus_mode = 0
+text = ""
+
+[node name="BotonMercado" type="Button" parent="RaizInferior/PanelBarra/Margen/MatrizEdificios"]
+custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 focus_mode = 0
 text = ""
 
 [node name="BotonRotar" type="Button" parent="RaizInferior/PanelBarra/Margen/MatrizEdificios"]
 visible = false
-custom_minimum_size = Vector2(54, 54)
+custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 focus_mode = 0
 text = ""

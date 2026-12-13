@@ -105,10 +105,10 @@ static func obtener_normal_terreno(clave: String = "cesped_rico") -> NoiseTextur
 
 
 static func _obtener_tela_bando(equipo_id: int) -> StandardMaterial3D:
-	var id_c: String = "arq_tela_bando_%d" % equipo_id
+	var base: Color = GameState.obtener_color_jugador(equipo_id) if GameState != null else (Color(0.88, 0.18, 0.18, 1.0) if equipo_id >= 1 else Color(0.16, 0.45, 0.92, 1.0))
+	var id_c: String = "arq_tela_bando_%s" % base.to_html(false)
 	if _cache_materiales.has(id_c):
 		return _cache_materiales[id_c] as StandardMaterial3D
-	var base: Color = Color(0.88, 0.18, 0.18, 1.0) if equipo_id == 1 else Color(0.16, 0.45, 0.92, 1.0)
 	var mat: StandardMaterial3D = _pbr("tela_base", [base.darkened(0.16), base, base.lightened(0.12)], 0.82, 0.0, 0.42, 0.09, FastNoiseLite.TYPE_PERLIN, 2, Vector3(0.8, 0.8, 0.8), id_c)
 	_cache_materiales[id_c] = mat
 	return mat

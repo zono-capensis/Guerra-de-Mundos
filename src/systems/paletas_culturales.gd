@@ -23,9 +23,9 @@ static func obtener_indice_civilizacion(equipo_id: int) -> int:
 
 
 static func obtener_color_bando(equipo_id: int, _civ_idx: int = 0) -> Color:
-	if equipo_id == 1:
-		return Color(0.88, 0.18, 0.18, 1.0)
-	return Color(0.16, 0.45, 0.92, 1.0)
+	if GameState != null:
+		return GameState.obtener_color_jugador(equipo_id)
+	return Color(0.88, 0.18, 0.18, 1.0) if equipo_id >= 1 else Color(0.16, 0.45, 0.92, 1.0)
 
 
 static func obtener_paleta(equipo_id: int) -> Dictionary:

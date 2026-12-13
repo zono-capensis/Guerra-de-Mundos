@@ -88,6 +88,7 @@ static func detectar_tipo_edificio(entidad: Node3D) -> String:
 	if entidad is Granja: return "granja"
 	if entidad is TemploGriego: return "templo"
 	if entidad is Cuartel: return "cuartel"
+	if entidad is Mercado: return "mercado"
 	if entidad is Muralla: return "muralla"
 	if entidad is PuertaMuralla: return "puerta"
 	return detectar_tipo_desde_id(entidad.name)
@@ -103,6 +104,7 @@ static func detectar_tipo_desde_id(texto: String) -> String:
 	if n.contains("cuartel"): return "cuartel"
 	if n.contains("establo"): return "establo"
 	if n.contains("taller"): return "taller_asedio"
+	if n.contains("mercado"): return "mercado"
 	if n.contains("puerta"): return "puerta"
 	if n.contains("muralla"): return "muralla"
 	if n.contains("torre"): return "torre"

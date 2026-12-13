@@ -89,3 +89,15 @@ func consumir_decreto() -> void:
 	decreto_activo_disponible = null
 	if EventBus != null:
 		EventBus.notificar_decreto_disponible(null)
+
+
+func reiniciar() -> void:
+	edad_actual = 0
+	patrocinadores_elegidos.clear()
+	multiplicador_recoleccion = 1.0
+	multiplicador_dano_tropas = 1.0
+	multiplicador_salud_tropas = 1.0
+	decreto_activo_disponible = null
+	if EventBus != null:
+		EventBus.notificar_edad_avanzada(edad_actual, obtener_nombre_edad())
+		EventBus.notificar_decreto_disponible(null)

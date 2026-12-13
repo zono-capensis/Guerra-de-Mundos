@@ -25,6 +25,15 @@ func _ready() -> void:
 	_asegurar_equipo(1)
 
 
+func reiniciar() -> void:
+	_equipos.clear()
+	_asegurar_equipo(0)
+	_asegurar_equipo(1)
+	if EventBus != null:
+		EventBus.notificar_recursos_actualizados(obtener_todos(0), 0)
+		_notificar_poblacion(0)
+
+
 func obtener_recurso(tipo: int, equipo_id: int = 0) -> int:
 	var recursos: Dictionary = _obtener_diccionario_recursos(equipo_id)
 	return int(recursos[tipo]) if recursos.has(tipo) else 0

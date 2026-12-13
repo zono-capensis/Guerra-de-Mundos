@@ -1,0 +1,74 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/ui/modal_fin_partida.gd" id="1_modal_fin"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fin"]
+bg_color = Color(0.08, 0.1, 0.14, 0.96)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.86, 0.72, 0.36, 0.92)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[node name="ModalFinPartida" type="CanvasLayer"]
+process_mode = 3
+layer = 30
+script = ExtResource("1_modal_fin")
+
+[node name="FondoBloqueante" type="ColorRect" parent="."]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+color = Color(0.02, 0.03, 0.05, 0.78)
+
+[node name="Centro" type="CenterContainer" parent="FondoBloqueante"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="PanelFin" type="PanelContainer" parent="FondoBloqueante/Centro"]
+custom_minimum_size = Vector2(460, 240)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_fin")
+
+[node name="Margen" type="MarginContainer" parent="FondoBloqueante/Centro/PanelFin"]
+layout_mode = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 26
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 26
+
+[node name="VBox" type="VBoxContainer" parent="FondoBloqueante/Centro/PanelFin/Margen"]
+layout_mode = 2
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="TituloResultado" type="Label" parent="FondoBloqueante/Centro/PanelFin/Margen/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 34
+text = "¡VICTORIA!"
+horizontal_alignment = 1
+
+[node name="SubtituloResultado" type="Label" parent="FondoBloqueante/Centro/PanelFin/Margen/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Has destruido el Centro Urbano enemigo."
+horizontal_alignment = 1
+
+[node name="BotonReiniciar" type="Button" parent="FondoBloqueante/Centro/PanelFin/Margen/VBox"]
+custom_minimum_size = Vector2(240, 60)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 18
+text = "Reiniciar Partida"

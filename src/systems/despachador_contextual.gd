@@ -1,7 +1,7 @@
 class_name DespachadorContextual
 extends RefCounted
 
-## Resuelve raycasts 3D y despacha órdenes contextuales (atacar, construir, venerar, recolectar, mover).
+## Resuelve raycasts 3D (ignorando enemigos ocultos en niebla) y despacha órdenes contextuales.
 
 
 static func lanzar_rayo(viewport: Viewport, posicion_pantalla: Vector2, distancia: float) -> Dictionary:
@@ -11,11 +11,23 @@ static func lanzar_rayo(viewport: Viewport, posicion_pantalla: Vector2, distanci
 		return {}
 	var origen: Vector3 = camara.project_ray_origin(posicion_pantalla)
 	var destino: Vector3 = origen + camara.project_ray_normal(posicion_pantalla) * distancia
-	return mundo.direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(origen, destino))
+	var excluidos: Array[RID] = []
+	for _intento: int in range(8):
+		var consulta: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(origen, destino)
+		consulta.exclude = excluidos
+		var resultado: Dictionary = mundo.direct_space_state.intersect_ray(consulta)
+		if resultado.is_empty():
+			return {}
+		var col: Node3D = resultado.get("collider") as Node3D
+		if col != null and not col.visible and col is CollisionObject3D:
+			excluidos.append((col as CollisionObject3D).get_rid())
+			continue
+		return resultado
+	return {}
 
 
 static func despachar_sobre_objetivo(unidades: Array[Node3D], colisionador: Node3D) -> bool:
-	if unidades.is_empty() or colisionador == null or CommandBus == null:
+	if unidades.is_empty() or colisionador == null or not colisionador.visible or CommandBus == null:
 		return false
 	if BuscadorEntornoRTS.obtener_equipo(colisionador) > 0 and BuscadorEntornoRTS.buscar_componente_salud(colisionador) != null:
 		if _hay_con_combate(unidades):
@@ -41,7 +53,7 @@ static func recolectar_en_rectangulo(arbol: SceneTree, camara: Camera3D, rect: R
 	for nodo: Node in arbol.get_nodes_in_group(ComponenteSeleccionable.GRUPO_SELECCIONABLES):
 		var comp: ComponenteSeleccionable = nodo as ComponenteSeleccionable
 		var entidad: Node3D = comp.obtener_entidad_padre() if comp != null else null
-		if entidad == null or BuscadorEntornoRTS.obtener_equipo(entidad) != 0:
+		if entidad == null or not entidad.visible or BuscadorEntornoRTS.obtener_equipo(entidad) != 0:
 			continue
 		if camara.is_position_behind(entidad.global_position):
 			continue

@@ -20,6 +20,8 @@ signal decreto_disponible_cambiado(patrocinador: DatosPatrocinador)
 signal modo_decreto_solicitado()
 signal modo_decreto_cancelado()
 signal estado_modo_decreto_cambiado(activo: bool)
+signal centro_urbano_destruido(equipo_id: int)
+signal partida_finalizada(victoria_jugador: bool)
 
 
 func notificar_unidad_seleccionada(entidad: Node3D) -> void:
@@ -98,3 +100,11 @@ func notificar_modo_decreto_cancelado() -> void:
 
 func notificar_estado_modo_decreto(activo: bool) -> void:
 	estado_modo_decreto_cambiado.emit(activo)
+
+
+func notificar_centro_urbano_destruido(equipo_id: int) -> void:
+	centro_urbano_destruido.emit(equipo_id)
+
+
+func notificar_partida_finalizada(victoria_jugador: bool) -> void:
+	partida_finalizada.emit(victoria_jugador)

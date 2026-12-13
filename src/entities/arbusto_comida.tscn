@@ -113,7 +113,7 @@ nodo_detalles = NodePath("../GrupoBayas")
 [node name="ComponenteRecurso" type="Node" parent="."]
 script = ExtResource("1_recurso")
 tipo_recurso = 0
-cantidad_actual = 120
+cantidad_actual = 350
 cantidad_por_ciclo = 2
 tiempo_por_ciclo = 1.5
 radio_interaccion = 2.2

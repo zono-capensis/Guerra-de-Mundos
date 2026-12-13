@@ -1,4 +1,4 @@
-[gd_scene load_steps=41 format=3]
+[gd_scene load_steps=42 format=3]
 
 [ext_resource type="Script" path="res://src/systems/inicializador_navegacion.gd" id="1_nav_init"]
 [ext_resource type="Script" path="res://src/systems/camara_rts.gd" id="2_camara_rts"]
@@ -26,6 +26,7 @@
 [ext_resource type="PackedScene" path="res://src/ui/tooltip_accion_aom.tscn" id="24_tooltip"]
 [ext_resource type="Script" path="res://src/systems/ambientacion_mapa.gd" id="25_amb"]
 [ext_resource type="PackedScene" path="res://src/entities/asentamiento_neutral.tscn" id="26_asent"]
+[ext_resource type="Script" path="res://src/systems/poblador_mapa_rts.gd" id="27_poblador"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_cielo"]
 sky_top_color = Color(0.24, 0.56, 0.9, 1)
@@ -51,37 +52,37 @@ agent_radius = 1.0
 agent_max_climb = 0.25
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_terreno"]
-size = Vector3(120, 1, 120)
+size = Vector3(180, 1, 180)
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_terreno"]
-size = Vector2(120, 120)
+size = Vector2(180, 180)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_terreno"]
 albedo_color = Color(0.32, 0.54, 0.3, 1)
 roughness = 0.92
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_agua"]
-size = Vector2(120, 7)
+size = Vector2(180, 9)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_agua"]
 albedo_color = Color(0.14, 0.44, 0.72, 1)
 roughness = 0.25
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_agua_extremo"]
-size = Vector3(35, 3, 7)
+size = Vector3(53, 3, 9)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_agua_centro"]
-size = Vector3(18, 3, 7)
+size = Vector3(38, 3, 9)
 
 [sub_resource type="BoxMesh" id="BoxMesh_puente"]
-size = Vector3(16, 0.04, 8.2)
+size = Vector3(18, 0.04, 10.4)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_puente"]
 albedo_color = Color(0.62, 0.48, 0.32, 1)
 roughness = 0.9
 
 [sub_resource type="BoxMesh" id="BoxMesh_baranda"]
-size = Vector3(0.4, 0.55, 8.2)
+size = Vector3(0.45, 0.55, 10.4)
 
 [node name="MapaValleRio" type="Node3D"]
 
@@ -120,7 +121,7 @@ mesh = SubResource("PlaneMesh_agua")
 surface_material_override/0 = SubResource("StandardMaterial3D_agua")
 
 [node name="AguaOeste" type="StaticBody3D" parent="NavigationRegion3D/Rio"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -42.5, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -63.5, 0, 0)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationRegion3D/Rio/AguaOeste"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
@@ -141,7 +142,7 @@ radius = 3.6
 height = 3.0
 
 [node name="AguaEste" type="StaticBody3D" parent="NavigationRegion3D/Rio"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.5, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 63.5, 0, 0)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationRegion3D/Rio/AguaEste"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
@@ -152,90 +153,68 @@ radius = 3.6
 height = 3.0
 
 [node name="PuenteOeste" type="MeshInstance3D" parent="NavigationRegion3D/Rio"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0.02, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, 0.02, 0)
 mesh = SubResource("BoxMesh_puente")
 surface_material_override/0 = SubResource("StandardMaterial3D_puente")
 
 [node name="BarandaOeste1" type="MeshInstance3D" parent="NavigationRegion3D/Rio/PuenteOeste"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.8, 0.28, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.6, 0.28, 0)
 mesh = SubResource("BoxMesh_baranda")
 surface_material_override/0 = SubResource("StandardMaterial3D_puente")
 
 [node name="BarandaOeste2" type="MeshInstance3D" parent="NavigationRegion3D/Rio/PuenteOeste"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.8, 0.28, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.6, 0.28, 0)
 mesh = SubResource("BoxMesh_baranda")
 surface_material_override/0 = SubResource("StandardMaterial3D_puente")
 
 [node name="PuenteEste" type="MeshInstance3D" parent="NavigationRegion3D/Rio"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0.02, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 0.02, 0)
 mesh = SubResource("BoxMesh_puente")
 surface_material_override/0 = SubResource("StandardMaterial3D_puente")
 
 [node name="BarandaEste1" type="MeshInstance3D" parent="NavigationRegion3D/Rio/PuenteEste"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.8, 0.28, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.6, 0.28, 0)
 mesh = SubResource("BoxMesh_baranda")
 surface_material_override/0 = SubResource("StandardMaterial3D_puente")
 
 [node name="BarandaEste2" type="MeshInstance3D" parent="NavigationRegion3D/Rio/PuenteEste"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.8, 0.28, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.6, 0.28, 0)
 mesh = SubResource("BoxMesh_baranda")
 surface_material_override/0 = SubResource("StandardMaterial3D_puente")
 
 [node name="Edificios" type="Node3D" parent="NavigationRegion3D"]
 
 [node name="CentroUrbano" parent="NavigationRegion3D/Edificios" instance=ExtResource("7_centro_urbano")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 28)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -62, 0, 62)
 
 [node name="CentroUrbanoEnemigo" parent="NavigationRegion3D/Edificios" instance=ExtResource("7_centro_urbano")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -28)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 62, 0, -62)
 equipo_id = 1
 
 [node name="AsentamientoNeutral1" parent="NavigationRegion3D/Edificios" instance=ExtResource("26_asent")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26, 0, 24)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -56, 0, -48)
 
 [node name="AsentamientoNeutral2" parent="NavigationRegion3D/Edificios" instance=ExtResource("26_asent")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 0, -24)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 56, 0, 48)
 
 [node name="Recursos" type="Node3D" parent="NavigationRegion3D"]
 
 [node name="ArbolJ1" parent="NavigationRegion3D/Recursos" instance=ExtResource("8_arbol")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, 29)
-
-[node name="ArbolJ2" parent="NavigationRegion3D/Recursos" instance=ExtResource("8_arbol")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 0, 26)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -74, 0, 64)
 
 [node name="MinaOroJ1" parent="NavigationRegion3D/Recursos" instance=ExtResource("9_mina_oro")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 28)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50, 0, 62)
 
 [node name="ArbustoJ1" parent="NavigationRegion3D/Recursos" instance=ExtResource("10_arbusto")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, 36)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -66, 0, 73)
 
-[node name="ArbustoJ2" parent="NavigationRegion3D/Recursos" instance=ExtResource("10_arbusto")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 36)
-
-[node name="ArbolIA1" parent="NavigationRegion3D/Recursos" instance=ExtResource("8_arbol")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -29)
-
-[node name="ArbolIA2" parent="NavigationRegion3D/Recursos" instance=ExtResource("8_arbol")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 0, -26)
-
-[node name="MinaOroIA1" parent="NavigationRegion3D/Recursos" instance=ExtResource("9_mina_oro")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, -28)
-
-[node name="ArbustoIA1" parent="NavigationRegion3D/Recursos" instance=ExtResource("10_arbusto")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, -36)
-
-[node name="ArbustoIA2" parent="NavigationRegion3D/Recursos" instance=ExtResource("10_arbusto")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -36)
-
-[node name="MinaOroPuenteOeste" parent="NavigationRegion3D/Recursos" instance=ExtResource("9_mina_oro")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0, 10)
-
-[node name="MinaOroPuenteEste" parent="NavigationRegion3D/Recursos" instance=ExtResource("9_mina_oro")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, -10)
+[node name="PobladorMapaRTS" type="Node3D" parent="NavigationRegion3D/Recursos"]
+script = ExtResource("27_poblador")
+bioma = 2
+semilla = 2026
 
 [node name="CamaraRTS" type="Node3D" parent="."]
-transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, 0, 0, 30)
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, -62, 0, 64)
 script = ExtResource("2_camara_rts")
 
 [node name="Camera3D" type="Camera3D" parent="CamaraRTS"]
@@ -299,24 +278,24 @@ script = ExtResource("5_rectangulo")
 [node name="Unidades" type="Node3D" parent="." groups=["contenedor_unidades"]]
 
 [node name="Aldeano1" parent="Unidades" instance=ExtResource("3_aldeano")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, 34)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -65, 0, 68)
 
 [node name="Aldeano2" parent="Unidades" instance=ExtResource("3_aldeano")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 34.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -62, 0, 68.5)
 
 [node name="Aldeano3" parent="Unidades" instance=ExtResource("3_aldeano")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 34)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -59, 0, 68)
 
 [node name="Enemigos" type="Node3D" parent="." groups=["contenedor_enemigos"]]
 
 [node name="AldeanoEnemigo1" parent="Enemigos" instance=ExtResource("3_aldeano")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, -22)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 59, 0, -56)
 equipo_id = 1
 
 [node name="AldeanoEnemigo2" parent="Enemigos" instance=ExtResource("3_aldeano")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -21.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 62, 0, -55.5)
 equipo_id = 1
 
 [node name="AldeanoEnemigo3" parent="Enemigos" instance=ExtResource("3_aldeano")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, -22)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 65, 0, -56)
 equipo_id = 1

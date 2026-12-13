@@ -8,7 +8,7 @@ const ESTADO_NO_EXPLORADO: int = 0
 const ESTADO_PENUMBRA: int = 128
 const ESTADO_ACTIVA: int = 255
 
-@export var tamano_mapa: Vector2 = Vector2(120.0, 120.0)
+@export var tamano_mapa: Vector2 = Vector2(180.0, 180.0)
 @export var resolucion_rejilla: int = 96
 @export var intervalo_actualizacion: float = 0.2
 @export var radio_vision_unidad: float = 10.0

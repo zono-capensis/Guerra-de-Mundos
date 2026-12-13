@@ -100,7 +100,7 @@ nodo_copa = NodePath("../CopaGrupo")
 [node name="ComponenteRecurso" type="Node" parent="."]
 script = ExtResource("1_recurso")
 tipo_recurso = 1
-cantidad_actual = 150
+cantidad_actual = 250
 cantidad_por_ciclo = 2
 tiempo_por_ciclo = 1.5
 radio_interaccion = 2.2

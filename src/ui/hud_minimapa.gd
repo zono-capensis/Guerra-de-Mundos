@@ -4,7 +4,7 @@ extends Control
 ## Minimapa interactivo (PC/táctil) enmarcado en piedra/bronce con puntos cardinales, Niebla y visor.
 
 @export var intervalo_actualizacion: float = 0.15
-@export var tamano_mapa_por_defecto: Vector2 = Vector2(120.0, 120.0)
+@export var tamano_mapa_por_defecto: Vector2 = Vector2(180.0, 180.0)
 @export var nodo_marco: PanelContainer = null
 
 const COLOR_ALIADO: Color = Color(0.22, 0.8, 1.0, 1.0)

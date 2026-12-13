@@ -85,7 +85,7 @@ surface_material_override/0 = SubResource("StandardMaterial3D_oro")
 [node name="ComponenteRecurso" type="Node" parent="."]
 script = ExtResource("1_recurso")
 tipo_recurso = 2
-cantidad_actual = 300
+cantidad_actual = 1200
 cantidad_por_ciclo = 2
 tiempo_por_ciclo = 1.5
 radio_interaccion = 2.4

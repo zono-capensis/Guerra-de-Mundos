@@ -67,6 +67,7 @@ func _aplicar_shader_terreno() -> void:
 	var mat: ShaderMaterial = ShaderMaterial.new()
 	mat.shader = shader
 	mat.set_shader_parameter("tiene_rio", bioma == Bioma.VALLE_RIO)
+	mat.set_shader_parameter("ancho_orilla_rio", 6.8)
 	mat.set_shader_parameter("factor_tierra", 0.58 if bioma == Bioma.PASO_MONTANA else 0.42)
 	for nodo: Node in get_tree().get_nodes_in_group("terreno"):
 		var malla: MeshInstance3D = nodo.find_child("MallaTerreno", true, false) as MeshInstance3D
@@ -93,8 +94,8 @@ func _mejorar_rio_y_puentes() -> void:
 		if puente == null:
 			continue
 		puente.material_override = mat_madera
-		for lado_x: float in [-7.8, 7.8]:
-			for lado_z: float in [-3.9, 3.9]:
+		for lado_x: float in [-8.6, 8.6]:
+			for lado_z: float in [-4.8, 4.8]:
 				var pilar: MeshInstance3D = MeshInstance3D.new()
 				var caja: BoxMesh = BoxMesh.new()
 				caja.size = Vector3(0.7, 0.85, 0.7)
@@ -115,7 +116,7 @@ func _estilizar_montanas() -> void:
 		var barrera: Node3D = raiz.find_child(nombre, true, false) as Node3D
 		if barrera == null:
 			continue
-		var offsets_x: Array[float] = [-20.0, -11.0, 0.0, 9.0, 19.0]
+		var offsets_x: Array[float] = [-26.0, -16.0, -6.0, 4.0, 15.0, 26.0]
 		for i: int in range(offsets_x.size()):
 			var x_pos: float = offsets_x[i]
 			var altura: float = 5.5 + float((i * 17) % 4) * 1.4

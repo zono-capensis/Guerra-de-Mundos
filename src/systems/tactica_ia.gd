@@ -21,7 +21,7 @@ static func obtener_perfil(dificultad: int) -> Dictionary:
 	if dificultad == GameState.DificultadIA.DIFICIL:
 		return {
 			"intervalo": 1.2,
-			"max_aldeanos": 18,
+			"max_aldeanos": 20,
 			"oleada": 8,
 			"max_torres": 2,
 			"usa_asedio": true,
@@ -33,7 +33,7 @@ static func obtener_perfil(dificultad: int) -> Dictionary:
 		}
 	return {
 		"intervalo": 2.5,
-		"max_aldeanos": 12,
+		"max_aldeanos": 14,
 		"oleada": 6,
 		"max_torres": 1,
 		"usa_asedio": true,

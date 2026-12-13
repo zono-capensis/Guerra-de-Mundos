@@ -7,6 +7,7 @@ extends CanvasLayer
 @onready var _titulo: Label = $RaizProduccion/PanelProduccion/Margen/VBox/TituloEdificio as Label
 @onready var _contenedor_botones: HBoxContainer = $RaizProduccion/PanelProduccion/Margen/VBox/ContenedorUnidades as HBoxContainer
 @onready var _panel_tecnologias: PanelTecnologiasEdificio = $RaizProduccion/PanelProduccion/Margen/VBox/SeccionTecnologias as PanelTecnologiasEdificio
+@onready var _panel_defensa: PanelAccionesDefensa = $RaizProduccion/PanelProduccion/Margen/VBox/SeccionDefensa as PanelAccionesDefensa
 @onready var _boton_avanzar_edad: Button = $RaizProduccion/PanelProduccion/Margen/VBox/BotonAvanzarEdad as Button
 @onready var _label_cola: Label = $RaizProduccion/PanelProduccion/Margen/VBox/FilaProgreso/LabelCola as Label
 @onready var _barra_progreso: ProgressBar = $RaizProduccion/PanelProduccion/Margen/VBox/FilaProgreso/BarraProgreso as ProgressBar
@@ -42,7 +43,8 @@ func _al_seleccionar_entidad(entidad: Node3D) -> void:
 	var entrenador: ComponenteEntrenamiento = BuscadorEntornoRTS.buscar_componente_entrenamiento(entidad)
 	var avance: ComponenteAvanceEdad = BuscadorEntornoRTS.buscar_componente_avance_edad(entidad)
 	var investigacion: ComponenteInvestigacion = BuscadorEntornoRTS.buscar_componente_investigacion(entidad)
-	if (entrenador == null and avance == null and investigacion == null) or BuscadorEntornoRTS.obtener_equipo(entidad) != 0:
+	var es_defensa: bool = entidad is Muralla or entidad is PuertaMuralla
+	if (entrenador == null and avance == null and investigacion == null and not es_defensa) or BuscadorEntornoRTS.obtener_equipo(entidad) != 0:
 		_ocultar_panel()
 		return
 	_desconectar_componentes()
@@ -56,17 +58,16 @@ func _al_seleccionar_entidad(entidad: Node3D) -> void:
 	if _entrenador_actual != null:
 		_al_actualizar_cola(_entrenador_actual.cola, _entrenador_actual.obtener_progreso_normalizado())
 	if _panel_tecnologias != null: _panel_tecnologias.mostrar_para_edificio(entidad, investigacion)
+	if _panel_defensa != null: _panel_defensa.mostrar_para_entidad(entidad)
 	_actualizar_boton_edad()
 	if _panel != null: _panel.visible = true
-
 
 func _ocultar_panel() -> void:
 	_desconectar_componentes()
 	_edificio_actual = null
-	if _panel_tecnologias != null:
-		_panel_tecnologias.ocultar()
-	if _panel != null:
-		_panel.visible = false
+	if _panel_tecnologias != null: _panel_tecnologias.ocultar()
+	if _panel_defensa != null: _panel_defensa.ocultar()
+	if _panel != null: _panel.visible = false
 
 
 func _desconectar_componentes() -> void:
@@ -125,6 +126,7 @@ func _refrescar_economia(_recursos: Dictionary, equipo_id: int = 0) -> void:
 	if equipo_id == 0:
 		_actualizar_disponibilidad()
 		_actualizar_boton_edad()
+		if _panel_defensa != null: _panel_defensa.refrescar()
 
 
 func _refrescar_poblacion(_actual: int, _maxima: int, equipo_id: int = 0) -> void:

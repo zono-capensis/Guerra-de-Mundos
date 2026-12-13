@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://src/ui/hud_construccion.gd" id="1_hud_const"]
 [ext_resource type="Resource" path="res://data/buildings/casa.tres" id="2_casa"]
@@ -7,11 +7,14 @@
 [ext_resource type="Resource" path="res://data/buildings/granero.tres" id="5_granero"]
 [ext_resource type="Resource" path="res://data/buildings/almacen.tres" id="6_almacen"]
 [ext_resource type="Resource" path="res://data/buildings/granja.tres" id="7_granja"]
+[ext_resource type="Resource" path="res://data/buildings/muralla.tres" id="8_muralla"]
+[ext_resource type="Resource" path="res://data/buildings/puerta_muralla.tres" id="9_puerta"]
+[ext_resource type="Resource" path="res://data/buildings/torre_vigilancia.tres" id="10_torre"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
-bg_color = Color(0.08, 0.1, 0.12, 0.82)
+bg_color = Color(0.08, 0.1, 0.12, 0.84)
 border_width_top = 2
-border_color = Color(0.76, 0.65, 0.36, 0.72)
+border_color = Color(0.76, 0.65, 0.36, 0.74)
 corner_radius_top_left = 10
 corner_radius_top_right = 10
 
@@ -24,6 +27,9 @@ datos_almacen = ExtResource("6_almacen")
 datos_granja = ExtResource("7_granja")
 datos_templo = ExtResource("3_templo")
 datos_cuartel = ExtResource("4_cuartel")
+datos_muralla = ExtResource("8_muralla")
+datos_puerta = ExtResource("9_puerta")
+datos_torre = ExtResource("10_torre")
 
 [node name="RaizInferior" type="Control" parent="."]
 layout_mode = 3
@@ -31,7 +37,7 @@ anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -84.0
+offset_top = -122.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
@@ -43,7 +49,7 @@ anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 208.0
-offset_top = -76.0
+offset_top = -118.0
 offset_right = -12.0
 grow_horizontal = 2
 grow_vertical = 0
@@ -54,67 +60,109 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/margin_left = 10
-theme_override_constants/margin_top = 9
+theme_override_constants/margin_top = 6
 theme_override_constants/margin_right = 10
-theme_override_constants/margin_bottom = 9
+theme_override_constants/margin_bottom = 6
 
-[node name="ContenedorBotones" type="HBoxContainer" parent="RaizInferior/PanelBarra/Margen"]
+[node name="Filas" type="VBoxContainer" parent="RaizInferior/PanelBarra/Margen"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 6
+
+[node name="FilaEconomia" type="HBoxContainer" parent="RaizInferior/PanelBarra/Margen/Filas"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
 alignment = 1
 
-[node name="BotonCasa" type="Button" parent="RaizInferior/PanelBarra/Margen/ContenedorBotones"]
-custom_minimum_size = Vector2(128, 54)
+[node name="BotonCasa" type="Button" parent="RaizInferior/PanelBarra/Margen/Filas/FilaEconomia"]
+custom_minimum_size = Vector2(132, 49)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 12
 text = "Casa
 50 Mad"
 
-[node name="BotonGranero" type="Button" parent="RaizInferior/PanelBarra/Margen/ContenedorBotones"]
-custom_minimum_size = Vector2(138, 54)
+[node name="BotonGranero" type="Button" parent="RaizInferior/PanelBarra/Margen/Filas/FilaEconomia"]
+custom_minimum_size = Vector2(142, 49)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 12
 text = "Granero
 60 Mad / 20 Oro"
 
-[node name="BotonAlmacen" type="Button" parent="RaizInferior/PanelBarra/Margen/ContenedorBotones"]
-custom_minimum_size = Vector2(128, 54)
+[node name="BotonAlmacen" type="Button" parent="RaizInferior/PanelBarra/Margen/Filas/FilaEconomia"]
+custom_minimum_size = Vector2(132, 49)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 12
 text = "Almacén
 70 Mad"
 
-[node name="BotonGranja" type="Button" parent="RaizInferior/PanelBarra/Margen/ContenedorBotones"]
-custom_minimum_size = Vector2(128, 54)
+[node name="BotonGranja" type="Button" parent="RaizInferior/PanelBarra/Margen/Filas/FilaEconomia"]
+custom_minimum_size = Vector2(132, 49)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 12
 text = "Granja
 60 Mad"
 
-[node name="BotonTemplo" type="Button" parent="RaizInferior/PanelBarra/Margen/ContenedorBotones"]
-custom_minimum_size = Vector2(142, 54)
+[node name="BotonTemplo" type="Button" parent="RaizInferior/PanelBarra/Margen/Filas/FilaEconomia"]
+custom_minimum_size = Vector2(142, 49)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 12
 text = "Templo
 100 Mad / 80 Oro"
 
-[node name="BotonCuartel" type="Button" parent="RaizInferior/PanelBarra/Margen/ContenedorBotones"]
-custom_minimum_size = Vector2(142, 54)
+[node name="FilaMilitar" type="HBoxContainer" parent="RaizInferior/PanelBarra/Margen/Filas"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="BotonCuartel" type="Button" parent="RaizInferior/PanelBarra/Margen/Filas/FilaMilitar"]
+custom_minimum_size = Vector2(140, 49)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 12
 text = "Cuartel
 120 Mad / 40 Oro"
 
-[node name="BotonCancelar" type="Button" parent="RaizInferior/PanelBarra/Margen/ContenedorBotones"]
-visible = false
-custom_minimum_size = Vector2(96, 54)
+[node name="BotonMuralla" type="Button" parent="RaizInferior/PanelBarra/Margen/Filas/FilaMilitar"]
+custom_minimum_size = Vector2(132, 49)
 layout_mode = 2
-theme_override_font_sizes/font_size = 13
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 12
+text = "Muralla
+15 Mad / 10 Oro"
+
+[node name="BotonPuerta" type="Button" parent="RaizInferior/PanelBarra/Margen/Filas/FilaMilitar"]
+custom_minimum_size = Vector2(132, 49)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 12
+text = "Puerta
+35 Mad / 25 Oro"
+
+[node name="BotonTorre" type="Button" parent="RaizInferior/PanelBarra/Margen/Filas/FilaMilitar"]
+custom_minimum_size = Vector2(136, 49)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 12
+text = "Torre
+80 Mad / 50 Oro"
+
+[node name="BotonRotar" type="Button" parent="RaizInferior/PanelBarra/Margen/Filas/FilaMilitar"]
+visible = false
+custom_minimum_size = Vector2(104, 49)
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "Rotar 90° (R)"
+
+[node name="BotonCancelar" type="Button" parent="RaizInferior/PanelBarra/Margen/Filas/FilaMilitar"]
+visible = false
+custom_minimum_size = Vector2(92, 49)
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
 text = "Cancelar"

@@ -1,0 +1,88 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://src/entities/edificio_economico.gd" id="1_edif"]
+[ext_resource type="PackedScene" path="res://src/components/componente_seleccionable.tscn" id="2_sel"]
+[ext_resource type="Script" path="res://src/components/componente_salud.gd" id="3_salud"]
+[ext_resource type="Script" path="res://src/components/componente_combate.gd" id="4_combate"]
+[ext_resource type="Script" path="res://src/components/componente_investigacion.gd" id="5_inv"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_torre"]
+size = Vector3(2.2, 5.0, 2.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_base"]
+size = Vector3(2.2, 0.6, 2.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_fuste"]
+size = Vector3(1.8, 3.3, 1.8)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_piedra"]
+albedo_color = Color(0.62, 0.6, 0.56, 1)
+roughness = 0.92
+
+[sub_resource type="BoxMesh" id="BoxMesh_almena"]
+size = Vector3(2.3, 0.7, 2.3)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_borde"]
+albedo_color = Color(0.5, 0.48, 0.44, 1)
+roughness = 0.94
+
+[sub_resource type="PrismMesh" id="PrismMesh_techo"]
+size = Vector3(2.35, 1.0, 2.35)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_techo"]
+albedo_color = Color(0.68, 0.3, 0.2, 1)
+roughness = 0.85
+
+[node name="TorreVigilancia" type="StaticBody3D"]
+script = ExtResource("1_edif")
+radio_vision = 18.0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
+shape = SubResource("BoxShape3D_torre")
+
+[node name="Base" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+mesh = SubResource("BoxMesh_base")
+surface_material_override/0 = SubResource("StandardMaterial3D_borde")
+
+[node name="Fuste" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.15, 0)
+mesh = SubResource("BoxMesh_fuste")
+surface_material_override/0 = SubResource("StandardMaterial3D_piedra")
+
+[node name="Parapeto" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.05, 0)
+mesh = SubResource("BoxMesh_almena")
+surface_material_override/0 = SubResource("StandardMaterial3D_borde")
+
+[node name="Techo" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.9, 0)
+mesh = SubResource("PrismMesh_techo")
+surface_material_override/0 = SubResource("StandardMaterial3D_techo")
+
+[node name="NavigationObstacle3D" type="NavigationObstacle3D" parent="."]
+radius = 1.8
+height = 5.0
+avoidance_enabled = true
+
+[node name="ComponenteSalud" type="Node3D" parent="."]
+script = ExtResource("3_salud")
+salud_maxima = 700.0
+altura_barra_3d = 5.6
+
+[node name="ComponenteCombate" type="Node" parent="."]
+script = ExtResource("4_combate")
+dano_ataque = 18.0
+rango_ataque = 14.0
+cadencia_ataque = 1.4
+es_distancia = true
+es_estructura_defensiva = true
+rango_agro_automatico = 14.0
+
+[node name="ComponenteInvestigacion" type="Node" parent="."]
+script = ExtResource("5_inv")
+rutas_tecnologias = Array[String](["res://data/technologies/almenas_reforzadas.tres"])
+
+[node name="ComponenteSeleccionable" parent="." instance=ExtResource("2_sel")]
+transform = Transform3D(2.8, 0, 0, 0, 1, 0, 0, 0, 2.8, 0, 0.05, 0)

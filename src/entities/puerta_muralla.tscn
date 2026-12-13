@@ -1,0 +1,77 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://src/entities/puerta_muralla.gd" id="1_puerta"]
+[ext_resource type="PackedScene" path="res://src/components/componente_seleccionable.tscn" id="2_sel"]
+[ext_resource type="Script" path="res://src/components/componente_salud.gd" id="3_salud"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pilar"]
+size = Vector3(0.75, 2.8, 1.1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_porton"]
+size = Vector3(3.15, 2.4, 0.75)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pilar"]
+size = Vector3(0.75, 2.8, 1.1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_piedra"]
+albedo_color = Color(0.62, 0.6, 0.56, 1)
+roughness = 0.92
+
+[sub_resource type="BoxMesh" id="BoxMesh_dintel"]
+size = Vector3(4.6, 0.55, 1.15)
+
+[sub_resource type="BoxMesh" id="BoxMesh_porton"]
+size = Vector3(3.05, 2.25, 0.35)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_madera"]
+albedo_color = Color(0.45, 0.28, 0.14, 1)
+roughness = 0.85
+
+[node name="PuertaMuralla" type="StaticBody3D"]
+collision_layer = 1
+script = ExtResource("1_puerta")
+radio_vision = 7.0
+
+[node name="ColisionPilarIzq" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.925, 1.4, 0)
+shape = SubResource("BoxShape3D_pilar")
+
+[node name="ColisionPilarDer" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.925, 1.4, 0)
+shape = SubResource("BoxShape3D_pilar")
+
+[node name="CuerpoPorton" type="StaticBody3D" parent="."]
+collision_layer = 8
+collision_mask = 0
+
+[node name="ColisionPorton" type="CollisionShape3D" parent="CuerpoPorton"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_porton")
+
+[node name="PilarIzq" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.925, 1.4, 0)
+mesh = SubResource("BoxMesh_pilar")
+surface_material_override/0 = SubResource("StandardMaterial3D_piedra")
+
+[node name="PilarDer" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.925, 1.4, 0)
+mesh = SubResource("BoxMesh_pilar")
+surface_material_override/0 = SubResource("StandardMaterial3D_piedra")
+
+[node name="Techo" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.75, 0)
+mesh = SubResource("BoxMesh_dintel")
+surface_material_override/0 = SubResource("StandardMaterial3D_piedra")
+
+[node name="PortonVisual" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
+mesh = SubResource("BoxMesh_porton")
+surface_material_override/0 = SubResource("StandardMaterial3D_madera")
+
+[node name="ComponenteSalud" type="Node3D" parent="."]
+script = ExtResource("3_salud")
+salud_maxima = 750.0
+altura_barra_3d = 3.4
+
+[node name="ComponenteSeleccionable" parent="." instance=ExtResource("2_sel")]
+transform = Transform3D(4.8, 0, 0, 0, 1, 0, 0, 0, 1.8, 0, 0.05, 0)

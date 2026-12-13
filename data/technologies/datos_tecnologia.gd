@@ -7,6 +7,7 @@ enum TipoMejora {
 	VELOCIDAD_RECOLECCION,
 	DANO_TROPAS,
 	SALUD_TROPAS,
+	DANO_DEFENSAS,
 }
 
 @export var id_tecnologia: String = ""

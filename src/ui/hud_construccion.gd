@@ -1,7 +1,7 @@
 class_name HudConstruccion
 extends CanvasLayer
 
-## Panel inferior táctil/PC para iniciar o cancelar la colocación de edificios con costos por civilización.
+## Panel inferior de 2 filas táctil/PC para construir edificios, rotar 90° y cancelar colocación.
 
 @export var datos_casa: DatosEdificio
 @export var datos_granero: DatosEdificio
@@ -9,29 +9,35 @@ extends CanvasLayer
 @export var datos_granja: DatosEdificio
 @export var datos_templo: DatosEdificio
 @export var datos_cuartel: DatosEdificio
+@export var datos_muralla: DatosEdificio
+@export var datos_puerta: DatosEdificio
+@export var datos_torre: DatosEdificio
 
-@onready var _boton_casa: Button = $RaizInferior/PanelBarra/Margen/ContenedorBotones/BotonCasa as Button
-@onready var _boton_granero: Button = $RaizInferior/PanelBarra/Margen/ContenedorBotones/BotonGranero as Button
-@onready var _boton_almacen: Button = $RaizInferior/PanelBarra/Margen/ContenedorBotones/BotonAlmacen as Button
-@onready var _boton_granja: Button = $RaizInferior/PanelBarra/Margen/ContenedorBotones/BotonGranja as Button
-@onready var _boton_templo: Button = $RaizInferior/PanelBarra/Margen/ContenedorBotones/BotonTemplo as Button
-@onready var _boton_cuartel: Button = $RaizInferior/PanelBarra/Margen/ContenedorBotones/BotonCuartel as Button
-@onready var _boton_cancelar: Button = $RaizInferior/PanelBarra/Margen/ContenedorBotones/BotonCancelar as Button
+@onready var _boton_casa: Button = $RaizInferior/PanelBarra/Margen/Filas/FilaEconomia/BotonCasa as Button
+@onready var _boton_granero: Button = $RaizInferior/PanelBarra/Margen/Filas/FilaEconomia/BotonGranero as Button
+@onready var _boton_almacen: Button = $RaizInferior/PanelBarra/Margen/Filas/FilaEconomia/BotonAlmacen as Button
+@onready var _boton_granja: Button = $RaizInferior/PanelBarra/Margen/Filas/FilaEconomia/BotonGranja as Button
+@onready var _boton_templo: Button = $RaizInferior/PanelBarra/Margen/Filas/FilaEconomia/BotonTemplo as Button
+@onready var _boton_cuartel: Button = $RaizInferior/PanelBarra/Margen/Filas/FilaMilitar/BotonCuartel as Button
+@onready var _boton_muralla: Button = $RaizInferior/PanelBarra/Margen/Filas/FilaMilitar/BotonMuralla as Button
+@onready var _boton_puerta: Button = $RaizInferior/PanelBarra/Margen/Filas/FilaMilitar/BotonPuerta as Button
+@onready var _boton_torre: Button = $RaizInferior/PanelBarra/Margen/Filas/FilaMilitar/BotonTorre as Button
+@onready var _boton_rotar: Button = $RaizInferior/PanelBarra/Margen/Filas/FilaMilitar/BotonRotar as Button
+@onready var _boton_cancelar: Button = $RaizInferior/PanelBarra/Margen/Filas/FilaMilitar/BotonCancelar as Button
 
 
 func _ready() -> void:
 	for par: Array in [
-		[_boton_casa, datos_casa],
-		[_boton_granero, datos_granero],
-		[_boton_almacen, datos_almacen],
-		[_boton_granja, datos_granja],
-		[_boton_templo, datos_templo],
-		[_boton_cuartel, datos_cuartel],
+		[_boton_casa, datos_casa], [_boton_granero, datos_granero], [_boton_almacen, datos_almacen],
+		[_boton_granja, datos_granja], [_boton_templo, datos_templo], [_boton_cuartel, datos_cuartel],
+		[_boton_muralla, datos_muralla], [_boton_puerta, datos_puerta], [_boton_torre, datos_torre],
 	]:
 		var btn: Button = par[0] as Button
 		var datos: DatosEdificio = par[1] as DatosEdificio
-		if btn != null:
-			btn.pressed.connect(func() -> void: _solicitar(datos))
+		if btn != null: btn.pressed.connect(func() -> void: _solicitar(datos))
+	if _boton_rotar != null:
+		_boton_rotar.visible = false
+		_boton_rotar.pressed.connect(_al_pulsar_rotar)
 	if _boton_cancelar != null:
 		_boton_cancelar.visible = false
 		_boton_cancelar.pressed.connect(_al_pulsar_cancelar)
@@ -43,8 +49,7 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
-	if EventBus == null:
-		return
+	if EventBus == null: return
 	for par: Array in [
 		[EventBus.recursos_actualizados, _al_actualizar_recursos],
 		[EventBus.estado_modo_construccion_cambiado, _al_cambiar_modo_construccion],
@@ -59,34 +64,37 @@ func _solicitar(datos: DatosEdificio) -> void:
 		EventBus.notificar_modo_construccion_solicitado(datos)
 
 
+func _al_pulsar_rotar() -> void:
+	if EventBus != null: EventBus.notificar_rotar_construccion()
+
+
 func _al_pulsar_cancelar() -> void:
-	if EventBus != null:
-		EventBus.notificar_modo_construccion_cancelado()
+	if EventBus != null: EventBus.notificar_modo_construccion_cancelado()
 
 
 func _al_actualizar_recursos(_recursos: Dictionary, equipo_id: int = 0) -> void:
-	if equipo_id == 0:
-		_actualizar_disponibilidad_botones()
+	if equipo_id == 0: _actualizar_disponibilidad_botones()
 
 
 func _al_cambiar_civilizacion(_datos: DatosCivilizacion, equipo_id: int = 0) -> void:
-	if equipo_id == 0:
-		_actualizar_disponibilidad_botones()
+	if equipo_id == 0: _actualizar_disponibilidad_botones()
 
 
 func _al_cambiar_modo_construccion(activo: bool) -> void:
-	if _boton_cancelar != null:
-		_boton_cancelar.visible = activo
+	if _boton_rotar != null: _boton_rotar.visible = activo
+	if _boton_cancelar != null: _boton_cancelar.visible = activo
 
 
 func _actualizar_disponibilidad_botones() -> void:
-	if ResourceManager == null:
-		return
+	if ResourceManager == null: return
 	_actualizar_boton(_boton_casa, datos_casa, "Casa")
 	_actualizar_boton(_boton_granero, datos_granero, "Granero")
 	_actualizar_boton(_boton_almacen, datos_almacen, "Almacén")
 	_actualizar_boton(_boton_granja, datos_granja, "Granja")
 	_actualizar_boton(_boton_cuartel, datos_cuartel, "Cuartel")
+	_actualizar_boton(_boton_muralla, datos_muralla, "Muralla")
+	_actualizar_boton(_boton_puerta, datos_puerta, "Puerta")
+	_actualizar_boton(_boton_torre, datos_torre, "Torre")
 	var civ: DatosCivilizacion = CivilizacionManager.obtener_civilizacion(0) if CivilizacionManager != null else null
 	if _boton_templo != null and civ != null and civ.metodo_prestigio == DatosCivilizacion.MetodoPrestigio.COMBATE_DANO:
 		_boton_templo.text = "Templo\n(Por combate)"
@@ -96,17 +104,10 @@ func _actualizar_disponibilidad_botones() -> void:
 
 
 func _actualizar_boton(boton: Button, datos: DatosEdificio, etiqueta: String) -> void:
-	if boton == null or datos == null:
-		return
-	var costos: Dictionary = _obtener_costos(datos)
+	if boton == null or datos == null: return
+	var costos: Dictionary = CivilizacionManager.obtener_costo_edificio_ajustado(datos, 0) if CivilizacionManager != null else datos.obtener_diccionario_costos()
 	boton.text = "%s\n%s" % [etiqueta, _formatear_costos(costos)]
 	boton.disabled = not ResourceManager.tiene_recursos(costos, 0)
-
-
-func _obtener_costos(datos: DatosEdificio) -> Dictionary:
-	if CivilizacionManager != null:
-		return CivilizacionManager.obtener_costo_edificio_ajustado(datos, 0)
-	return datos.obtener_diccionario_costos()
 
 
 func _formatear_costos(costos: Dictionary) -> String:

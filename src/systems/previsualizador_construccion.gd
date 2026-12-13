@@ -12,6 +12,7 @@ var _forma_validacion: BoxShape3D = null
 var _material: StandardMaterial3D = null
 var _huella: Vector3 = Vector3.ZERO
 var _posicion: Vector3 = Vector3.ZERO
+var _rotacion_y_grados: float = 0.0
 var _es_valido: bool = false
 
 
@@ -20,6 +21,7 @@ func crear(padre: Node, datos: DatosEdificio) -> void:
 	if padre == null or datos == null:
 		return
 	_huella = datos.tamano_huella
+	_rotacion_y_grados = 0.0
 	_fantasma = Node3D.new()
 	_material = StandardMaterial3D.new()
 	_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -74,6 +76,17 @@ func obtener_posicion() -> Vector3:
 	return _posicion
 
 
+func rotar_90(tiene_recursos: bool) -> void:
+	_rotacion_y_grados = fmod(_rotacion_y_grados + 90.0, 360.0)
+	if is_instance_valid(_fantasma):
+		_fantasma.rotation_degrees.y = _rotacion_y_grados
+	evaluar_validez(tiene_recursos)
+
+
+func obtener_rotacion_y() -> float:
+	return deg_to_rad(_rotacion_y_grados)
+
+
 func es_valido() -> bool:
 	return _es_valido
 
@@ -106,7 +119,8 @@ func _hay_solapamiento() -> bool:
 		return true
 	var q: PhysicsShapeQueryParameters3D = PhysicsShapeQueryParameters3D.new()
 	q.shape = _forma_validacion
-	q.transform = Transform3D(Basis.IDENTITY, _posicion + Vector3(0.0, _huella.y * 0.5 + 0.15, 0.0))
+	var base_rot: Basis = Basis(Vector3.UP, deg_to_rad(_rotacion_y_grados))
+	q.transform = Transform3D(base_rot, _posicion + Vector3(0.0, _huella.y * 0.5 + 0.15, 0.0))
 	q.collide_with_bodies = true
 	q.collide_with_areas = false
 	for hit: Dictionary in mundo.direct_space_state.intersect_shape(q, 16):

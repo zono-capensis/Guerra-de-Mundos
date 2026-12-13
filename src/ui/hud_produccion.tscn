@@ -1,7 +1,8 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://src/ui/hud_produccion.gd" id="1_hud_prod"]
 [ext_resource type="Script" path="res://src/ui/panel_tecnologias_edificio.gd" id="2_panel_tec"]
+[ext_resource type="Script" path="res://src/ui/panel_acciones_defensa.gd" id="3_panel_def"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_prod"]
 bg_color = Color(0.08, 0.11, 0.14, 0.88)
@@ -25,8 +26,8 @@ anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -350.0
-offset_bottom = -86.0
+offset_top = -388.0
+offset_bottom = -124.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
@@ -72,6 +73,28 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 12
 alignment = 1
+
+[node name="SeccionDefensa" type="HBoxContainer" parent="RaizProduccion/PanelProduccion/Margen/VBox"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+alignment = 1
+script = ExtResource("3_panel_def")
+
+[node name="BotonConvertirPuerta" type="Button" parent="RaizProduccion/PanelProduccion/Margen/VBox/SeccionDefensa"]
+visible = false
+custom_minimum_size = Vector2(260, 50)
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "Convertir en Puerta (20 Mad / 15 Oro)"
+
+[node name="BotonBloquearPuerta" type="Button" parent="RaizProduccion/PanelProduccion/Margen/VBox/SeccionDefensa"]
+visible = false
+custom_minimum_size = Vector2(220, 50)
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "Bloquear / Cerrar Puerta"
 
 [node name="SeccionTecnologias" type="VBoxContainer" parent="RaizProduccion/PanelProduccion/Margen/VBox"]
 visible = false

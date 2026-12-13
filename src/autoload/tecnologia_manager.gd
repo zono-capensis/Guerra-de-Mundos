@@ -49,6 +49,8 @@ func registrar_investigacion_completada(datos: DatosTecnologia, equipo_id: int =
 			estado["bono_dano_tropas"] = float(estado["bono_dano_tropas"]) + datos.valor_mejora
 		DatosTecnologia.TipoMejora.SALUD_TROPAS:
 			estado["bono_salud_tropas"] = float(estado["bono_salud_tropas"]) + datos.valor_mejora
+		DatosTecnologia.TipoMejora.DANO_DEFENSAS:
+			estado["bono_dano_defensas"] = float(estado["bono_dano_defensas"]) + datos.valor_mejora
 	if EventBus != null:
 		EventBus.notificar_tecnologia_completada(datos, equipo_id)
 
@@ -65,6 +67,10 @@ func obtener_multiplicador_salud(equipo_id: int = 0) -> float:
 	return 1.0 + float(_asegurar_equipo(equipo_id)["bono_salud_tropas"])
 
 
+func obtener_multiplicador_dano_defensas(equipo_id: int = 0) -> float:
+	return 1.0 + float(_asegurar_equipo(equipo_id)["bono_dano_defensas"])
+
+
 func reiniciar() -> void:
 	_equipos.clear()
 	_asegurar_equipo(0)
@@ -79,5 +85,6 @@ func _asegurar_equipo(equipo_id: int) -> Dictionary:
 			"bono_recoleccion": 0.0,
 			"bono_dano_tropas": 0.0,
 			"bono_salud_tropas": 0.0,
+			"bono_dano_defensas": 0.0,
 		}
 	return _equipos[equipo_id] as Dictionary

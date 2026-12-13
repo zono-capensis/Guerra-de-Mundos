@@ -1,0 +1,58 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://src/entities/muralla.gd" id="1_muralla"]
+[ext_resource type="PackedScene" path="res://src/components/componente_seleccionable.tscn" id="2_sel"]
+[ext_resource type="Script" path="res://src/components/componente_salud.gd" id="3_salud"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_muralla"]
+size = Vector3(3.5, 2.6, 1.0)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cuerpo"]
+size = Vector3(3.5, 2.2, 0.95)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_piedra"]
+albedo_color = Color(0.64, 0.62, 0.58, 1)
+roughness = 0.92
+
+[sub_resource type="BoxMesh" id="BoxMesh_almena"]
+size = Vector3(0.65, 0.45, 1.0)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_borde"]
+albedo_color = Color(0.54, 0.52, 0.48, 1)
+roughness = 0.94
+
+[node name="Muralla" type="StaticBody3D"]
+script = ExtResource("1_muralla")
+radio_vision = 6.0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+shape = SubResource("BoxShape3D_muralla")
+
+[node name="MuroBase" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("BoxMesh_cuerpo")
+surface_material_override/0 = SubResource("StandardMaterial3D_piedra")
+
+[node name="AlmenaIzq" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.35, 2.4, 0)
+mesh = SubResource("BoxMesh_almena")
+surface_material_override/0 = SubResource("StandardMaterial3D_borde")
+
+[node name="AlmenaCen" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, 0)
+mesh = SubResource("BoxMesh_almena")
+surface_material_override/0 = SubResource("StandardMaterial3D_borde")
+
+[node name="AlmenaDer" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.35, 2.4, 0)
+mesh = SubResource("BoxMesh_almena")
+surface_material_override/0 = SubResource("StandardMaterial3D_borde")
+
+[node name="ComponenteSalud" type="Node3D" parent="."]
+script = ExtResource("3_salud")
+salud_maxima = 600.0
+altura_barra_3d = 3.1
+
+[node name="ComponenteSeleccionable" parent="." instance=ExtResource("2_sel")]
+transform = Transform3D(3.8, 0, 0, 0, 1, 0, 0, 0, 1.8, 0, 0.05, 0)

@@ -10,6 +10,7 @@ signal recursos_actualizados(recursos: Dictionary, equipo_id: int)
 signal poblacion_actualizada(actual: int, maxima: int, equipo_id: int)
 signal modo_construccion_solicitado(datos: DatosEdificio)
 signal modo_construccion_cancelado()
+signal rotar_construccion_solicitada()
 signal estado_modo_construccion_cambiado(activo: bool)
 signal edificio_completado(edificio: Node3D, datos: DatosEdificio)
 signal entidad_muerta(entidad: Node3D)
@@ -60,6 +61,10 @@ func notificar_modo_construccion_solicitado(datos: DatosEdificio) -> void:
 
 func notificar_modo_construccion_cancelado() -> void:
 	modo_construccion_cancelado.emit()
+
+
+func notificar_rotar_construccion() -> void:
+	rotar_construccion_solicitada.emit()
 
 
 func notificar_estado_modo_construccion(activo: bool) -> void:

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="DatosEdificio" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://data/buildings/datos_edificio.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://src/entities/puerta_muralla.tscn" id="2_escena"]
+
+[resource]
+script = ExtResource("1_script")
+id_edificio = "puerta_muralla"
+nombre_visible = "Puerta"
+costo_madera = 35
+costo_oro = 25
+costo_comida = 0
+trabajo_total = 6.0
+salud_maxima = 750.0
+es_granja_cultivable = false
+tamano_huella = Vector3(4.6, 2.8, 1.1)
+escena_final = ExtResource("2_escena")

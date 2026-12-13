@@ -17,6 +17,7 @@ func _ready() -> void:
 	if EventBus != null:
 		EventBus.modo_construccion_solicitado.connect(_iniciar_colocacion)
 		EventBus.modo_construccion_cancelado.connect(cancelar_colocacion)
+		EventBus.rotar_construccion_solicitada.connect(_rotar_colocacion)
 
 
 func _exit_tree() -> void:
@@ -26,6 +27,8 @@ func _exit_tree() -> void:
 			EventBus.modo_construccion_solicitado.disconnect(_iniciar_colocacion)
 		if EventBus.modo_construccion_cancelado.is_connected(cancelar_colocacion):
 			EventBus.modo_construccion_cancelado.disconnect(cancelar_colocacion)
+		if EventBus.rotar_construccion_solicitada.is_connected(_rotar_colocacion):
+			EventBus.rotar_construccion_solicitada.disconnect(_rotar_colocacion)
 
 
 func esta_activo() -> bool:
@@ -54,6 +57,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		var tecla: InputEventKey = event as InputEventKey
 		if tecla.pressed and tecla.keycode == KEY_ESCAPE:
 			cancelar_colocacion()
+			get_viewport().set_input_as_handled()
+		elif tecla.pressed and tecla.keycode == KEY_R:
+			_rotar_colocacion()
 			get_viewport().set_input_as_handled()
 	elif event is InputEventMouseButton:
 		var boton: InputEventMouseButton = event as InputEventMouseButton
@@ -123,11 +129,17 @@ func _intentar_confirmar() -> void:
 	if obra != null and padre != null:
 		padre.add_child(obra)
 		obra.global_position = _previsualizador.obtener_posicion()
+		obra.rotation.y = _previsualizador.obtener_rotacion_y()
 		obra.configurar(_datos_actuales, 0)
 		if not _datos_actuales.es_granja_cultivable:
 			InicializadorNavegacion.solicitar_rehorneado_activo(get_tree())
 		_despachar_constructores_seleccionados(obra)
 	cancelar_colocacion()
+
+
+func _rotar_colocacion() -> void:
+	if _activo:
+		_previsualizador.rotar_90(_tiene_recursos_actuales())
 
 
 func _despachar_constructores_seleccionados(obra: EdificioEnConstruccion) -> void:

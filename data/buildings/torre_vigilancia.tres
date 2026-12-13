@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="DatosEdificio" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://data/buildings/datos_edificio.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://src/entities/torre_vigilancia.tscn" id="2_escena"]
+
+[resource]
+script = ExtResource("1_script")
+id_edificio = "torre_vigilancia"
+nombre_visible = "Torre"
+costo_madera = 80
+costo_oro = 50
+costo_comida = 0
+trabajo_total = 14.0
+salud_maxima = 700.0
+es_granja_cultivable = false
+tamano_huella = Vector3(2.2, 5.0, 2.2)
+escena_final = ExtResource("2_escena")

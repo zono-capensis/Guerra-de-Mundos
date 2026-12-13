@@ -162,7 +162,7 @@ func _reiniciar_sistemas_partida() -> void:
 
 func _al_destruirse_centro_urbano(_equipo_id: int) -> void:
 	if not partida_activa: return
-	var bando_humano: int = obtener_bando(0)
+	var bando_humano: int = obtener_bando(RedLAN.obtener_jugador_local() if RedLAN != null else 0)
 	var aliados_vivos: bool = false
 	var enemigos_vivos: bool = false
 	for nodo: Node in get_tree().get_nodes_in_group(CentroUrbano.GRUPO_PUNTO_ENTREGA):

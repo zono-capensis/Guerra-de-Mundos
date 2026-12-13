@@ -113,8 +113,9 @@ func _recolectar_fuentes_vision_aliadas() -> Array[Node3D]:
 			var entidad: Node3D = (nodo as ComponenteSeleccionable).obtener_entidad_padre() if nodo is ComponenteSeleccionable else (nodo as Node3D)
 			if entidad == null or entidad.is_queued_for_deletion() or registrados.has(entidad.get_instance_id()):
 				continue
+			var eq_loc: int = RedLAN.obtener_jugador_local() if RedLAN != null else 0
 			var eq_v: int = BuscadorEntornoRTS.obtener_equipo(entidad)
-			if eq_v == 0 or (GameState != null and GameState.son_aliados(0, eq_v)):
+			if eq_v == eq_loc or (GameState != null and GameState.son_aliados(eq_loc, eq_v)):
 				registrados[entidad.get_instance_id()] = true
 				fuentes.append(entidad)
 	return fuentes
@@ -128,8 +129,9 @@ func _actualizar_visibilidad_enemigos() -> void:
 			if entidad == null or entidad.is_queued_for_deletion() or procesados.has(entidad.get_instance_id()):
 				continue
 			procesados[entidad.get_instance_id()] = true
+			var eq_loc: int = RedLAN.obtener_jugador_local() if RedLAN != null else 0
 			var eq_e: int = BuscadorEntornoRTS.obtener_equipo(entidad)
-			var es_enemigo: bool = GameState.son_enemigos(0, eq_e) if GameState != null else (eq_e > 0)
+			var es_enemigo: bool = GameState.son_enemigos(eq_loc, eq_e) if GameState != null else (eq_e != eq_loc)
 			if not es_enemigo:
 				continue
 			var estado: int = obtener_estado_en_posicion(entidad.global_position)

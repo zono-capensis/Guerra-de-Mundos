@@ -126,7 +126,8 @@ func _ejecutar_golpe() -> void:
 	if GestorAudio != null:
 		var involucra_aliado: bool = (GameState != null and (GameState.son_aliados(eq, 0) or GameState.son_aliados(eq_obj, 0))) or eq == 0 or eq_obj == 0
 		if involucra_aliado: GestorAudio.notificar_combate_activo(_cuerpo.global_position)
-		if _datos_unidad != null and _datos_unidad.es_mitica: GestorAudio.reproducir_3d("rugido_mitico", _cuerpo.global_position, 0.15)
+		var es_mit: bool = _datos_unidad != null and (bool(_datos_unidad.get("es_mitica")) or _datos_unidad.categoria == DatosUnidad.CategoriaUnidad.MITICA or _datos_unidad.id_unidad in ["minotauro", "anubita", "valquiria"])
+		if es_mit: GestorAudio.reproducir_3d("rugido_mitico", _cuerpo.global_position, 0.15)
 	if es_distancia or es_estructura_defensiva:
 		var flecha: ProyectilFlecha = ProyectilFlecha.new()
 		var contenedor: Node = get_tree().current_scene if get_tree().current_scene != null else _cuerpo.get_parent()

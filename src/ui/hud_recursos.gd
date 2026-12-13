@@ -42,13 +42,14 @@ func _ready() -> void:
 		ResourceManager.TipoRecurso.PRESTIGIO: _label_prestigio,
 	}
 	_conectar_botones()
+	var eq_loc: int = RedLAN.obtener_jugador_local() if RedLAN != null else 0
 	if ResourceManager != null:
-		_actualizar_todos(ResourceManager.obtener_todos(0), 0)
-		_al_actualizar_poblacion(ResourceManager.poblacion_actual, ResourceManager.poblacion_maxima, 0)
+		_actualizar_todos(ResourceManager.obtener_todos(eq_loc), eq_loc)
+		_al_actualizar_poblacion(ResourceManager.obtener_poblacion_actual(eq_loc), ResourceManager.obtener_poblacion_maxima(eq_loc), eq_loc)
 	if EdadManager != null:
 		_al_avanzar_edad(EdadManager.edad_actual, EdadManager.obtener_nombre_edad())
 	if CivilizacionManager != null:
-		_al_cambiar_civilizacion(CivilizacionManager.obtener_civilizacion(0), 0)
+		_al_cambiar_civilizacion(CivilizacionManager.obtener_civilizacion(eq_loc), eq_loc)
 	if EventBus != null:
 		EventBus.recurso_cambiado.connect(_al_cambiar_recurso)
 		EventBus.recursos_actualizados.connect(_actualizar_todos)
@@ -104,7 +105,8 @@ func _conectar_botones() -> void:
 
 
 func _refrescar_trabajadores() -> void:
-	var c: Dictionary = ContadorTrabajadores.contar_trabajadores(get_tree(), 0)
+	var eq_loc: int = RedLAN.obtener_jugador_local() if RedLAN != null else 0
+	var c: Dictionary = ContadorTrabajadores.contar_trabajadores(get_tree(), eq_loc)
 	_badge_comida.text = "[%d]" % int(c["comida"])
 	_badge_madera.text = "[%d]" % int(c["madera"])
 	_badge_oro.text = "[%d]" % int(c["oro"])
@@ -131,41 +133,31 @@ func _mostrar_tooltip_ocioso() -> void:
 
 
 func _al_cambiar_recurso(tipo_recurso: int, nueva_cantidad: int, equipo_id: int = 0) -> void:
-	if equipo_id != 0 or not _etiquetas_por_tipo.has(tipo_recurso): return
+	if equipo_id != (RedLAN.obtener_jugador_local() if RedLAN != null else 0) or not _etiquetas_por_tipo.has(tipo_recurso): return
 	var etiqueta: Label = _etiquetas_por_tipo[tipo_recurso] as Label
 	if etiqueta != null: etiqueta.text = str(nueva_cantidad)
 	_actualizar_estado_boton_edad()
-
 func _actualizar_todos(recursos: Dictionary, equipo_id: int = 0) -> void:
-	if equipo_id != 0: return
-	for tipo_var: Variant in recursos.keys():
-		_al_cambiar_recurso(int(tipo_var), int(recursos[tipo_var]), 0)
-
+	var eq_loc: int = RedLAN.obtener_jugador_local() if RedLAN != null else 0
+	if equipo_id != eq_loc: return
+	for tipo_var: Variant in recursos.keys(): _al_cambiar_recurso(int(tipo_var), int(recursos[tipo_var]), eq_loc)
 func _al_actualizar_poblacion(actual: int, maxima: int, equipo_id: int = 0) -> void:
-	if equipo_id == 0 and _label_poblacion != null:
-		_label_poblacion.text = "%d / %d" % [actual, maxima]
-
+	if equipo_id == (RedLAN.obtener_jugador_local() if RedLAN != null else 0) and _label_poblacion != null: _label_poblacion.text = "%d / %d" % [actual, maxima]
 func _al_avanzar_edad(_nueva_edad: int, nombre_edad: String) -> void:
 	_nombre_edad = nombre_edad; _refrescar_estandarte(); _actualizar_estado_boton_edad()
-
 func _al_cambiar_civilizacion(datos: DatosCivilizacion, equipo_id: int = 0) -> void:
-	if equipo_id == 0 and datos != null:
-		_nombre_civ = datos.nombre_visible; _refrescar_estandarte(); _actualizar_estado_boton_edad()
-
+	if equipo_id == (RedLAN.obtener_jugador_local() if RedLAN != null else 0) and datos != null: _nombre_civ = datos.nombre_visible; _refrescar_estandarte(); _actualizar_estado_boton_edad()
 func _refrescar_estandarte() -> void:
-	if _label_estandarte != null:
-		_label_estandarte.text = "%s • %s" % [_nombre_civ.to_upper(), _nombre_edad.to_upper()]
-
+	if _label_estandarte != null: _label_estandarte.text = "%s • %s" % [_nombre_civ.to_upper(), _nombre_edad.to_upper()]
 func _obtener_avance_jugador() -> ComponenteAvanceEdad:
-	var centro: CentroUrbano = AsistenteEspacialIA.buscar_centro_urbano_equipo(get_tree(), 0)
+	var centro: CentroUrbano = AsistenteEspacialIA.buscar_centro_urbano_equipo(get_tree(), RedLAN.obtener_jugador_local() if RedLAN != null else 0)
 	return BuscadorEntornoRTS.buscar_componente_avance_edad(centro) if centro != null else null
-
 func _actualizar_estado_boton_edad() -> void:
 	if _boton_edad == null or EdadManager == null or ResourceManager == null: return
 	if not EdadManager.puede_avanzar_edad(): _boton_edad.disabled = true; return
 	var avance: ComponenteAvanceEdad = _obtener_avance_jugador()
 	if avance == null or avance.esta_avanzando(): _boton_edad.disabled = true; return
-	_boton_edad.disabled = not ResourceManager.tiene_recursos(EdadManager.obtener_costos_siguiente_edad(), 0)
+	_boton_edad.disabled = not ResourceManager.tiene_recursos(EdadManager.obtener_costos_siguiente_edad(), RedLAN.obtener_jugador_local() if RedLAN != null else 0)
 
 func _al_pulsar_avanzar_edad() -> void:
 	var avance: ComponenteAvanceEdad = _obtener_avance_jugador()

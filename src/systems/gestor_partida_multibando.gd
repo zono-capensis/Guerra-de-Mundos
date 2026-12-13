@@ -34,49 +34,55 @@ static func configurar_bases_mapa(raiz: Node) -> void:
 	if not activos.has(0):
 		activos.push_front(0)
 	_sincronizar_civilizaciones_ranuras(activos)
+	if raiz.get_node_or_null("SincronizadorPartidaLAN") == null:
+		var sync: SincronizadorPartidaLAN = SincronizadorPartidaLAN.new()
+		sync.name = "SincronizadorPartidaLAN"
+		raiz.add_child(sync)
 
-	# 1. Posicionar Jugador 0 (Humano) en POS_BASES[0]
+	# 1. Posicionar Jugador 0 en POS_BASES[0]
 	var tc0: CentroUrbano = edificios.get_node_or_null("CentroUrbano") as CentroUrbano
 	if tc0 != null:
 		tc0.global_position = POS_BASES[0]
 		tc0.equipo_id = 0
 		BuscadorEntornoRTS.aplicar_tinte_equipo(tc0, 0)
 	_reubicar_aldeanos_contenedor(cont_aliados, POS_BASES[0], 0, OFFSETS_ALDEANOS[0])
-	var cam: CamaraRTS = raiz.find_child("CamaraRTS", false, false) as CamaraRTS
-	if cam != null:
-		cam.enfocar_posicion(POS_BASES[0] + Vector3(0.0, 0.0, 2.0))
 
-	# 2. Recoger jugadores IA activos (todos los activos != 0)
-	var ias: Array[int] = []
+	# 2. Recoger jugadores activos != 0 (IA o Humanos LAN)
+	var otros: Array[int] = []
 	for id_j: int in activos:
-		if id_j != 0:
-			ias.append(id_j)
+		if id_j != 0: otros.append(id_j)
 
 	var tc_en: CentroUrbano = edificios.get_node_or_null("CentroUrbanoEnemigo") as CentroUrbano
 	var ia_base: ControladorIA = raiz.find_child("ControladorIA", false, false) as ControladorIA
-	if ias.is_empty():
+	if otros.is_empty():
 		if tc_en != null: tc_en.queue_free()
 		if ia_base != null: ia_base.queue_free()
+		_enfocar_camara_local(raiz, POS_BASES[0])
 		return
 
-	# Reutilizar base enemiga de escena para el primer IA (en 1v1 va a esquina opuesta (92,0,-92))
-	var primer_ia: int = ias[0]
-	var pos_primero: Vector3 = POS_BASES[2] if (ias.size() == 1 and primer_ia == 1) else POS_BASES[primer_ia]
-	var off_primero: Vector3 = OFFSETS_ALDEANOS[2] if (ias.size() == 1 and primer_ia == 1) else OFFSETS_ALDEANOS[primer_ia]
+	var primer_otro: int = otros[0]
+	var pos_primero: Vector3 = POS_BASES[2] if (otros.size() == 1 and primer_otro == 1) else POS_BASES[primer_otro]
+	var off_primero: Vector3 = OFFSETS_ALDEANOS[2] if (otros.size() == 1 and primer_otro == 1) else OFFSETS_ALDEANOS[primer_otro]
 	if tc_en != null:
 		tc_en.global_position = pos_primero
-		_reasignar_tc_equipo(tc_en, primer_ia)
-	_reubicar_aldeanos_contenedor(cont_enemigos, pos_primero, primer_ia, off_primero)
+		_reasignar_tc_equipo(tc_en, primer_otro)
+	_reubicar_aldeanos_contenedor(cont_enemigos, pos_primero, primer_otro, off_primero)
 	if ia_base != null:
-		ia_base.equipo_id = primer_ia
-		if GameState != null:
-			ia_base.aplicar_dificultad(GameState.obtener_dificultad_jugador(primer_ia))
+		var es_humano_primero: bool = GameState != null and int(GameState.obtener_ranura(primer_otro)["control"]) == GameState.ControlRanura.HUMANO
+		if es_humano_primero or (RedLAN != null and RedLAN.esta_en_red() and not RedLAN.es_servidor()):
+			ia_base.queue_free()
+		else:
+			ia_base.equipo_id = primer_otro
+			if GameState != null: ia_base.aplicar_dificultad(GameState.obtener_dificultad_jugador(primer_otro))
 
-	# 3. Instanciar el resto de jugadores IA activos (hasta 5 totales)
-	for idx: int in range(1, ias.size()):
-		var eq_id: int = ias[idx]
+	# 3. Instanciar el resto de jugadores activos (hasta 5 totales)
+	for idx: int in range(1, otros.size()):
+		var eq_id: int = otros[idx]
 		var cont_u: Node3D = cont_aliados if (GameState != null and GameState.son_aliados(0, eq_id) and cont_aliados != null) else (cont_enemigos if cont_enemigos != null else edificios)
-		_crear_faccion_ia(raiz, edificios, cont_u, eq_id, POS_BASES[eq_id], OFFSETS_ALDEANOS[eq_id])
+		_crear_faccion_extra(raiz, edificios, cont_u, eq_id, POS_BASES[eq_id], OFFSETS_ALDEANOS[eq_id])
+	var j_loc: int = RedLAN.obtener_jugador_local() if RedLAN != null else 0
+	var pos_cam: Vector3 = pos_primero if j_loc == primer_otro else POS_BASES[clampi(j_loc, 0, POS_BASES.size() - 1)]
+	_enfocar_camara_local(raiz, pos_cam)
 	InicializadorNavegacion.solicitar_rehorneado_activo(raiz.get_tree())
 
 
@@ -107,7 +113,12 @@ static func _reubicar_aldeanos_contenedor(cont: Node3D, base: Vector3, nuevo_eq:
 			idx += 1
 
 
-static func _crear_faccion_ia(raiz: Node, edificios: Node3D, cont_u: Node3D, eq_id: int, base: Vector3, offset_frente: Vector3) -> void:
+static func _enfocar_camara_local(raiz: Node, pos_base: Vector3) -> void:
+	var cam: CamaraRTS = raiz.find_child("CamaraRTS", false, false) as CamaraRTS
+	if cam != null: cam.enfocar_posicion(pos_base + Vector3(0.0, 0.0, 2.0))
+
+
+static func _crear_faccion_extra(raiz: Node, edificios: Node3D, cont_u: Node3D, eq_id: int, base: Vector3, offset_frente: Vector3) -> void:
 	var ps_tc: PackedScene = load(RUTA_CENTRO) as PackedScene
 	var ps_ald: PackedScene = load(RUTA_ALDEANO) as PackedScene
 	if ps_tc == null or ps_ald == null: return
@@ -122,6 +133,8 @@ static func _crear_faccion_ia(raiz: Node, edificios: Node3D, cont_u: Node3D, eq_
 		ald.equipo_id = eq_id
 		cont_u.add_child(ald)
 		ald.global_position = base + offset_frente + Vector3((float(i) - 1.0) * 2.8, 0.0, 0.0)
+	var es_humano: bool = GameState != null and int(GameState.obtener_ranura(eq_id)["control"]) == GameState.ControlRanura.HUMANO
+	if es_humano or (RedLAN != null and RedLAN.esta_en_red() and not RedLAN.es_servidor()): return
 	var ia: ControladorIA = ControladorIA.new()
 	ia.name = "ControladorIA_J%d" % eq_id
 	ia.equipo_id = eq_id

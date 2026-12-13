@@ -42,10 +42,11 @@ func seleccionar_entidad_unica(entidad: Node3D) -> void:
 
 func seleccionar_lista(entidades: Array[Node3D]) -> void:
 	_limpiar_seleccion()
+	var eq_loc: int = RedLAN.obtener_jugador_local() if RedLAN != null else 0
 	for ent: Node3D in entidades:
 		if not is_instance_valid(ent): continue
 		var comp: ComponenteSeleccionable = BuscadorEntornoRTS.buscar_componente_seleccionable(ent)
-		if comp != null and BuscadorEntornoRTS.obtener_equipo(ent) == 0: _agregar_a_seleccion(comp)
+		if comp != null and BuscadorEntornoRTS.obtener_equipo(ent) == eq_loc: _agregar_a_seleccion(comp)
 	_notificar_cambio_seleccion()
 
 func filtrar_por_tipo(clave_tipo: String) -> void:
@@ -118,7 +119,8 @@ func _procesar_seleccion_izquierda(posicion_pantalla: Vector2, es_tactil_real: b
 	var colisionador: Node3D = resultado.get("collider") as Node3D
 	if colisionador == null: _limpiar_seleccion(); return
 	var comp_sel: ComponenteSeleccionable = BuscadorEntornoRTS.buscar_componente_seleccionable(colisionador)
-	if comp_sel != null and BuscadorEntornoRTS.obtener_equipo(colisionador) == 0:
+	var eq_loc: int = RedLAN.obtener_jugador_local() if RedLAN != null else 0
+	if comp_sel != null and BuscadorEntornoRTS.obtener_equipo(colisionador) == eq_loc:
 		_limpiar_seleccion(); _agregar_a_seleccion(comp_sel); _notificar_cambio_seleccion(); return
 	if es_tactil_real and not _unidades_seleccionadas.is_empty() and DespachadorContextual.despachar_sobre_objetivo(_unidades_seleccionadas, colisionador): return
 	if BuscadorEntornoRTS.buscar_componente_recurso(colisionador) != null:

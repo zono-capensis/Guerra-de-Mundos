@@ -47,6 +47,9 @@ func _construir_filas() -> void:
 func refrescar() -> void:
 	if GameState == null:
 		return
+	var es_cliente: bool = RedLAN != null and RedLAN.modo_red == RedLAN.ModoRed.CLIENTE
+	var es_host: bool = RedLAN != null and RedLAN.modo_red == RedLAN.ModoRed.HOST
+	var mi_ranura: int = RedLAN.obtener_jugador_local() if RedLAN != null else 0
 	for i: int in range(_filas.size()):
 		var f: Dictionary = _filas[i]
 		var r: Dictionary = GameState.obtener_ranura(i)
@@ -54,24 +57,27 @@ func refrescar() -> void:
 		var bando: int = int(r["bando"])
 		var civ: int = int(r["civ"])
 		var cerrado: bool = ctrl == GameState.ControlRanura.CERRADO
+		var es_lan: bool = (es_host or es_cliente) and RedLAN.obtener_peer_de_ranura(i) > 1
 		var btn_ctrl: Button = f["ctrl"] as Button
 		var btn_eq: Button = f["eq"] as Button
 		var btn_civ: Button = f["civ"] as Button
-		btn_ctrl.text = NOMBRES_CONTROL[clampi(ctrl, 0, NOMBRES_CONTROL.size() - 1)]
+		btn_ctrl.text = "Humano LAN" if es_lan else NOMBRES_CONTROL[clampi(ctrl, 0, NOMBRES_CONTROL.size() - 1)]
+		btn_ctrl.disabled = i == 0 or es_cliente or es_lan
 		btn_eq.text = "Eq %d" % bando if not cerrado else "—"
 		btn_civ.text = NOMBRES_CIV[clampi(civ, 0, NOMBRES_CIV.size() - 1)] if not cerrado else "—"
-		btn_eq.disabled = cerrado
-		btn_civ.disabled = cerrado
-		var alpha: float = 0.45 if cerrado else 1.0
-		(f["muestra"] as ColorRect).modulate.a = alpha
+		var bloqueado_cliente: bool = es_cliente and i != mi_ranura
+		btn_eq.disabled = cerrado or bloqueado_cliente
+		btn_civ.disabled = cerrado or bloqueado_cliente
+		(f["muestra"] as ColorRect).modulate.a = 0.45 if cerrado else 1.0
 		_estilizar(btn_ctrl, not cerrado)
-		_estilizar(btn_eq, not cerrado and bando == GameState.obtener_bando(0))
+		_estilizar(btn_eq, not cerrado and bando == GameState.obtener_bando(mi_ranura))
 		_estilizar(btn_civ, not cerrado)
 
 
 func _ciclar_control(indice: int) -> void:
 	if indice == 0 or GameState == null:
 		return
+	if RedLAN != null and RedLAN.modo_red == RedLAN.ModoRed.CLIENTE: return
 	var r: Dictionary = GameState.obtener_ranura(indice)
 	var orden: Array[int] = [
 		GameState.ControlRanura.IA_FACIL,
@@ -82,24 +88,31 @@ func _ciclar_control(indice: int) -> void:
 	var pos: int = orden.find(int(r["control"]))
 	var siguiente: int = orden[(pos + 1) % orden.size()]
 	GameState.configurar_ranura(indice, siguiente, int(r["bando"]), int(r["civ"]))
+	if RedLAN != null and RedLAN.modo_red == RedLAN.ModoRed.HOST: RedLAN.difundir_lobby_desde_host()
 	refrescar()
 
 
 func _ciclar_bando(indice: int) -> void:
-	if GameState == null:
-		return
+	if GameState == null: return
 	var r: Dictionary = GameState.obtener_ranura(indice)
 	var sig_bando: int = (int(r["bando"]) % GameState.MAX_JUGADORES) + 1
+	if RedLAN != null and RedLAN.modo_red == RedLAN.ModoRed.CLIENTE:
+		if indice == RedLAN.obtener_jugador_local(): RedLAN.solicitar_cambio_cliente(sig_bando, int(r["civ"]))
+		return
 	GameState.configurar_ranura(indice, int(r["control"]), sig_bando, int(r["civ"]))
+	if RedLAN != null and RedLAN.modo_red == RedLAN.ModoRed.HOST: RedLAN.difundir_lobby_desde_host()
 	refrescar()
 
 
 func _ciclar_civ(indice: int) -> void:
-	if GameState == null:
-		return
+	if GameState == null: return
 	var r: Dictionary = GameState.obtener_ranura(indice)
 	var sig_civ: int = (int(r["civ"]) + 1) % NOMBRES_CIV.size()
+	if RedLAN != null and RedLAN.modo_red == RedLAN.ModoRed.CLIENTE:
+		if indice == RedLAN.obtener_jugador_local(): RedLAN.solicitar_cambio_cliente(int(r["bando"]), sig_civ)
+		return
 	GameState.configurar_ranura(indice, int(r["control"]), int(r["bando"]), sig_civ)
+	if RedLAN != null and RedLAN.modo_red == RedLAN.ModoRed.HOST: RedLAN.difundir_lobby_desde_host()
 	refrescar()
 
 

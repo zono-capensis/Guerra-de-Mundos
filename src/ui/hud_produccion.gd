@@ -61,7 +61,7 @@ func _al_seleccionar_entidad(entidad: Node3D) -> void:
 	var comp_rec: ComponenteRecurso = BuscadorEntornoRTS.buscar_componente_recurso(entidad)
 	if comp_rec != null and not comp_rec.recurso_infinito:
 		_mostrar_recurso(entidad, comp_rec); return
-	if BuscadorEntornoRTS.obtener_equipo(entidad) != 0: _ocultar_panel(); return
+	if BuscadorEntornoRTS.obtener_equipo(entidad) != (RedLAN.obtener_jugador_local() if RedLAN != null else 0): _ocultar_panel(); return
 	_desconectar_componentes()
 	_edificio_actual = entidad
 	_entrenador_actual = BuscadorEntornoRTS.buscar_componente_entrenamiento(entidad)
@@ -148,9 +148,9 @@ func _al_cambiar_progreso_edad(avanzando: bool, progreso_norm: float) -> void:
 	if avanzando: _label_cola.text = "Edad %d%%" % int(round(progreso_norm * 100.0)); _barra_progreso.value = progreso_norm * 100.0
 	_actualizar_boton_edad()
 func _refrescar_economia(_r: Dictionary, eq: int = 0) -> void:
-	if eq == 0: _actualizar_disponibilidad(); _actualizar_boton_edad(); _panel_defensa.refrescar(); _panel_comercio.refrescar()
+	if eq == (RedLAN.obtener_jugador_local() if RedLAN != null else 0): _actualizar_disponibilidad(); _actualizar_boton_edad(); _panel_defensa.refrescar(); _panel_comercio.refrescar()
 func _refrescar_poblacion(_a: int, _m: int, eq: int = 0) -> void:
-	if eq == 0: _actualizar_disponibilidad()
+	if eq == (RedLAN.obtener_jugador_local() if RedLAN != null else 0): _actualizar_disponibilidad()
 
 func _refrescar_edad(_e: int, _n: String) -> void: _actualizar_boton_edad(); _actualizar_boton_decreto()
 func _al_cambiar_decreto(_p: DatosPatrocinador) -> void: _actualizar_boton_decreto()
@@ -162,14 +162,14 @@ func _refrescar_patrocinador(_p: DatosPatrocinador) -> void:
 func _actualizar_disponibilidad() -> void:
 	if ResourceManager == null or _entrenador_actual == null: return
 	var llena: bool = _entrenador_actual.cola.size() >= ComponenteEntrenamiento.MAX_COLA
+	var eq: int = RedLAN.obtener_jugador_local() if RedLAN != null else 0
 	for par: Dictionary in _botones_por_datos:
 		var btn: Button = par["boton"] as Button; var d: DatosUnidad = par["datos"] as DatosUnidad
-		if btn != null and d != null: btn.disabled = llena or not ResourceManager.tiene_recursos(d.obtener_diccionario_costos(), 0) or not ResourceManager.hay_espacio_poblacion(d.costo_poblacion, 0)
-
+		if btn != null and d != null: btn.disabled = llena or not ResourceManager.tiene_recursos(d.obtener_diccionario_costos(), eq) or not ResourceManager.hay_espacio_poblacion(d.costo_poblacion, eq)
 func _actualizar_boton_edad() -> void:
 	if _avance_actual == null or EdadManager == null: _boton_avanzar_edad.visible = false; return
 	_boton_avanzar_edad.visible = true
-	_boton_avanzar_edad.disabled = not EdadManager.puede_avanzar_edad() or _avance_actual.esta_avanzando() or ResourceManager == null or not ResourceManager.tiene_recursos(EdadManager.obtener_costos_siguiente_edad(), 0)
+	_boton_avanzar_edad.disabled = not EdadManager.puede_avanzar_edad() or _avance_actual.esta_avanzando() or ResourceManager == null or not ResourceManager.tiene_recursos(EdadManager.obtener_costos_siguiente_edad(), RedLAN.obtener_jugador_local() if RedLAN != null else 0)
 
 func _tooltip_unidad(datos: DatosUnidad) -> void:
 	if EventBus != null: EventBus.notificar_tooltip_accion(CatalogoUIAoM.construir_tooltip_unidad(datos, _entrenador_actual != null and _entrenador_actual.cola.size() >= ComponenteEntrenamiento.MAX_COLA))

@@ -20,7 +20,8 @@ func _ready() -> void:
 
 
 func mostrar_para_entidad(entidad: Node3D) -> void:
-	_activo = entidad is Mercado and BuscadorEntornoRTS.obtener_equipo(entidad) == 0
+	var eq_loc: int = RedLAN.obtener_jugador_local() if RedLAN != null else 0
+	_activo = entidad is Mercado and BuscadorEntornoRTS.obtener_equipo(entidad) == eq_loc
 	visible = _activo
 	if _activo:
 		refrescar()
@@ -42,17 +43,22 @@ func refrescar() -> void:
 	_btn_v_mad.text = "-100M\n+%dO" % vm
 	_btn_c_com.text = "+100C\n-%dO" % cc
 	_btn_c_mad.text = "+100M\n-%dO" % cm
-	_btn_v_com.disabled = not ResourceManager.tiene_recursos({ResourceManager.TipoRecurso.COMIDA: 100}, 0)
-	_btn_v_mad.disabled = not ResourceManager.tiene_recursos({ResourceManager.TipoRecurso.MADERA: 100}, 0)
-	_btn_c_com.disabled = not ResourceManager.tiene_recursos({ResourceManager.TipoRecurso.ORO: cc}, 0)
-	_btn_c_mad.disabled = not ResourceManager.tiene_recursos({ResourceManager.TipoRecurso.ORO: cm}, 0)
+	var eq_loc: int = RedLAN.obtener_jugador_local() if RedLAN != null else 0
+	_btn_v_com.disabled = not ResourceManager.tiene_recursos({ResourceManager.TipoRecurso.COMIDA: 100}, eq_loc)
+	_btn_v_mad.disabled = not ResourceManager.tiene_recursos({ResourceManager.TipoRecurso.MADERA: 100}, eq_loc)
+	_btn_c_com.disabled = not ResourceManager.tiene_recursos({ResourceManager.TipoRecurso.ORO: cc}, eq_loc)
+	_btn_c_mad.disabled = not ResourceManager.tiene_recursos({ResourceManager.TipoRecurso.ORO: cm}, eq_loc)
 
 
 func _operar(es_venta: bool, tipo: int) -> void:
+	var eq_loc: int = RedLAN.obtener_jugador_local() if RedLAN != null else 0
+	if RedLAN != null and RedLAN.esta_en_red():
+		var sync: SincronizadorPartidaLAN = SincronizadorPartidaLAN.obtener_activo(get_tree())
+		if sync != null: sync.enviar_comercio(es_venta, tipo, eq_loc); refrescar(); return
 	if es_venta:
-		SistemaComercioAoM.vender_recurso(tipo, 0)
+		SistemaComercioAoM.vender_recurso(tipo, eq_loc)
 	else:
-		SistemaComercioAoM.comprar_recurso(tipo, 0)
+		SistemaComercioAoM.comprar_recurso(tipo, eq_loc)
 	refrescar()
 
 

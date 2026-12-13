@@ -52,7 +52,7 @@ func _cargar_fichas() -> void:
 	_d_mitica = TacticaIA.obtener_unidad_mitica_equipo(equipo_id)
 
 func _process(delta: float) -> void:
-	if not _activo: return
+	if not _activo or (RedLAN != null and RedLAN.esta_en_red() and not RedLAN.es_servidor()): return
 	_tiempo_partida += delta
 	_acumulador += delta
 	if _acumulador < maxf(intervalo_evaluacion, 0.1): return

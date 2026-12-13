@@ -25,6 +25,7 @@ EdadManager="*res://src/autoload/edad_manager.gd"
 TecnologiaManager="*res://src/autoload/tecnologia_manager.gd"
 GameState="*res://src/autoload/game_state.gd"
 GestorAudio="*res://src/autoload/gestor_audio.gd"
+RedLAN="*res://src/autoload/red_lan.gd"
 
 [display]
 

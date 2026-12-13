@@ -126,29 +126,33 @@ func _intentar_confirmar() -> void:
 	if not _previsualizador.evaluar_validez(_tiene_recursos_actuales()): return
 	var asent: AsentamientoNeutral = _previsualizador.obtener_asentamiento_objetivo()
 	if _datos_actuales.id_edificio == "centro_urbano" and (asent == null or not asent.esta_libre()): return
+	var eq_loc: int = RedLAN.obtener_jugador_local() if RedLAN != null else 0
+	var pos_final: Vector3 = Vector3(asent.global_position.x, 0.0, asent.global_position.z) if asent != null else _previsualizador.obtener_posicion()
+	var rot_final: float = _previsualizador.obtener_rotacion_y()
+	if RedLAN != null and RedLAN.esta_en_red():
+		var sync: SincronizadorPartidaLAN = SincronizadorPartidaLAN.obtener_activo(get_tree())
+		if sync != null:
+			var id_as: String = CatalogoRedLAN.obtener_id_entidad(get_tree().current_scene, asent) if asent != null else ""
+			sync.enviar_colocacion_obra(_datos_actuales.resource_path, pos_final, rot_final, _obtener_constructores_seleccionados(), eq_loc, id_as)
+			cancelar_colocacion(); return
 	var costos: Dictionary = _obtener_costos_actuales()
-	if ResourceManager == null or not ResourceManager.gastar_recursos(costos, 0):
+	if ResourceManager == null or not ResourceManager.gastar_recursos(costos, eq_loc):
 		_previsualizador.evaluar_validez(false); return
 	var padre: Node = contenedor_edificios if contenedor_edificios != null else get_parent()
-	var pos_final: Vector3 = _previsualizador.obtener_posicion()
-	var rot_final: float = _previsualizador.obtener_rotacion_y()
-	if asent != null:
-		pos_final = Vector3(asent.global_position.x, 0.0, asent.global_position.z)
-		asent.liberar_asentamiento()
+	if asent != null: asent.liberar_asentamiento()
 	var es_qa_tc: bool = _datos_actuales.id_edificio == "centro_urbano" and GameState != null and GameState.modo_prueba and _datos_actuales.escena_final != null
 	if es_qa_tc and padre != null:
 		var tc_inst: Node3D = _datos_actuales.escena_final.instantiate() as Node3D
 		if tc_inst != null:
-			tc_inst.set("equipo_id", 0); padre.add_child(tc_inst); tc_inst.global_position = pos_final; tc_inst.rotation.y = rot_final
+			tc_inst.set("equipo_id", eq_loc); padre.add_child(tc_inst); tc_inst.global_position = pos_final; tc_inst.rotation.y = rot_final
 			InicializadorNavegacion.solicitar_rehorneado_activo(get_tree())
 		cancelar_colocacion(); return
 	var obra: EdificioEnConstruccion = escena_obra.instantiate() as EdificioEnConstruccion
 	if obra != null and padre != null:
-		padre.add_child(obra); obra.global_position = pos_final; obra.rotation.y = rot_final
-		obra.configurar(_datos_actuales, 0)
+		padre.add_child(obra); obra.global_position = pos_final; obra.rotation.y = rot_final; obra.configurar(_datos_actuales, eq_loc)
 		if not _datos_actuales.es_granja_cultivable: InicializadorNavegacion.solicitar_rehorneado_activo(get_tree())
 		var cons: Array[Node3D] = _obtener_constructores_seleccionados()
-		if not cons.is_empty() and CommandBus != null: CommandBus.emitir_orden_construir(cons, obra)
+		if not cons.is_empty() and CommandBus != null: CommandBus.emitir_orden_construir(cons, obra, eq_loc)
 	cancelar_colocacion()
 
 
@@ -169,8 +173,7 @@ func _obtener_constructores_seleccionados() -> Array[Node3D]:
 
 func _obtener_costos_actuales() -> Dictionary:
 	if _datos_actuales == null: return {}
-	return CivilizacionManager.obtener_costo_edificio_ajustado(_datos_actuales, 0) if CivilizacionManager != null else _datos_actuales.obtener_diccionario_costos()
-
-
+	var eq: int = RedLAN.obtener_jugador_local() if RedLAN != null else 0
+	return CivilizacionManager.obtener_costo_edificio_ajustado(_datos_actuales, eq) if CivilizacionManager != null else _datos_actuales.obtener_diccionario_costos()
 func _tiene_recursos_actuales() -> bool:
-	return _datos_actuales != null and ResourceManager != null and ResourceManager.tiene_recursos(_obtener_costos_actuales(), 0)
+	return _datos_actuales != null and ResourceManager != null and ResourceManager.tiene_recursos(_obtener_costos_actuales(), RedLAN.obtener_jugador_local() if RedLAN != null else 0)

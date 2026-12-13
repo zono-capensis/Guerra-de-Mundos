@@ -20,6 +20,7 @@ enum CategoriaUnidad { ALDEANO, INFANTERIA, ARQUERO, CABALLERIA, ASEDIO, MITICA 
 @export var cadencia_ataque: float = 1.2
 @export var es_distancia: bool = false
 @export var proyectil_piedra: bool = false
+@export var es_mitica: bool = false
 @export var velocidad_movimiento: float = 4.5
 @export var mult_contra_infanteria: float = 1.0
 @export var mult_contra_arqueros: float = 1.0

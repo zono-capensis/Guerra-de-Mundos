@@ -66,11 +66,26 @@ static func ejecutar_economia_construccion_mercado(arbol: SceneTree, mapa: Node)
 		fallos.append("Templo Nórdico no pudo encolar Valquiria")
 	else:
 		for _t: int in range(30): ent_t.call("_physics_process", 1.0)
-		var hay_valq: bool = false
+		var valq_nodo: Node3D = null
 		for h: Node in cont_u.get_children():
 			var du: Variant = h.get("datos_unidad")
-			if du != null and String(du.get("id_unidad")) == "valquiria": hay_valq = true; break
-		if not hay_valq: fallos.append("La Valquiria no apareció tras completar entrenamiento")
+			if du != null and String(du.get("id_unidad")) == "valquiria": valq_nodo = h as Node3D; break
+		if valq_nodo == null:
+			fallos.append("La Valquiria no apareció tras completar entrenamiento")
+		else:
+			var enemigo: Node3D = (load("res://src/entities/hoplita.tscn") as PackedScene).instantiate() as Node3D
+			enemigo.set("equipo_id", 1); mapa.find_child("Enemigos", false, false).add_child(enemigo)
+			enemigo.global_position = valq_nodo.global_position + Vector3(1.2, 0.0, 0.0)
+			var s_en: Node = enemigo.get_node_or_null("ComponenteSalud")
+			var hp_antes: float = float(s_en.get("salud_actual")) if s_en != null else 0.0
+			var comb_v: Node = valq_nodo.get_node_or_null("ComponenteCombate")
+			if comb_v != null:
+				comb_v.call("_asignar_objetivo", enemigo)
+				comb_v.call("_physics_process", 0.1)
+				comb_v.call("_physics_process", 0.1)
+			if s_en == null or float(s_en.get("salud_actual")) >= hp_antes:
+				fallos.append("Combate real de Valquiria no aplicó daño al enemigo")
+			enemigo.queue_free()
 
 	# 3e. Construir Mercado, probar SistemaComercioAoM y viaje de Caravana de Llama
 	var mercado: Node3D = (load("res://src/entities/mercado.tscn") as PackedScene).instantiate() as Node3D

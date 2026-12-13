@@ -1,9 +1,10 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://src/ui/menu_principal.gd" id="1_menu"]
 [ext_resource type="PackedScene" path="res://src/ui/diorama_menu_3d.tscn" id="2_diorama"]
 [ext_resource type="Script" path="res://src/ui/panel_ranuras_jugadores.gd" id="3_ranuras"]
 [ext_resource type="Script" path="res://src/ui/panel_controles_audio.gd" id="4_audio"]
+[ext_resource type="Script" path="res://src/ui/panel_multijugador_lan.gd" id="5_lan"]
 
 [node name="MenuPrincipal" type="Control"]
 layout_mode = 3
@@ -74,6 +75,34 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 13
 text = "Griegos, Egipcios y Nórdicos • Mapas 260x260 m • Hasta 5 Jugadores"
 autowrap_mode = 2
+
+[node name="PanelLanIzq" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 0
+offset_left = 34.0
+offset_top = 242.0
+offset_right = 434.0
+offset_bottom = 450.0
+
+[node name="MargenLan" type="MarginContainer" parent="PanelLanIzq"]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 12
+
+[node name="VBoxLan" type="VBoxContainer" parent="PanelLanIzq/MargenLan"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="TituloLan" type="Label" parent="PanelLanIzq/MargenLan/VBoxLan"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "MULTIJUGADOR LAN (WI-FI / PC / ANDROID)"
+
+[node name="PanelMultijugadorLAN" type="VBoxContainer" parent="PanelLanIzq/MargenLan/VBoxLan"]
+layout_mode = 2
+script = ExtResource("5_lan")
 
 [node name="PanelAudioIzq" type="PanelContainer" parent="."]
 layout_mode = 1

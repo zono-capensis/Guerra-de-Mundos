@@ -112,13 +112,10 @@ func _solicitar(datos: DatosEdificio) -> void:
 
 
 func _al_actualizar_recursos(_r: Dictionary, eq: int = 0) -> void:
-	if eq == 0:
-		_actualizar_disponibilidad_botones()
-
+	if eq == (RedLAN.obtener_jugador_local() if RedLAN != null else 0): _actualizar_disponibilidad_botones()
 
 func _al_cambiar_civilizacion(_d: DatosCivilizacion, eq: int = 0) -> void:
-	if eq == 0:
-		_actualizar_disponibilidad_botones()
+	if eq == (RedLAN.obtener_jugador_local() if RedLAN != null else 0): _actualizar_disponibilidad_botones()
 
 
 func _al_avanzar_edad(_edad: int, _nombre: String) -> void:
@@ -142,24 +139,24 @@ func _actualizar_disponibilidad_botones() -> void:
 		if datos.edad_requerida > edad_actual:
 			btn.disabled = true
 			continue
-		var costos: Dictionary = CivilizacionManager.obtener_costo_edificio_ajustado(datos, 0) if CivilizacionManager != null else datos.obtener_diccionario_costos()
-		btn.disabled = not ResourceManager.tiene_recursos(costos, 0)
+		var eq_loc: int = RedLAN.obtener_jugador_local() if RedLAN != null else 0
+		var costos: Dictionary = CivilizacionManager.obtener_costo_edificio_ajustado(datos, eq_loc) if CivilizacionManager != null else datos.obtener_diccionario_costos()
+		btn.disabled = not ResourceManager.tiene_recursos(costos, eq_loc)
 
 
 func _mostrar_tooltip_edificio(datos: DatosEdificio, desc: String) -> void:
-	if datos == null or EventBus == null:
-		return
+	if datos == null or EventBus == null: return
 	var edad_actual: int = EdadManager.edad_actual if EdadManager != null else 0
-	var costos: Dictionary = CivilizacionManager.obtener_costo_edificio_ajustado(datos, 0) if CivilizacionManager != null else datos.obtener_diccionario_costos()
+	var eq_loc: int = RedLAN.obtener_jugador_local() if RedLAN != null else 0
+	var costos: Dictionary = CivilizacionManager.obtener_costo_edificio_ajustado(datos, eq_loc) if CivilizacionManager != null else datos.obtener_diccionario_costos()
 	var desc_final: String = _descripcion_templo_civilizacion() if datos == datos_templo else desc
-	var aviso: String = ""
-	if datos.edad_requerida > edad_actual and EdadManager != null:
-		aviso = "Requiere %s" % EdadManager.obtener_nombre_edad(datos.edad_requerida)
+	var aviso: String = "Requiere %s" % EdadManager.obtener_nombre_edad(datos.edad_requerida) if (datos.edad_requerida > edad_actual and EdadManager != null) else ""
 	EventBus.notificar_tooltip_accion({"titulo": datos.nombre_visible, "descripcion": desc_final, "costos": costos, "aviso": aviso})
 
 
 func _descripcion_templo_civilizacion() -> String:
-	var civ: DatosCivilizacion = CivilizacionManager.obtener_civilizacion(0) if CivilizacionManager != null else null
+	var eq_loc: int = RedLAN.obtener_jugador_local() if RedLAN != null else 0
+	var civ: DatosCivilizacion = CivilizacionManager.obtener_civilizacion(eq_loc) if CivilizacionManager != null else null
 	var id_c: String = civ.id_civilizacion.to_lower() if civ != null else "griegos"
 	if id_c == "egipcios":
 		return "Genera Prestigio pasivo y entrena la Unidad Mítica: Anubita (al elegir Patrocinador)."

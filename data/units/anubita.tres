@@ -20,6 +20,7 @@ rango_ataque = 2.2
 cadencia_ataque = 1.05
 es_distancia = false
 proyectil_piedra = false
+es_mitica = true
 velocidad_movimiento = 8.0
 mult_contra_infanteria = 1.0
 mult_contra_arqueros = 1.6

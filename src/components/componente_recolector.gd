@@ -28,15 +28,19 @@ func _ready() -> void:
 		componente_inventario = _cuerpo.get_node_or_null("ComponenteInventario") as ComponenteInventario
 	if CommandBus != null:
 		CommandBus.orden_recolectar_emitida.connect(_al_recibir_orden_recolectar)
-		CommandBus.orden_mover_emitida.connect(_al_recibir_orden_mover)
+		CommandBus.orden_mover_emitida.connect(_al_cancelar_por_otra_orden)
+		CommandBus.orden_construir_emitida.connect(_al_cancelar_por_otra_orden)
+		CommandBus.orden_asignar_templo_emitida.connect(_al_cancelar_por_otra_orden)
 
 
 func _exit_tree() -> void:
-	if CommandBus != null:
-		if CommandBus.orden_recolectar_emitida.is_connected(_al_recibir_orden_recolectar):
-			CommandBus.orden_recolectar_emitida.disconnect(_al_recibir_orden_recolectar)
-		if CommandBus.orden_mover_emitida.is_connected(_al_recibir_orden_mover):
-			CommandBus.orden_mover_emitida.disconnect(_al_recibir_orden_mover)
+	if CommandBus == null:
+		return
+	if CommandBus.orden_recolectar_emitida.is_connected(_al_recibir_orden_recolectar):
+		CommandBus.orden_recolectar_emitida.disconnect(_al_recibir_orden_recolectar)
+	for senal: Signal in [CommandBus.orden_mover_emitida, CommandBus.orden_construir_emitida, CommandBus.orden_asignar_templo_emitida]:
+		if senal.is_connected(_al_cancelar_por_otra_orden):
+			senal.disconnect(_al_cancelar_por_otra_orden)
 
 
 func obtener_estado() -> Estado:
@@ -70,13 +74,13 @@ func _al_recibir_orden_recolectar(orden: OrdenRecolectar) -> void:
 		_iniciar_viaje_a_recurso(_nodo_recurso, _comp_recurso)
 
 
-func _al_recibir_orden_mover(orden: OrdenMover) -> void:
-	if orden == null or _cuerpo == null or not orden.unidades.has(_cuerpo):
-		return
-	_estado = Estado.INACTIVO
-	_nodo_recurso = null
-	_comp_recurso = null
-	_temporizador_ciclo = 0.0
+func _al_cancelar_por_otra_orden(orden: Resource) -> void:
+	var unidades: Array = orden.get("unidades") as Array if orden != null else []
+	if _cuerpo != null and unidades.has(_cuerpo):
+		_estado = Estado.INACTIVO
+		_nodo_recurso = null
+		_comp_recurso = null
+		_temporizador_ciclo = 0.0
 
 
 func _procesar_yendo_a_recurso() -> void:
@@ -99,9 +103,7 @@ func _procesar_recolectando(delta: float) -> void:
 		return
 	_temporizador_ciclo -= _comp_recurso.tiempo_por_ciclo
 	var a_extraer: int = mini(_comp_recurso.cantidad_por_ciclo, componente_inventario.espacio_disponible())
-	var extraido: int = _comp_recurso.extraer(a_extraer)
-	if extraido > 0:
-		componente_inventario.agregar(_tipo_objetivo, extraido)
+	componente_inventario.agregar(_tipo_objetivo, _comp_recurso.extraer(a_extraer))
 	if componente_inventario.esta_lleno():
 		_iniciar_entrega()
 	elif not _es_recurso_valido():

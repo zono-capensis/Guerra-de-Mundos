@@ -1,0 +1,94 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="PackedScene" path="res://src/components/componente_seleccionable.tscn" id="1_seleccionable"]
+[ext_resource type="Script" path="res://src/components/componente_generador_prestigio.gd" id="2_prestigio"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_templo"]
+size = Vector3(4.6, 3.6, 5.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_base_inf"]
+size = Vector3(4.6, 0.4, 5.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_base_sup"]
+size = Vector3(4.1, 0.35, 4.9)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_marmol"]
+albedo_color = Color(0.93, 0.91, 0.86, 1)
+roughness = 0.72
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_columna"]
+top_radius = 0.22
+bottom_radius = 0.26
+height = 2.1
+radial_segments = 10
+
+[sub_resource type="BoxMesh" id="BoxMesh_santuario"]
+size = Vector3(2.2, 1.9, 2.8)
+
+[sub_resource type="PrismMesh" id="PrismMesh_fronton"]
+size = Vector3(4.5, 1.0, 5.1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dorado"]
+albedo_color = Color(0.85, 0.72, 0.36, 1)
+metallic = 0.25
+roughness = 0.55
+
+[node name="TemploGriego" type="StaticBody3D"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
+shape = SubResource("BoxShape3D_templo")
+
+[node name="BaseInferior" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+mesh = SubResource("BoxMesh_base_inf")
+surface_material_override/0 = SubResource("StandardMaterial3D_marmol")
+
+[node name="BaseSuperior" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.575, 0)
+mesh = SubResource("BoxMesh_base_sup")
+surface_material_override/0 = SubResource("StandardMaterial3D_marmol")
+
+[node name="Santuario" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0)
+mesh = SubResource("BoxMesh_santuario")
+surface_material_override/0 = SubResource("StandardMaterial3D_marmol")
+
+[node name="ColumnaNO" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.65, 1.8, -2.0)
+mesh = SubResource("CylinderMesh_columna")
+surface_material_override/0 = SubResource("StandardMaterial3D_marmol")
+
+[node name="ColumnaNE" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.65, 1.8, -2.0)
+mesh = SubResource("CylinderMesh_columna")
+surface_material_override/0 = SubResource("StandardMaterial3D_marmol")
+
+[node name="ColumnaSO" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.65, 1.8, 2.0)
+mesh = SubResource("CylinderMesh_columna")
+surface_material_override/0 = SubResource("StandardMaterial3D_marmol")
+
+[node name="ColumnaSE" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.65, 1.8, 2.0)
+mesh = SubResource("CylinderMesh_columna")
+surface_material_override/0 = SubResource("StandardMaterial3D_marmol")
+
+[node name="Fronton" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.35, 0)
+mesh = SubResource("PrismMesh_fronton")
+surface_material_override/0 = SubResource("StandardMaterial3D_dorado")
+
+[node name="NavigationObstacle3D" type="NavigationObstacle3D" parent="."]
+radius = 3.0
+height = 3.6
+
+[node name="ComponenteSeleccionable" parent="." instance=ExtResource("1_seleccionable")]
+transform = Transform3D(5.2, 0, 0, 0, 1, 0, 0, 0, 5.8, 0, 0.05, 0)
+
+[node name="ComponenteGeneradorPrestigio" type="Node" parent="."]
+script = ExtResource("2_prestigio")
+prestigio_por_ciclo_por_aldeano = 1
+tiempo_por_ciclo = 2.0
+capacidad_maxima_veneradores = 4
+radio_veneracion = 3.8

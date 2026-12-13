@@ -1,10 +1,12 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://src/entities/aldeano.gd" id="1_aldeano"]
 [ext_resource type="Script" path="res://src/components/componente_movimiento_3d.gd" id="2_movimiento"]
 [ext_resource type="PackedScene" path="res://src/components/componente_seleccionable.tscn" id="3_seleccionable"]
 [ext_resource type="Script" path="res://src/components/componente_inventario.gd" id="4_inventario"]
 [ext_resource type="Script" path="res://src/components/componente_recolector.gd" id="5_recolector"]
+[ext_resource type="Script" path="res://src/components/componente_constructor.gd" id="6_constructor"]
+[ext_resource type="Script" path="res://src/components/componente_venerador.gd" id="7_venerador"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_colision"]
 radius = 0.4
@@ -50,6 +52,14 @@ script = ExtResource("4_inventario")
 script = ExtResource("5_recolector")
 componente_movimiento = NodePath("../ComponenteMovimiento3D")
 componente_inventario = NodePath("../ComponenteInventario")
+
+[node name="ComponenteConstructor" type="Node" parent="." node_paths=PackedStringArray("componente_movimiento")]
+script = ExtResource("6_constructor")
+componente_movimiento = NodePath("../ComponenteMovimiento3D")
+
+[node name="ComponenteVenerador" type="Node" parent="." node_paths=PackedStringArray("componente_movimiento")]
+script = ExtResource("7_venerador")
+componente_movimiento = NodePath("../ComponenteMovimiento3D")
 
 [node name="ComponenteSeleccionable" parent="." instance=ExtResource("3_seleccionable")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)

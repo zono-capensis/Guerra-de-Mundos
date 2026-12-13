@@ -1,0 +1,42 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://src/entities/edificio_en_construccion.gd" id="1_obra"]
+[ext_resource type="PackedScene" path="res://src/components/componente_seleccionable.tscn" id="2_seleccionable"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_obra"]
+size = Vector3(3.2, 2.6, 3.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_unidad"]
+size = Vector3(1, 1, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_base"]
+albedo_color = Color(0.55, 0.45, 0.32, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_andamio"]
+albedo_color = Color(0.74, 0.58, 0.36, 1)
+roughness = 0.88
+
+[node name="EdificioEnConstruccion" type="StaticBody3D"]
+script = ExtResource("1_obra")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+shape = SubResource("BoxShape3D_obra")
+
+[node name="BaseObra" type="MeshInstance3D" parent="."]
+transform = Transform3D(3.2, 0, 0, 0, 0.25, 0, 0, 0, 3.2, 0, 0.125, 0)
+mesh = SubResource("BoxMesh_unidad")
+surface_material_override/0 = SubResource("StandardMaterial3D_base")
+
+[node name="EstructuraProgreso" type="MeshInstance3D" parent="."]
+transform = Transform3D(2.75, 0, 0, 0, 0.4, 0, 0, 0, 2.75, 0, 0.2, 0)
+mesh = SubResource("BoxMesh_unidad")
+surface_material_override/0 = SubResource("StandardMaterial3D_andamio")
+
+[node name="NavigationObstacle3D" type="NavigationObstacle3D" parent="."]
+radius = 2.0
+height = 2.6
+
+[node name="ComponenteSeleccionable" parent="." instance=ExtResource("2_seleccionable")]
+transform = Transform3D(3.4, 0, 0, 0, 1, 0, 0, 0, 3.4, 0, 0.05, 0)

@@ -1,7 +1,7 @@
 class_name SistemaSeleccion
 extends Node
 
-## Gestiona selección individual/múltiple por rectángulo 2D y despacho de OrdenMover / OrdenRecolectar.
+## Gestiona selección individual/múltiple por rectángulo 2D y delega órdenes contextuales.
 
 @export var umbral_arrastre_px: float = 12.0
 @export var distancia_raycast: float = 500.0
@@ -12,8 +12,19 @@ var _toques_activos: Dictionary = {}
 var _toque_primario_activo: bool = false
 var _arrastrando_rectangulo: bool = false
 var _cancelado_multitouch: bool = false
+var _bloqueado_por_construccion: bool = false
 var _inicio_toque: Vector2 = Vector2.ZERO
 var _actual_toque: Vector2 = Vector2.ZERO
+
+
+func _ready() -> void:
+	if EventBus != null:
+		EventBus.estado_modo_construccion_cambiado.connect(_al_cambiar_modo_construccion)
+
+
+func _exit_tree() -> void:
+	if EventBus != null and EventBus.estado_modo_construccion_cambiado.is_connected(_al_cambiar_modo_construccion):
+		EventBus.estado_modo_construccion_cambiado.disconnect(_al_cambiar_modo_construccion)
 
 
 func obtener_unidades_seleccionadas() -> Array[Node3D]:
@@ -22,6 +33,8 @@ func obtener_unidades_seleccionadas() -> Array[Node3D]:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _bloqueado_por_construccion:
+		return
 	if event is InputEventScreenTouch:
 		_manejar_toque(event as InputEventScreenTouch)
 	elif event is InputEventScreenDrag:
@@ -30,6 +43,16 @@ func _unhandled_input(event: InputEvent) -> void:
 		var boton: InputEventMouseButton = event as InputEventMouseButton
 		if boton.button_index == MOUSE_BUTTON_RIGHT and boton.pressed:
 			_procesar_accion_contextual(boton.position)
+
+
+func _al_cambiar_modo_construccion(activo: bool) -> void:
+	_bloqueado_por_construccion = activo
+	if activo:
+		_toque_primario_activo = false
+		_arrastrando_rectangulo = false
+		_toques_activos.clear()
+		if vista_rectangulo != null:
+			vista_rectangulo.ocultar_rectangulo()
 
 
 func _manejar_toque(evento: InputEventScreenTouch) -> void:
@@ -85,16 +108,11 @@ func _cancelar_gesto_por_multitouch() -> void:
 
 func _procesar_toque_corto(posicion_pantalla: Vector2) -> void:
 	_depurar_seleccion_invalida()
-	var resultado: Dictionary = _lanzar_rayo(posicion_pantalla)
-	if resultado.is_empty():
-		return
+	var resultado: Dictionary = DespachadorContextual.lanzar_rayo(get_viewport(), posicion_pantalla, distancia_raycast)
 	var colisionador: Node3D = resultado.get("collider") as Node3D
-	if colisionador == null:
+	if colisionador == null or DespachadorContextual.despachar_sobre_objetivo(_unidades_seleccionadas, colisionador):
 		return
-	if BuscadorEntornoRTS.buscar_componente_recurso(colisionador) != null and not _unidades_seleccionadas.is_empty():
-		CommandBus.emitir_orden_recolectar(_unidades_seleccionadas, colisionador)
-		return
-	var comp_sel: ComponenteSeleccionable = _buscar_componente_seleccionable(colisionador)
+	var comp_sel: ComponenteSeleccionable = BuscadorEntornoRTS.buscar_componente_seleccionable(colisionador)
 	if comp_sel != null:
 		_limpiar_seleccion()
 		_agregar_a_seleccion(comp_sel)
@@ -106,32 +124,19 @@ func _procesar_accion_contextual(posicion_pantalla: Vector2) -> void:
 	_depurar_seleccion_invalida()
 	if _unidades_seleccionadas.is_empty():
 		return
-	var resultado: Dictionary = _lanzar_rayo(posicion_pantalla)
-	if resultado.is_empty():
-		return
+	var resultado: Dictionary = DespachadorContextual.lanzar_rayo(get_viewport(), posicion_pantalla, distancia_raycast)
 	var colisionador: Node3D = resultado.get("collider") as Node3D
-	if colisionador == null:
+	if colisionador == null or DespachadorContextual.despachar_sobre_objetivo(_unidades_seleccionadas, colisionador):
 		return
-	if BuscadorEntornoRTS.buscar_componente_recurso(colisionador) != null:
-		CommandBus.emitir_orden_recolectar(_unidades_seleccionadas, colisionador)
-	elif colisionador is StaticBody3D and _buscar_componente_seleccionable(colisionador) == null:
+	if colisionador is StaticBody3D and BuscadorEntornoRTS.buscar_componente_seleccionable(colisionador) == null:
 		CommandBus.emitir_orden_mover(_unidades_seleccionadas, resultado.get("position") as Vector3)
 
 
 func _seleccionar_por_rectangulo(rect: Rect2) -> void:
-	var camara: Camera3D = get_viewport().get_camera_3d()
-	if camara == null:
-		return
 	_limpiar_seleccion()
-	for nodo: Node in get_tree().get_nodes_in_group(ComponenteSeleccionable.GRUPO_SELECCIONABLES):
-		var comp: ComponenteSeleccionable = nodo as ComponenteSeleccionable
-		var entidad: Node3D = comp.obtener_entidad_padre() if comp != null else null
-		if entidad == null or camara.is_position_behind(entidad.global_position):
-			continue
-		var pies: Vector2 = camara.unproject_position(entidad.global_position)
-		var centro: Vector2 = camara.unproject_position(entidad.global_position + Vector3(0.0, 0.9, 0.0))
-		if rect.has_point(pies) or rect.has_point(centro):
-			_agregar_a_seleccion(comp)
+	var camara: Camera3D = get_viewport().get_camera_3d()
+	for comp: ComponenteSeleccionable in DespachadorContextual.recolectar_en_rectangulo(get_tree(), camara, rect):
+		_agregar_a_seleccion(comp)
 
 
 func _limpiar_seleccion() -> void:
@@ -150,28 +155,7 @@ func _agregar_a_seleccion(comp: ComponenteSeleccionable) -> void:
 
 
 func _depurar_seleccion_invalida() -> void:
-	var validas: Array[Node3D] = []
-	for entidad: Node3D in _unidades_seleccionadas:
-		if is_instance_valid(entidad):
-			validas.append(entidad)
-	_unidades_seleccionadas = validas
-
-
-func _lanzar_rayo(posicion_pantalla: Vector2) -> Dictionary:
-	var camara: Camera3D = get_viewport().get_camera_3d()
-	var mundo: World3D = camara.get_world_3d() if camara != null else null
-	if mundo == null:
-		return {}
-	var origen: Vector3 = camara.project_ray_origin(posicion_pantalla)
-	var destino: Vector3 = origen + camara.project_ray_normal(posicion_pantalla) * distancia_raycast
-	return mundo.direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(origen, destino))
-
-
-func _buscar_componente_seleccionable(entidad: Node3D) -> ComponenteSeleccionable:
-	for hijo: Node in entidad.get_children():
-		if hijo is ComponenteSeleccionable:
-			return hijo as ComponenteSeleccionable
-	return null
+	_unidades_seleccionadas = _unidades_seleccionadas.filter(func(e: Node3D) -> bool: return is_instance_valid(e))
 
 
 func _construir_rectangulo(p1: Vector2, p2: Vector2) -> Rect2:

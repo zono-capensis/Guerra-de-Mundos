@@ -1,7 +1,7 @@
 class_name Aldeano
 extends CharacterBody3D
 
-## Unidad base Aldeano ensamblada por composición con movimiento 3D, selección y recolección.
+## Unidad base Aldeano ensamblada por composición con movimiento, selección, recolección, construcción y veneración.
 
 @onready var _componente_seleccionable: ComponenteSeleccionable = (
 	$ComponenteSeleccionable as ComponenteSeleccionable
@@ -14,6 +14,12 @@ extends CharacterBody3D
 )
 @onready var _componente_recolector: ComponenteRecolector = (
 	$ComponenteRecolector as ComponenteRecolector
+)
+@onready var _componente_constructor: ComponenteConstructor = (
+	$ComponenteConstructor as ComponenteConstructor
+)
+@onready var _componente_venerador: ComponenteVenerador = (
+	$ComponenteVenerador as ComponenteVenerador
 )
 @onready var _agente_navegacion: NavigationAgent3D = $NavigationAgent3D as NavigationAgent3D
 
@@ -32,6 +38,14 @@ func obtener_componente_inventario() -> ComponenteInventario:
 
 func obtener_componente_recolector() -> ComponenteRecolector:
 	return _componente_recolector
+
+
+func obtener_componente_constructor() -> ComponenteConstructor:
+	return _componente_constructor
+
+
+func obtener_componente_venerador() -> ComponenteVenerador:
+	return _componente_venerador
 
 
 func obtener_agente_navegacion() -> NavigationAgent3D:

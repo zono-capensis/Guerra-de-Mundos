@@ -1,7 +1,16 @@
 class_name BuscadorEntornoRTS
 extends RefCounted
 
-## Utilidades estáticas para localizar recursos, puntos de entrega y perímetros navegables.
+## Utilidades estáticas para localizar componentes, recursos, entregas y perímetros navegables.
+
+
+static func buscar_componente_seleccionable(entidad: Node3D) -> ComponenteSeleccionable:
+	if entidad == null:
+		return null
+	for hijo: Node in entidad.get_children():
+		if hijo is ComponenteSeleccionable:
+			return hijo as ComponenteSeleccionable
+	return null
 
 
 static func buscar_componente_recurso(entidad: Node3D) -> ComponenteRecurso:
@@ -13,11 +22,34 @@ static func buscar_componente_recurso(entidad: Node3D) -> ComponenteRecurso:
 	return null
 
 
-static func buscar_recurso_cercano(
-	arbol: SceneTree,
-	origen: Vector3,
-	tipo_recurso: int
-) -> Node3D:
+static func buscar_componente_constructor(entidad: Node3D) -> ComponenteConstructor:
+	if entidad == null:
+		return null
+	for hijo: Node in entidad.get_children():
+		if hijo is ComponenteConstructor:
+			return hijo as ComponenteConstructor
+	return null
+
+
+static func buscar_componente_venerador(entidad: Node3D) -> ComponenteVenerador:
+	if entidad == null:
+		return null
+	for hijo: Node in entidad.get_children():
+		if hijo is ComponenteVenerador:
+			return hijo as ComponenteVenerador
+	return null
+
+
+static func buscar_generador_prestigio(entidad: Node3D) -> ComponenteGeneradorPrestigio:
+	if entidad == null:
+		return null
+	for hijo: Node in entidad.get_children():
+		if hijo is ComponenteGeneradorPrestigio:
+			return hijo as ComponenteGeneradorPrestigio
+	return null
+
+
+static func buscar_recurso_cercano(arbol: SceneTree, origen: Vector3, tipo_recurso: int) -> Node3D:
 	if arbol == null:
 		return null
 	var mejor: Node3D = null

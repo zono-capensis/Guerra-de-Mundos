@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="DatosEdificio" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://data/buildings/datos_edificio.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://src/entities/templo_griego.tscn" id="2_escena"]
+
+[resource]
+script = ExtResource("1_script")
+id_edificio = "templo_griego"
+nombre_visible = "Templo Griego"
+costo_madera = 100
+costo_oro = 80
+costo_comida = 0
+trabajo_total = 10.0
+tamano_huella = Vector3(4.6, 3.6, 5.4)
+escena_final = ExtResource("2_escena")

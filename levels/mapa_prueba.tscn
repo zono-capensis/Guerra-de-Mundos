@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=21 format=3]
 
 [ext_resource type="Script" path="res://src/systems/inicializador_navegacion.gd" id="1_nav_init"]
 [ext_resource type="Script" path="res://src/systems/camara_rts.gd" id="2_camara_rts"]
@@ -10,6 +10,9 @@
 [ext_resource type="PackedScene" path="res://src/entities/arbol.tscn" id="8_arbol"]
 [ext_resource type="PackedScene" path="res://src/entities/mina_oro.tscn" id="9_mina_oro"]
 [ext_resource type="PackedScene" path="res://src/entities/arbusto_comida.tscn" id="10_arbusto"]
+[ext_resource type="Script" path="res://src/systems/sistema_construccion.gd" id="11_construccion"]
+[ext_resource type="PackedScene" path="res://src/entities/edificio_en_construccion.tscn" id="12_obra"]
+[ext_resource type="PackedScene" path="res://src/ui/hud_construccion.tscn" id="13_hud_const"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_cielo"]
 sky_top_color = Color(0.28, 0.56, 0.88, 1)
@@ -58,7 +61,7 @@ shadow_enabled = true
 navigation_mesh = SubResource("NavigationMesh_terreno")
 script = ExtResource("1_nav_init")
 
-[node name="Terreno" type="StaticBody3D" parent="NavigationRegion3D"]
+[node name="Terreno" type="StaticBody3D" parent="NavigationRegion3D" groups=["terreno"]]
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationRegion3D/Terreno"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
@@ -111,6 +114,12 @@ fov = 50.0
 script = ExtResource("4_seleccion")
 vista_rectangulo = NodePath("../CapaSeleccionUI/RectanguloSeleccion")
 
+[node name="SistemaConstruccion" type="Node" parent="." node_paths=PackedStringArray("contenedor_edificios", "sistema_seleccion")]
+script = ExtResource("11_construccion")
+escena_obra = ExtResource("12_obra")
+contenedor_edificios = NodePath("../NavigationRegion3D/Edificios")
+sistema_seleccion = NodePath("../SistemaSeleccion")
+
 [node name="CapaSeleccionUI" type="CanvasLayer" parent="."]
 
 [node name="RectanguloSeleccion" type="Control" parent="CapaSeleccionUI"]
@@ -124,6 +133,8 @@ mouse_filter = 2
 script = ExtResource("5_rectangulo")
 
 [node name="HudRecursos" parent="." instance=ExtResource("6_hud_recursos")]
+
+[node name="HudConstruccion" parent="." instance=ExtResource("13_hud_const")]
 
 [node name="Unidades" type="Node3D" parent="."]
 

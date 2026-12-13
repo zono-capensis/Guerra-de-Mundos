@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="DatosEdificio" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://data/buildings/datos_edificio.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://src/entities/casa.tscn" id="2_escena"]
+
+[resource]
+script = ExtResource("1_script")
+id_edificio = "casa"
+nombre_visible = "Casa"
+costo_madera = 50
+costo_oro = 0
+costo_comida = 0
+trabajo_total = 6.0
+tamano_huella = Vector3(3.2, 2.6, 3.2)
+escena_final = ExtResource("2_escena")

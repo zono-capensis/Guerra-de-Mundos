@@ -1,0 +1,93 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/ui/hud_produccion.gd" id="1_hud_prod"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_prod"]
+bg_color = Color(0.08, 0.11, 0.14, 0.84)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.38, 0.68, 0.88, 0.75)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[node name="HudProduccion" type="CanvasLayer"]
+layer = 11
+script = ExtResource("1_hud_prod")
+
+[node name="RaizProduccion" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -220.0
+offset_bottom = -86.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="PanelProduccion" type="PanelContainer" parent="RaizProduccion"]
+visible = false
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -240.0
+offset_top = -126.0
+offset_right = 240.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_prod")
+
+[node name="Margen" type="MarginContainer" parent="RaizProduccion/PanelProduccion"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 10
+
+[node name="VBox" type="VBoxContainer" parent="RaizProduccion/PanelProduccion/Margen"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="TituloEdificio" type="Label" parent="RaizProduccion/PanelProduccion/Margen/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 16
+text = "Producción"
+horizontal_alignment = 1
+
+[node name="ContenedorUnidades" type="HBoxContainer" parent="RaizProduccion/PanelProduccion/Margen/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="FilaProgreso" type="HBoxContainer" parent="RaizProduccion/PanelProduccion/Margen/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="LabelCola" type="Label" parent="RaizProduccion/PanelProduccion/Margen/VBox/FilaProgreso"]
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 14
+text = "Cola: 0 / 5"
+
+[node name="BarraProgreso" type="ProgressBar" parent="RaizProduccion/PanelProduccion/Margen/VBox/FilaProgreso"]
+custom_minimum_size = Vector2(0, 18)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+show_percentage = false

@@ -26,8 +26,8 @@ layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -330.0
-offset_right = 330.0
+offset_left = -410.0
+offset_right = 410.0
 offset_bottom = 48.0
 grow_horizontal = 2
 mouse_filter = 2
@@ -44,7 +44,7 @@ theme_override_constants/margin_bottom = 8
 [node name="ContenedorRecursos" type="HBoxContainer" parent="RaizSuperior/PanelBarra/Margen"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 24
+theme_override_constants/separation = 22
 alignment = 1
 
 [node name="ItemComida" type="HBoxContainer" parent="RaizSuperior/PanelBarra/Margen/ContenedorRecursos"]
@@ -118,3 +118,21 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_font_sizes/font_size = 18
 text = "Prestigio: 0"
+
+[node name="ItemPoblacion" type="HBoxContainer" parent="RaizSuperior/PanelBarra/Margen/ContenedorRecursos"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="ColorPoblacion" type="ColorRect" parent="RaizSuperior/PanelBarra/Margen/ContenedorRecursos/ItemPoblacion"]
+custom_minimum_size = Vector2(14, 14)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+color = Color(0.32, 0.78, 0.94, 1)
+
+[node name="LabelPoblacion" type="Label" parent="RaizSuperior/PanelBarra/Margen/ContenedorRecursos/ItemPoblacion"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 18
+text = "Pob: 0 / 0"

@@ -1,0 +1,171 @@
+class_name ComponenteCombate
+extends Node
+
+## Gestiona persecución, combate cuerpo a cuerpo o a distancia y auto-defensa contra enemigos.
+
+enum Estado { INACTIVO, PERSIGUIENDO, ATACANDO }
+
+@export var dano_ataque: float = 10.0
+@export var rango_ataque: float = 2.0
+@export var cadencia_ataque: float = 1.2
+@export var es_distancia: bool = false
+@export var rango_agro_automatico: float = 8.0
+@export var componente_movimiento: ComponenteMovimiento3D
+
+var _cuerpo: CharacterBody3D = null
+var _estado: Estado = Estado.INACTIVO
+var _objetivo: Node3D = null
+var _salud_objetivo: ComponenteSalud = null
+var _enfriamiento: float = 0.0
+var _temporizador_recalculo: float = 0.0
+var _temporizador_agro: float = 0.0
+
+
+func _ready() -> void:
+	_cuerpo = get_parent() as CharacterBody3D
+	if componente_movimiento == null and _cuerpo != null:
+		componente_movimiento = _cuerpo.get_node_or_null("ComponenteMovimiento3D") as ComponenteMovimiento3D
+	if CommandBus != null:
+		CommandBus.orden_atacar_emitida.connect(_al_recibir_orden_atacar)
+		CommandBus.orden_mover_emitida.connect(_al_cancelar_por_otra_orden)
+		CommandBus.orden_recolectar_emitida.connect(_al_cancelar_por_otra_orden)
+		CommandBus.orden_construir_emitida.connect(_al_cancelar_por_otra_orden)
+		CommandBus.orden_asignar_templo_emitida.connect(_al_cancelar_por_otra_orden)
+
+
+func _exit_tree() -> void:
+	if CommandBus == null:
+		return
+	if CommandBus.orden_atacar_emitida.is_connected(_al_recibir_orden_atacar):
+		CommandBus.orden_atacar_emitida.disconnect(_al_recibir_orden_atacar)
+	for senal: Signal in [
+		CommandBus.orden_mover_emitida,
+		CommandBus.orden_recolectar_emitida,
+		CommandBus.orden_construir_emitida,
+		CommandBus.orden_asignar_templo_emitida,
+	]:
+		if senal.is_connected(_al_cancelar_por_otra_orden):
+			senal.disconnect(_al_cancelar_por_otra_orden)
+
+
+func configurar_desde_datos(datos: DatosUnidad) -> void:
+	if datos == null:
+		return
+	dano_ataque = datos.dano_ataque
+	rango_ataque = datos.rango_ataque
+	cadencia_ataque = datos.cadencia_ataque
+	es_distancia = datos.es_distancia
+
+
+func obtener_estado() -> Estado:
+	return _estado
+
+
+func _physics_process(delta: float) -> void:
+	if _cuerpo == null or componente_movimiento == null:
+		return
+	if _enfriamiento > 0.0:
+		_enfriamiento = maxf(_enfriamiento - delta, 0.0)
+	match _estado:
+		Estado.INACTIVO:
+			_buscar_enemigo_automatico(delta)
+		Estado.PERSIGUIENDO:
+			_procesar_persecucion(delta)
+		Estado.ATACANDO:
+			_procesar_ataque(delta)
+
+
+func _al_recibir_orden_atacar(orden: OrdenAtacar) -> void:
+	if orden == null or _cuerpo == null or not orden.unidades.has(_cuerpo):
+		return
+	_asignar_objetivo(orden.objetivo)
+
+
+func _al_cancelar_por_otra_orden(orden: Resource) -> void:
+	var unidades: Array = orden.get("unidades") as Array if orden != null else []
+	if _cuerpo != null and unidades.has(_cuerpo):
+		_limpiar_combate()
+
+
+func _asignar_objetivo(objetivo: Node3D) -> void:
+	if not is_instance_valid(objetivo) or objetivo == _cuerpo:
+		return
+	if BuscadorEntornoRTS.obtener_equipo(objetivo) == BuscadorEntornoRTS.obtener_equipo(_cuerpo):
+		return
+	var salud: ComponenteSalud = BuscadorEntornoRTS.buscar_componente_salud(objetivo)
+	if salud == null or not salud.esta_vivo():
+		return
+	_objetivo = objetivo
+	_salud_objetivo = salud
+	_estado = Estado.PERSIGUIENDO
+	_temporizador_recalculo = 0.0
+
+
+func _buscar_enemigo_automatico(delta: float) -> void:
+	if rango_agro_automatico <= 0.0 or componente_movimiento.esta_en_movimiento():
+		return
+	_temporizador_agro += delta
+	if _temporizador_agro < 0.35:
+		return
+	_temporizador_agro = 0.0
+	var mi_equipo: int = BuscadorEntornoRTS.obtener_equipo(_cuerpo)
+	var radio: float = maxf(rango_agro_automatico, rango_ataque)
+	var enemigo: Node3D = BuscadorEntornoRTS.buscar_enemigo_cercano(get_tree(), _cuerpo.global_position, mi_equipo, radio)
+	if enemigo != null:
+		_asignar_objetivo(enemigo)
+
+
+func _procesar_persecucion(delta: float) -> void:
+	if not _es_objetivo_valido():
+		_limpiar_combate()
+		componente_movimiento.detener()
+		return
+	var dist: float = BuscadorEntornoRTS.distancia_horizontal(_cuerpo.global_position, _objetivo.global_position)
+	if dist <= _rango_efectivo():
+		componente_movimiento.detener()
+		_estado = Estado.ATACANDO
+		return
+	_temporizador_recalculo -= delta
+	if _temporizador_recalculo <= 0.0:
+		_temporizador_recalculo = 0.25
+		componente_movimiento.establecer_destino(_objetivo.global_position)
+
+
+func _procesar_ataque(delta: float) -> void:
+	if not _es_objetivo_valido():
+		_limpiar_combate()
+		return
+	var dist: float = BuscadorEntornoRTS.distancia_horizontal(_cuerpo.global_position, _objetivo.global_position)
+	if dist > _rango_efectivo() + 0.6:
+		_estado = Estado.PERSIGUIENDO
+		_temporizador_recalculo = 0.0
+		return
+	BuscadorEntornoRTS.rotar_hacia_objetivo(_cuerpo, _objetivo.global_position, delta)
+	if _enfriamiento <= 0.0:
+		_enfriamiento = cadencia_ataque
+		_ejecutar_golpe()
+
+
+func _ejecutar_golpe() -> void:
+	if es_distancia:
+		var flecha: ProyectilFlecha = ProyectilFlecha.new()
+		var contenedor: Node = get_tree().current_scene if get_tree().current_scene != null else _cuerpo.get_parent()
+		if contenedor != null:
+			contenedor.add_child(flecha)
+			flecha.configurar(_cuerpo.global_position + Vector3(0.0, 1.35, 0.0), _objetivo, dano_ataque)
+	elif _salud_objetivo != null:
+		_salud_objetivo.recibir_dano(dano_ataque)
+
+
+func _rango_efectivo() -> float:
+	return rango_ataque + (2.0 if _objetivo is StaticBody3D else 0.0)
+
+
+func _es_objetivo_valido() -> bool:
+	return is_instance_valid(_objetivo) and not _objetivo.is_queued_for_deletion() and is_instance_valid(_salud_objetivo) and _salud_objetivo.esta_vivo()
+
+
+func _limpiar_combate() -> void:
+	_estado = Estado.INACTIVO
+	_objetivo = null
+	_salud_objetivo = null

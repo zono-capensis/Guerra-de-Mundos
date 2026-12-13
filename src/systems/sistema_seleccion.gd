@@ -113,7 +113,7 @@ func _procesar_toque_corto(posicion_pantalla: Vector2) -> void:
 	if colisionador == null or DespachadorContextual.despachar_sobre_objetivo(_unidades_seleccionadas, colisionador):
 		return
 	var comp_sel: ComponenteSeleccionable = BuscadorEntornoRTS.buscar_componente_seleccionable(colisionador)
-	if comp_sel != null:
+	if comp_sel != null and BuscadorEntornoRTS.obtener_equipo(colisionador) == 0:
 		_limpiar_seleccion()
 		_agregar_a_seleccion(comp_sel)
 	elif colisionador is StaticBody3D and not _unidades_seleccionadas.is_empty():

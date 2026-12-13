@@ -1,7 +1,10 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://src/entities/centro_urbano.gd" id="1_centro"]
 [ext_resource type="PackedScene" path="res://src/components/componente_seleccionable.tscn" id="2_seleccionable"]
+[ext_resource type="Script" path="res://src/components/componente_salud.gd" id="3_salud"]
+[ext_resource type="Script" path="res://src/components/componente_entrenamiento.gd" id="4_entrenamiento"]
+[ext_resource type="Resource" path="res://data/units/aldeano.tres" id="5_aldeano"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_colision"]
 size = Vector3(4.8, 3, 4.8)
@@ -48,6 +51,16 @@ surface_material_override/0 = SubResource("StandardMaterial3D_marmol")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.85, 0)
 mesh = SubResource("BoxMesh_techo")
 surface_material_override/0 = SubResource("StandardMaterial3D_terracota")
+
+[node name="ComponenteSalud" type="Node3D" parent="."]
+script = ExtResource("3_salud")
+salud_maxima = 800.0
+altura_barra_3d = 3.8
+
+[node name="ComponenteEntrenamiento" type="Node" parent="."]
+script = ExtResource("4_entrenamiento")
+unidades_entrenables = Array[Resource]([ExtResource("5_aldeano")])
+distancia_aparicion = 4.2
 
 [node name="ComponenteSeleccionable" parent="." instance=ExtResource("2_seleccionable")]
 transform = Transform3D(5.2, 0, 0, 0, 1, 0, 0, 0, 5.2, 0, 0.05, 0)

@@ -1,4 +1,4 @@
-[gd_scene load_steps=21 format=3]
+[gd_scene load_steps=24 format=3]
 
 [ext_resource type="Script" path="res://src/systems/inicializador_navegacion.gd" id="1_nav_init"]
 [ext_resource type="Script" path="res://src/systems/camara_rts.gd" id="2_camara_rts"]
@@ -13,6 +13,9 @@
 [ext_resource type="Script" path="res://src/systems/sistema_construccion.gd" id="11_construccion"]
 [ext_resource type="PackedScene" path="res://src/entities/edificio_en_construccion.tscn" id="12_obra"]
 [ext_resource type="PackedScene" path="res://src/ui/hud_construccion.tscn" id="13_hud_const"]
+[ext_resource type="PackedScene" path="res://src/ui/hud_produccion.tscn" id="14_hud_prod"]
+[ext_resource type="PackedScene" path="res://src/entities/hoplita.tscn" id="15_hoplita"]
+[ext_resource type="PackedScene" path="res://src/entities/arquero.tscn" id="16_arquero"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_cielo"]
 sky_top_color = Color(0.28, 0.56, 0.88, 1)
@@ -136,7 +139,9 @@ script = ExtResource("5_rectangulo")
 
 [node name="HudConstruccion" parent="." instance=ExtResource("13_hud_const")]
 
-[node name="Unidades" type="Node3D" parent="."]
+[node name="HudProduccion" parent="." instance=ExtResource("14_hud_prod")]
+
+[node name="Unidades" type="Node3D" parent="." groups=["contenedor_unidades"]]
 
 [node name="Aldeano1" parent="Unidades" instance=ExtResource("3_aldeano")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, 2.5)
@@ -146,3 +151,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3)
 
 [node name="Aldeano3" parent="Unidades" instance=ExtResource("3_aldeano")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 2.5)
+
+[node name="Enemigos" type="Node3D" parent="."]
+
+[node name="HoplitaEnemigo" parent="Enemigos" instance=ExtResource("15_hoplita")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, -14)
+equipo_id = 1
+
+[node name="ArqueroEnemigo" parent="Enemigos" instance=ExtResource("16_arquero")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 0, -15)
+equipo_id = 1

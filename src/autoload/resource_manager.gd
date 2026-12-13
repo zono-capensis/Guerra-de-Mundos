@@ -1,6 +1,6 @@
 extends Node
 
-## Gestor centralizado de los 4 recursos económicos de la partida.
+## Gestor centralizado de los 4 recursos económicos y la población del jugador.
 
 enum TipoRecurso {
 	COMIDA,
@@ -9,6 +9,11 @@ enum TipoRecurso {
 	PRESTIGIO,
 }
 
+var poblacion_actual: int = 0
+var poblacion_maxima: int = 0
+var tope_poblacion_global: int = 50
+
+var _capacidad_bruta: int = 0
 var _recursos: Dictionary = {
 	TipoRecurso.COMIDA: 200,
 	TipoRecurso.MADERA: 200,
@@ -18,9 +23,7 @@ var _recursos: Dictionary = {
 
 
 func obtener_recurso(tipo: int) -> int:
-	if not _recursos.has(tipo):
-		return 0
-	return int(_recursos[tipo])
+	return int(_recursos[tipo]) if _recursos.has(tipo) else 0
 
 
 func obtener_todos() -> Dictionary:
@@ -39,11 +42,8 @@ func agregar_recurso(tipo: int, cantidad: int) -> void:
 
 func tiene_recursos(costos: Dictionary) -> bool:
 	for tipo_var: Variant in costos.keys():
-		var tipo: int = int(tipo_var)
 		var costo: int = int(costos[tipo_var])
-		if costo <= 0:
-			continue
-		if obtener_recurso(tipo) < costo:
+		if costo > 0 and obtener_recurso(int(tipo_var)) < costo:
 			return false
 	return true
 
@@ -65,3 +65,45 @@ func gastar_recursos(costos: Dictionary) -> bool:
 	if hubo_cambio and EventBus != null:
 		EventBus.notificar_recursos_actualizados(obtener_todos())
 	return true
+
+
+func agregar_capacidad_poblacion(cantidad: int) -> void:
+	if cantidad <= 0:
+		return
+	_capacidad_bruta += cantidad
+	poblacion_maxima = mini(_capacidad_bruta, tope_poblacion_global)
+	_notificar_poblacion()
+
+
+func remover_capacidad_poblacion(cantidad: int) -> void:
+	if cantidad <= 0:
+		return
+	_capacidad_bruta = maxi(_capacidad_bruta - cantidad, 0)
+	poblacion_maxima = mini(_capacidad_bruta, tope_poblacion_global)
+	_notificar_poblacion()
+
+
+func hay_espacio_poblacion(costo: int = 1) -> bool:
+	return costo <= 0 or (poblacion_actual + costo <= poblacion_maxima)
+
+
+func agregar_poblacion(cantidad: int) -> bool:
+	if cantidad <= 0:
+		return true
+	if not hay_espacio_poblacion(cantidad):
+		return false
+	poblacion_actual += cantidad
+	_notificar_poblacion()
+	return true
+
+
+func liberar_poblacion(cantidad: int) -> void:
+	if cantidad <= 0:
+		return
+	poblacion_actual = maxi(poblacion_actual - cantidad, 0)
+	_notificar_poblacion()
+
+
+func _notificar_poblacion() -> void:
+	if EventBus != null:
+		EventBus.notificar_poblacion_actualizada(poblacion_actual, poblacion_maxima)

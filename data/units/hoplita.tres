@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="DatosUnidad" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://data/units/datos_unidad.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://src/entities/hoplita.tscn" id="2_escena"]
+
+[resource]
+script = ExtResource("1_script")
+id_unidad = "hoplita"
+nombre_visible = "Hoplita"
+costo_comida = 60
+costo_madera = 0
+costo_oro = 40
+costo_poblacion = 1
+tiempo_entrenamiento = 4.5
+salud_maxima = 140.0
+dano_ataque = 16.0
+rango_ataque = 2.0
+cadencia_ataque = 1.15
+es_distancia = false
+velocidad_movimiento = 4.6
+escena_unidad = ExtResource("2_escena")

@@ -7,10 +7,12 @@ signal unidad_deseleccionada(entidad: Node3D)
 signal seleccion_limpiada()
 signal recurso_cambiado(tipo_recurso: int, nueva_cantidad: int)
 signal recursos_actualizados(recursos: Dictionary)
+signal poblacion_actualizada(actual: int, maxima: int)
 signal modo_construccion_solicitado(datos: DatosEdificio)
 signal modo_construccion_cancelado()
 signal estado_modo_construccion_cambiado(activo: bool)
 signal edificio_completado(edificio: Node3D, datos: DatosEdificio)
+signal entidad_muerta(entidad: Node3D)
 
 
 func notificar_unidad_seleccionada(entidad: Node3D) -> void:
@@ -35,6 +37,10 @@ func notificar_recursos_actualizados(recursos: Dictionary) -> void:
 	recursos_actualizados.emit(recursos)
 
 
+func notificar_poblacion_actualizada(actual: int, maxima: int) -> void:
+	poblacion_actualizada.emit(actual, maxima)
+
+
 func notificar_modo_construccion_solicitado(datos: DatosEdificio) -> void:
 	if datos != null:
 		modo_construccion_solicitado.emit(datos)
@@ -51,3 +57,8 @@ func notificar_estado_modo_construccion(activo: bool) -> void:
 func notificar_edificio_completado(edificio: Node3D, datos: DatosEdificio) -> void:
 	if edificio != null and datos != null:
 		edificio_completado.emit(edificio, datos)
+
+
+func notificar_entidad_muerta(entidad: Node3D) -> void:
+	if entidad != null:
+		entidad_muerta.emit(entidad)

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="DatosUnidad" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://data/units/datos_unidad.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://src/entities/aldeano.tscn" id="2_escena"]
+
+[resource]
+script = ExtResource("1_script")
+id_unidad = "aldeano"
+nombre_visible = "Aldeano"
+costo_comida = 50
+costo_madera = 0
+costo_oro = 0
+costo_poblacion = 1
+tiempo_entrenamiento = 4.0
+salud_maxima = 60.0
+dano_ataque = 5.0
+rango_ataque = 1.8
+cadencia_ataque = 1.4
+es_distancia = false
+velocidad_movimiento = 5.5
+escena_unidad = ExtResource("2_escena")

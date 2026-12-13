@@ -5,23 +5,21 @@ extends CanvasLayer
 
 @export var datos_casa: DatosEdificio
 @export var datos_templo: DatosEdificio
+@export var datos_cuartel: DatosEdificio
 
-@onready var _boton_casa: Button = (
-	$RaizInferior/PanelBarra/Margen/ContenedorBotones/BotonCasa as Button
-)
-@onready var _boton_templo: Button = (
-	$RaizInferior/PanelBarra/Margen/ContenedorBotones/BotonTemplo as Button
-)
-@onready var _boton_cancelar: Button = (
-	$RaizInferior/PanelBarra/Margen/ContenedorBotones/BotonCancelar as Button
-)
+@onready var _boton_casa: Button = $RaizInferior/PanelBarra/Margen/ContenedorBotones/BotonCasa as Button
+@onready var _boton_templo: Button = $RaizInferior/PanelBarra/Margen/ContenedorBotones/BotonTemplo as Button
+@onready var _boton_cuartel: Button = $RaizInferior/PanelBarra/Margen/ContenedorBotones/BotonCuartel as Button
+@onready var _boton_cancelar: Button = $RaizInferior/PanelBarra/Margen/ContenedorBotones/BotonCancelar as Button
 
 
 func _ready() -> void:
 	if _boton_casa != null:
-		_boton_casa.pressed.connect(_al_pulsar_casa)
+		_boton_casa.pressed.connect(func() -> void: _solicitar(datos_casa))
 	if _boton_templo != null:
-		_boton_templo.pressed.connect(_al_pulsar_templo)
+		_boton_templo.pressed.connect(func() -> void: _solicitar(datos_templo))
+	if _boton_cuartel != null:
+		_boton_cuartel.pressed.connect(func() -> void: _solicitar(datos_cuartel))
 	if _boton_cancelar != null:
 		_boton_cancelar.visible = false
 		_boton_cancelar.pressed.connect(_al_pulsar_cancelar)
@@ -40,14 +38,9 @@ func _exit_tree() -> void:
 		EventBus.estado_modo_construccion_cambiado.disconnect(_al_cambiar_modo_construccion)
 
 
-func _al_pulsar_casa() -> void:
-	if datos_casa != null and EventBus != null:
-		EventBus.notificar_modo_construccion_solicitado(datos_casa)
-
-
-func _al_pulsar_templo() -> void:
-	if datos_templo != null and EventBus != null:
-		EventBus.notificar_modo_construccion_solicitado(datos_templo)
+func _solicitar(datos: DatosEdificio) -> void:
+	if datos != null and EventBus != null:
+		EventBus.notificar_modo_construccion_solicitado(datos)
 
 
 func _al_pulsar_cancelar() -> void:
@@ -67,7 +60,11 @@ func _al_cambiar_modo_construccion(activo: bool) -> void:
 func _actualizar_disponibilidad_botones() -> void:
 	if ResourceManager == null:
 		return
-	if _boton_casa != null and datos_casa != null:
-		_boton_casa.disabled = not ResourceManager.tiene_recursos(datos_casa.obtener_diccionario_costos())
-	if _boton_templo != null and datos_templo != null:
-		_boton_templo.disabled = not ResourceManager.tiene_recursos(datos_templo.obtener_diccionario_costos())
+	_actualizar_boton(_boton_casa, datos_casa)
+	_actualizar_boton(_boton_templo, datos_templo)
+	_actualizar_boton(_boton_cuartel, datos_cuartel)
+
+
+func _actualizar_boton(boton: Button, datos: DatosEdificio) -> void:
+	if boton != null and datos != null:
+		boton.disabled = not ResourceManager.tiene_recursos(datos.obtener_diccionario_costos())

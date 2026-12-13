@@ -1,8 +1,9 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://src/ui/hud_construccion.gd" id="1_hud_const"]
 [ext_resource type="Resource" path="res://data/buildings/casa.tres" id="2_casa"]
 [ext_resource type="Resource" path="res://data/buildings/templo_griego.tres" id="3_templo"]
+[ext_resource type="Resource" path="res://data/buildings/cuartel.tres" id="4_cuartel"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
 bg_color = Color(0.08, 0.1, 0.12, 0.78)
@@ -16,6 +17,7 @@ layer = 10
 script = ExtResource("1_hud_const")
 datos_casa = ExtResource("2_casa")
 datos_templo = ExtResource("3_templo")
+datos_cuartel = ExtResource("4_cuartel")
 
 [node name="RaizInferior" type="Control" parent="."]
 layout_mode = 3
@@ -35,9 +37,9 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -310.0
+offset_left = -420.0
 offset_top = -76.0
-offset_right = 310.0
+offset_right = 420.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
@@ -54,24 +56,30 @@ theme_override_constants/margin_bottom = 10
 [node name="ContenedorBotones" type="HBoxContainer" parent="RaizInferior/PanelBarra/Margen"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 12
 alignment = 1
 
 [node name="BotonCasa" type="Button" parent="RaizInferior/PanelBarra/Margen/ContenedorBotones"]
-custom_minimum_size = Vector2(180, 56)
+custom_minimum_size = Vector2(165, 56)
 layout_mode = 2
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 15
 text = "Casa (50 Mad)"
 
 [node name="BotonTemplo" type="Button" parent="RaizInferior/PanelBarra/Margen/ContenedorBotones"]
-custom_minimum_size = Vector2(230, 56)
+custom_minimum_size = Vector2(225, 56)
 layout_mode = 2
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 15
 text = "Templo (100 Mad / 80 Oro)"
+
+[node name="BotonCuartel" type="Button" parent="RaizInferior/PanelBarra/Margen/ContenedorBotones"]
+custom_minimum_size = Vector2(225, 56)
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "Cuartel (120 Mad / 40 Oro)"
 
 [node name="BotonCancelar" type="Button" parent="RaizInferior/PanelBarra/Margen/ContenedorBotones"]
 visible = false
-custom_minimum_size = Vector2(128, 56)
+custom_minimum_size = Vector2(120, 56)
 layout_mode = 2
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 15
 text = "Cancelar"

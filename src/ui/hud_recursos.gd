@@ -1,7 +1,7 @@
 class_name HudRecursos
 extends CanvasLayer
 
-## Barra superior ligera que muestra los 4 recursos en tiempo real vía EventBus.
+## Barra superior ligera que muestra los 4 recursos y la población en tiempo real vía EventBus.
 
 @onready var _label_comida: Label = (
 	$RaizSuperior/PanelBarra/Margen/ContenedorRecursos/ItemComida/LabelComida as Label
@@ -15,6 +15,9 @@ extends CanvasLayer
 @onready var _label_prestigio: Label = (
 	$RaizSuperior/PanelBarra/Margen/ContenedorRecursos/ItemPrestigio/LabelPrestigio as Label
 )
+@onready var _label_poblacion: Label = (
+	$RaizSuperior/PanelBarra/Margen/ContenedorRecursos/ItemPoblacion/LabelPoblacion as Label
+)
 
 var _etiquetas_por_tipo: Dictionary = {}
 var _nombres_por_tipo: Dictionary = {}
@@ -24,17 +27,22 @@ func _ready() -> void:
 	_inicializar_tablas()
 	if ResourceManager != null:
 		_actualizar_todos(ResourceManager.obtener_todos())
+		_al_actualizar_poblacion(ResourceManager.poblacion_actual, ResourceManager.poblacion_maxima)
 	if EventBus != null:
 		EventBus.recurso_cambiado.connect(_al_cambiar_recurso)
 		EventBus.recursos_actualizados.connect(_actualizar_todos)
+		EventBus.poblacion_actualizada.connect(_al_actualizar_poblacion)
 
 
 func _exit_tree() -> void:
-	if EventBus != null:
-		if EventBus.recurso_cambiado.is_connected(_al_cambiar_recurso):
-			EventBus.recurso_cambiado.disconnect(_al_cambiar_recurso)
-		if EventBus.recursos_actualizados.is_connected(_actualizar_todos):
-			EventBus.recursos_actualizados.disconnect(_actualizar_todos)
+	if EventBus == null:
+		return
+	if EventBus.recurso_cambiado.is_connected(_al_cambiar_recurso):
+		EventBus.recurso_cambiado.disconnect(_al_cambiar_recurso)
+	if EventBus.recursos_actualizados.is_connected(_actualizar_todos):
+		EventBus.recursos_actualizados.disconnect(_actualizar_todos)
+	if EventBus.poblacion_actualizada.is_connected(_al_actualizar_poblacion):
+		EventBus.poblacion_actualizada.disconnect(_al_actualizar_poblacion)
 
 
 func _inicializar_tablas() -> void:
@@ -63,5 +71,9 @@ func _al_cambiar_recurso(tipo_recurso: int, nueva_cantidad: int) -> void:
 
 func _actualizar_todos(recursos: Dictionary) -> void:
 	for tipo_var: Variant in recursos.keys():
-		var tipo: int = int(tipo_var)
-		_al_cambiar_recurso(tipo, int(recursos[tipo_var]))
+		_al_cambiar_recurso(int(tipo_var), int(recursos[tipo_var]))
+
+
+func _al_actualizar_poblacion(actual: int, maxima: int) -> void:
+	if _label_poblacion != null:
+		_label_poblacion.text = "Pob: %d / %d" % [actual, maxima]

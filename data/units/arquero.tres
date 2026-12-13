@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="DatosUnidad" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://data/units/datos_unidad.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://src/entities/arquero.tscn" id="2_escena"]
+
+[resource]
+script = ExtResource("1_script")
+id_unidad = "arquero"
+nombre_visible = "Arquero"
+costo_comida = 0
+costo_madera = 40
+costo_oro = 45
+costo_poblacion = 1
+tiempo_entrenamiento = 4.5
+salud_maxima = 80.0
+dano_ataque = 12.0
+rango_ataque = 11.0
+cadencia_ataque = 1.35
+es_distancia = true
+velocidad_movimiento = 4.8
+escena_unidad = ExtResource("2_escena")

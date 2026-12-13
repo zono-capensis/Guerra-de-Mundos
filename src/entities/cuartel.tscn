@@ -1,0 +1,72 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://src/entities/cuartel.gd" id="1_cuartel"]
+[ext_resource type="PackedScene" path="res://src/components/componente_seleccionable.tscn" id="2_seleccionable"]
+[ext_resource type="Script" path="res://src/components/componente_salud.gd" id="3_salud"]
+[ext_resource type="Script" path="res://src/components/componente_entrenamiento.gd" id="4_entrenamiento"]
+[ext_resource type="Resource" path="res://data/units/hoplita.tres" id="5_hoplita"]
+[ext_resource type="Resource" path="res://data/units/arquero.tres" id="6_arquero"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_cuartel"]
+size = Vector3(4.6, 3.2, 4.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_fortaleza"]
+size = Vector3(4.4, 2.2, 4.4)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_piedra_oscura"]
+albedo_color = Color(0.52, 0.5, 0.48, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_torre"]
+size = Vector3(1.1, 3.2, 1.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_estandarte"]
+size = Vector3(0.15, 1.2, 0.8)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_azul"]
+albedo_color = Color(0.18, 0.4, 0.78, 1)
+roughness = 0.7
+
+[node name="Cuartel" type="StaticBody3D"]
+script = ExtResource("1_cuartel")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+shape = SubResource("BoxShape3D_cuartel")
+
+[node name="CuerpoPrincipal" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("BoxMesh_fortaleza")
+surface_material_override/0 = SubResource("StandardMaterial3D_piedra_oscura")
+
+[node name="TorreIzquierda" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8, 1.6, -1.8)
+mesh = SubResource("BoxMesh_torre")
+surface_material_override/0 = SubResource("StandardMaterial3D_piedra_oscura")
+
+[node name="TorreDerecha" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8, 1.6, -1.8)
+mesh = SubResource("BoxMesh_torre")
+surface_material_override/0 = SubResource("StandardMaterial3D_piedra_oscura")
+
+[node name="Estandarte" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 1.8)
+mesh = SubResource("BoxMesh_estandarte")
+surface_material_override/0 = SubResource("StandardMaterial3D_azul")
+
+[node name="NavigationObstacle3D" type="NavigationObstacle3D" parent="."]
+radius = 2.9
+height = 3.2
+
+[node name="ComponenteSalud" type="Node3D" parent="."]
+script = ExtResource("3_salud")
+salud_maxima = 500.0
+altura_barra_3d = 3.8
+
+[node name="ComponenteEntrenamiento" type="Node" parent="."]
+script = ExtResource("4_entrenamiento")
+unidades_entrenables = Array[Resource]([ExtResource("5_hoplita"), ExtResource("6_arquero")])
+distancia_aparicion = 4.0
+
+[node name="ComponenteSeleccionable" parent="." instance=ExtResource("2_seleccionable")]
+transform = Transform3D(5.0, 0, 0, 0, 1, 0, 0, 0, 5.0, 0, 0.05, 0)

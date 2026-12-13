@@ -1,52 +1,48 @@
 class_name BuscadorEntornoRTS
 extends RefCounted
 
-## Utilidades estáticas para localizar componentes, recursos, entregas y perímetros navegables.
+## Utilidades estáticas para localizar componentes, equipos, enemigos y perímetros navegables.
+
+
+static func obtener_equipo(entidad: Node3D) -> int:
+	if entidad == null or buscar_componente_recurso(entidad) != null:
+		return -1
+	var valor: Variant = entidad.get("equipo_id")
+	if valor != null:
+		return int(valor)
+	return 0 if buscar_componente_seleccionable(entidad) != null else -1
 
 
 static func buscar_componente_seleccionable(entidad: Node3D) -> ComponenteSeleccionable:
-	if entidad == null:
-		return null
-	for hijo: Node in entidad.get_children():
-		if hijo is ComponenteSeleccionable:
-			return hijo as ComponenteSeleccionable
-	return null
+	return _buscar_hijo_tipo(entidad, ComponenteSeleccionable) as ComponenteSeleccionable
 
 
 static func buscar_componente_recurso(entidad: Node3D) -> ComponenteRecurso:
-	if entidad == null:
-		return null
-	for hijo: Node in entidad.get_children():
-		if hijo is ComponenteRecurso:
-			return hijo as ComponenteRecurso
-	return null
+	return _buscar_hijo_tipo(entidad, ComponenteRecurso) as ComponenteRecurso
 
 
 static func buscar_componente_constructor(entidad: Node3D) -> ComponenteConstructor:
-	if entidad == null:
-		return null
-	for hijo: Node in entidad.get_children():
-		if hijo is ComponenteConstructor:
-			return hijo as ComponenteConstructor
-	return null
+	return _buscar_hijo_tipo(entidad, ComponenteConstructor) as ComponenteConstructor
 
 
 static func buscar_componente_venerador(entidad: Node3D) -> ComponenteVenerador:
-	if entidad == null:
-		return null
-	for hijo: Node in entidad.get_children():
-		if hijo is ComponenteVenerador:
-			return hijo as ComponenteVenerador
-	return null
+	return _buscar_hijo_tipo(entidad, ComponenteVenerador) as ComponenteVenerador
 
 
 static func buscar_generador_prestigio(entidad: Node3D) -> ComponenteGeneradorPrestigio:
-	if entidad == null:
-		return null
-	for hijo: Node in entidad.get_children():
-		if hijo is ComponenteGeneradorPrestigio:
-			return hijo as ComponenteGeneradorPrestigio
-	return null
+	return _buscar_hijo_tipo(entidad, ComponenteGeneradorPrestigio) as ComponenteGeneradorPrestigio
+
+
+static func buscar_componente_salud(entidad: Node3D) -> ComponenteSalud:
+	return _buscar_hijo_tipo(entidad, ComponenteSalud) as ComponenteSalud
+
+
+static func buscar_componente_combate(entidad: Node3D) -> ComponenteCombate:
+	return _buscar_hijo_tipo(entidad, ComponenteCombate) as ComponenteCombate
+
+
+static func buscar_componente_entrenamiento(entidad: Node3D) -> ComponenteEntrenamiento:
+	return _buscar_hijo_tipo(entidad, ComponenteEntrenamiento) as ComponenteEntrenamiento
 
 
 static func buscar_recurso_cercano(arbol: SceneTree, origen: Vector3, tipo_recurso: int) -> Node3D:
@@ -84,6 +80,28 @@ static func buscar_punto_entrega_cercano(arbol: SceneTree, origen: Vector3) -> N
 	return mejor
 
 
+static func buscar_enemigo_cercano(arbol: SceneTree, origen: Vector3, mi_equipo: int, radio_max: float) -> Node3D:
+	if arbol == null or mi_equipo < 0 or radio_max <= 0.0:
+		return null
+	var mejor: Node3D = null
+	var menor_dist_sq: float = radio_max * radio_max
+	for nodo: Node in arbol.get_nodes_in_group(ComponenteSalud.GRUPO_CON_SALUD):
+		var nodo_3d: Node3D = nodo as Node3D
+		if nodo_3d == null or nodo_3d.is_queued_for_deletion():
+			continue
+		var eq: int = obtener_equipo(nodo_3d)
+		if eq < 0 or eq == mi_equipo:
+			continue
+		var salud: ComponenteSalud = buscar_componente_salud(nodo_3d)
+		if salud == null or not salud.esta_vivo():
+			continue
+		var d_sq: float = origen.distance_squared_to(nodo_3d.global_position)
+		if d_sq < menor_dist_sq:
+			menor_dist_sq = d_sq
+			mejor = nodo_3d
+	return mejor
+
+
 static func calcular_punto_perimetro(
 	origen: Vector3,
 	objetivo: Vector3,
@@ -113,3 +131,12 @@ static func rotar_hacia_objetivo(cuerpo: Node3D, objetivo: Vector3, delta: float
 	dir.y = 0.0
 	if dir.length_squared() > 0.001:
 		cuerpo.rotation.y = lerp_angle(cuerpo.rotation.y, atan2(dir.x, dir.z), clampf(10.0 * delta, 0.0, 1.0))
+
+
+static func _buscar_hijo_tipo(entidad: Node3D, tipo_clase: Variant) -> Node:
+	if entidad == null:
+		return null
+	for hijo: Node in entidad.get_children():
+		if is_instance_of(hijo, tipo_clase):
+			return hijo
+	return null

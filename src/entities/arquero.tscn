@@ -1,0 +1,72 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://src/entities/unidad_militar.gd" id="1_unidad"]
+[ext_resource type="Script" path="res://src/components/componente_movimiento_3d.gd" id="2_movimiento"]
+[ext_resource type="PackedScene" path="res://src/components/componente_seleccionable.tscn" id="3_seleccionable"]
+[ext_resource type="Script" path="res://src/components/componente_salud.gd" id="4_salud"]
+[ext_resource type="Script" path="res://src/components/componente_combate.gd" id="5_combate"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_col"]
+radius = 0.38
+height = 1.78
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_cuerpo"]
+radius = 0.38
+height = 1.78
+radial_segments = 12
+rings = 4
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tunica"]
+albedo_color = Color(0.2, 0.58, 0.32, 1)
+roughness = 0.8
+
+[sub_resource type="TorusMesh" id="TorusMesh_arco"]
+inner_radius = 0.34
+outer_radius = 0.42
+rings = 14
+ring_segments = 8
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_madera"]
+albedo_color = Color(0.55, 0.36, 0.16, 1)
+roughness = 0.85
+
+[node name="Arquero" type="CharacterBody3D"]
+script = ExtResource("1_unidad")
+ruta_datos_unidad = "res://data/units/arquero.tres"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.89, 0)
+shape = SubResource("CapsuleShape3D_col")
+
+[node name="Cuerpo" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.89, 0)
+mesh = SubResource("CapsuleMesh_cuerpo")
+surface_material_override/0 = SubResource("StandardMaterial3D_tunica")
+
+[node name="Arco" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0.36, 1.15, 0.32)
+mesh = SubResource("TorusMesh_arco")
+surface_material_override/0 = SubResource("StandardMaterial3D_madera")
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
+path_desired_distance = 0.6
+target_desired_distance = 0.6
+path_height_offset = 0.5
+radius = 0.42
+height = 1.78
+
+[node name="ComponenteMovimiento3D" type="Node" parent="." node_paths=PackedStringArray("agente_navegacion")]
+script = ExtResource("2_movimiento")
+agente_navegacion = NodePath("../NavigationAgent3D")
+
+[node name="ComponenteSalud" type="Node3D" parent="."]
+script = ExtResource("4_salud")
+salud_maxima = 80.0
+
+[node name="ComponenteCombate" type="Node" parent="." node_paths=PackedStringArray("componente_movimiento")]
+script = ExtResource("5_combate")
+es_distancia = true
+componente_movimiento = NodePath("../ComponenteMovimiento3D")
+
+[node name="ComponenteSeleccionable" parent="." instance=ExtResource("3_seleccionable")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)

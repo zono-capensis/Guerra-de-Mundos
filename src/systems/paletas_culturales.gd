@@ -22,14 +22,10 @@ static func obtener_indice_civilizacion(equipo_id: int) -> int:
 	return CIV_GRIEGOS
 
 
-static func obtener_color_bando(equipo_id: int, civ_idx: int) -> Color:
+static func obtener_color_bando(equipo_id: int, _civ_idx: int = 0) -> Color:
 	if equipo_id == 1:
-		return Color(0.84, 0.18, 0.18, 1.0)
-	if civ_idx == CIV_EGIPCIOS:
-		return Color(0.14, 0.72, 0.76, 1.0)
-	if civ_idx == CIV_NORDICOS:
-		return Color(0.76, 0.22, 0.20, 1.0)
-	return Color(0.18, 0.44, 0.88, 1.0)
+		return Color(0.88, 0.18, 0.18, 1.0)
+	return Color(0.16, 0.45, 0.92, 1.0)
 
 
 static func obtener_paleta(equipo_id: int) -> Dictionary:

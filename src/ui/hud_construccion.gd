@@ -131,14 +131,10 @@ func _actualizar_disponibilidad_botones() -> void:
 	if ResourceManager == null:
 		return
 	var edad_actual: int = EdadManager.edad_actual if EdadManager != null else 0
-	var civ: DatosCivilizacion = CivilizacionManager.obtener_civilizacion(0) if CivilizacionManager != null else null
 	for e: Dictionary in _entradas:
 		var btn: Button = e["btn"] as Button
 		var datos: DatosEdificio = e["datos"] as DatosEdificio
 		if btn == null or datos == null:
-			continue
-		if datos == datos_templo and civ != null and civ.metodo_prestigio == DatosCivilizacion.MetodoPrestigio.COMBATE_DANO:
-			btn.disabled = true
 			continue
 		if datos.edad_requerida > edad_actual:
 			btn.disabled = true
@@ -151,14 +147,22 @@ func _mostrar_tooltip_edificio(datos: DatosEdificio, desc: String) -> void:
 	if datos == null or EventBus == null:
 		return
 	var edad_actual: int = EdadManager.edad_actual if EdadManager != null else 0
-	var civ: DatosCivilizacion = CivilizacionManager.obtener_civilizacion(0) if CivilizacionManager != null else null
 	var costos: Dictionary = CivilizacionManager.obtener_costo_edificio_ajustado(datos, 0) if CivilizacionManager != null else datos.obtener_diccionario_costos()
+	var desc_final: String = _descripcion_templo_civilizacion() if datos == datos_templo else desc
 	var aviso: String = ""
-	if datos == datos_templo and civ != null and civ.metodo_prestigio == DatosCivilizacion.MetodoPrestigio.COMBATE_DANO:
-		aviso = "Los Nórdicos obtienen Prestigio luchando en combate."
-	elif datos.edad_requerida > edad_actual and EdadManager != null:
+	if datos.edad_requerida > edad_actual and EdadManager != null:
 		aviso = "Requiere %s" % EdadManager.obtener_nombre_edad(datos.edad_requerida)
-	EventBus.notificar_tooltip_accion({"titulo": datos.nombre_visible, "descripcion": desc, "costos": costos, "aviso": aviso})
+	EventBus.notificar_tooltip_accion({"titulo": datos.nombre_visible, "descripcion": desc_final, "costos": costos, "aviso": aviso})
+
+
+func _descripcion_templo_civilizacion() -> String:
+	var civ: DatosCivilizacion = CivilizacionManager.obtener_civilizacion(0) if CivilizacionManager != null else null
+	var id_c: String = civ.id_civilizacion.to_lower() if civ != null else "griegos"
+	if id_c == "egipcios":
+		return "Genera Prestigio pasivo y entrena la Unidad Mítica: Anubita (al elegir Patrocinador)."
+	if id_c == "nordicos":
+		return "Santuario nórdico que entrena la Unidad Mítica: Valquiria (al elegir Patrocinador)."
+	return "Genera Prestigio con aldeanos y entrena la Unidad Mítica: Minotauro (al elegir Patrocinador)."
 
 
 func _mostrar_tooltip_simple(titulo: String, desc: String) -> void:

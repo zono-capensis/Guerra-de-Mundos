@@ -7,6 +7,8 @@ extends CanvasLayer
 @onready var _estandarte: PanelContainer = $RaizSuperior/PanelBarra/Margen/ContenedorRecursos/EstandarteEdad as PanelContainer
 @onready var _label_estandarte: Label = $RaizSuperior/PanelBarra/Margen/ContenedorRecursos/EstandarteEdad/MargenEstandarte/LabelEstandarte as Label
 @onready var _boton_edad: Button = $RaizSuperior/PanelBarra/Margen/ContenedorRecursos/BotonAvanzarEdadTop as Button
+@onready var _boton_menu: Button = $RaizSuperior/PanelBarra/Margen/ContenedorRecursos/BotonMenuPausa as Button
+@onready var _modal_pausa: ModalPausaPartida = $ModalPausaPartida as ModalPausaPartida
 @onready var _boton_ocioso: Button = $RaizSuperior/PanelBarra/Margen/ContenedorRecursos/BotonOcioso as Button
 @onready var _label_comida: Label = $RaizSuperior/PanelBarra/Margen/ContenedorRecursos/ItemComida/LabelComida as Label
 @onready var _label_madera: Label = $RaizSuperior/PanelBarra/Margen/ContenedorRecursos/ItemMadera/LabelMadera as Label
@@ -73,6 +75,8 @@ func _aplicar_estilo_mitologico() -> void:
 	_estandarte.add_theme_stylebox_override("panel", TemaMitologico.crear_estandarte_edad())
 	_label_estandarte.add_theme_color_override("font_color", TemaMitologico.COLOR_ORO_BRILLANTE)
 	TemaMitologico.aplicar_estilo_casilla(_boton_edad, GeneradorIconosAoM.obtener_icono("edad"), Vector2(52.0, 48.0))
+	TemaMitologico.aplicar_estilo_casilla(_boton_menu, null, Vector2(48.0, 48.0))
+	_boton_menu.add_theme_color_override("font_color", TemaMitologico.COLOR_ORO_BRILLANTE)
 	TemaMitologico.aplicar_estilo_casilla(_boton_ocioso, GeneradorIconosAoM.obtener_icono("aldeano"), Vector2(64.0, 48.0))
 	_boton_ocioso.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_icono_comida.texture = GeneradorIconosAoM.obtener_icono("comida")
@@ -89,6 +93,9 @@ func _aplicar_estilo_mitologico() -> void:
 func _conectar_botones() -> void:
 	_boton_edad.pressed.connect(_al_pulsar_avanzar_edad)
 	CatalogoUIAoM.conectar_tooltip(_boton_edad, func() -> void: EventBus.notificar_tooltip_accion(CatalogoUIAoM.construir_tooltip_edad()))
+	_boton_menu.pressed.connect(func() -> void:
+		if _modal_pausa != null: _modal_pausa.alternar()
+	)
 	_boton_ocioso.pressed.connect(_al_pulsar_ocioso)
 	CatalogoUIAoM.conectar_tooltip(_boton_ocioso, _mostrar_tooltip_ocioso)
 
@@ -126,53 +133,37 @@ func _al_cambiar_recurso(tipo_recurso: int, nueva_cantidad: int, equipo_id: int 
 	if etiqueta != null: etiqueta.text = str(nueva_cantidad)
 	_actualizar_estado_boton_edad()
 
-
 func _actualizar_todos(recursos: Dictionary, equipo_id: int = 0) -> void:
 	if equipo_id != 0: return
 	for tipo_var: Variant in recursos.keys():
 		_al_cambiar_recurso(int(tipo_var), int(recursos[tipo_var]), 0)
 
-
 func _al_actualizar_poblacion(actual: int, maxima: int, equipo_id: int = 0) -> void:
 	if equipo_id == 0 and _label_poblacion != null:
 		_label_poblacion.text = "%d / %d" % [actual, maxima]
 
-
 func _al_avanzar_edad(_nueva_edad: int, nombre_edad: String) -> void:
-	_nombre_edad = nombre_edad
-	_refrescar_estandarte()
-	_actualizar_estado_boton_edad()
-
+	_nombre_edad = nombre_edad; _refrescar_estandarte(); _actualizar_estado_boton_edad()
 
 func _al_cambiar_civilizacion(datos: DatosCivilizacion, equipo_id: int = 0) -> void:
 	if equipo_id == 0 and datos != null:
-		_nombre_civ = datos.nombre_visible
-		_refrescar_estandarte()
-		_actualizar_estado_boton_edad()
-
+		_nombre_civ = datos.nombre_visible; _refrescar_estandarte(); _actualizar_estado_boton_edad()
 
 func _refrescar_estandarte() -> void:
 	if _label_estandarte != null:
 		_label_estandarte.text = "%s • %s" % [_nombre_civ.to_upper(), _nombre_edad.to_upper()]
 
-
 func _obtener_avance_jugador() -> ComponenteAvanceEdad:
 	var centro: CentroUrbano = AsistenteEspacialIA.buscar_centro_urbano_equipo(get_tree(), 0)
 	return BuscadorEntornoRTS.buscar_componente_avance_edad(centro) if centro != null else null
 
-
 func _actualizar_estado_boton_edad() -> void:
 	if _boton_edad == null or EdadManager == null or ResourceManager == null: return
-	if not EdadManager.puede_avanzar_edad():
-		_boton_edad.disabled = true; return
+	if not EdadManager.puede_avanzar_edad(): _boton_edad.disabled = true; return
 	var avance: ComponenteAvanceEdad = _obtener_avance_jugador()
-	if avance == null or avance.esta_avanzando():
-		_boton_edad.disabled = true; return
+	if avance == null or avance.esta_avanzando(): _boton_edad.disabled = true; return
 	_boton_edad.disabled = not ResourceManager.tiene_recursos(EdadManager.obtener_costos_siguiente_edad(), 0)
-
 
 func _al_pulsar_avanzar_edad() -> void:
 	var avance: ComponenteAvanceEdad = _obtener_avance_jugador()
-	if avance != null:
-		avance.iniciar_avance()
-		_actualizar_estado_boton_edad()
+	if avance != null: avance.iniciar_avance(); _actualizar_estado_boton_edad()

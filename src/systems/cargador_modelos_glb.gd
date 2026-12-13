@@ -25,7 +25,10 @@ static func obtener_ruta_esperada(clave: String, categoria: String) -> String:
 
 
 static func intentar_cargar_modelo(clave: String, categoria: String, equipo_id: int = -1, entidad_ref: Node3D = null) -> Node3D:
-	var ruta: String = obtener_ruta_esperada(clave, categoria)
+	var c_low: String = clave.to_lower()
+	if categoria == "units" and c_low == "caballeria":
+		return _crear_caballeria_kaykit(equipo_id)
+	var ruta: String = obtener_ruta_esperada(c_low, categoria)
 	if not ResourceLoader.exists(ruta):
 		return null
 	var escena: PackedScene = _obtener_escena(ruta)
@@ -35,17 +38,41 @@ static func intentar_cargar_modelo(clave: String, categoria: String, equipo_id: 
 	if instancia == null:
 		return null
 	var contenedor: Node3D = Node3D.new()
-	contenedor.name = "ModeloGLB_" + clave
+	contenedor.name = "ModeloGLB_" + c_low
 	contenedor.add_child(instancia)
-	var aabb_norm: AABB = _normalizar_escala_y_base(instancia, clave.to_lower(), categoria, entidad_ref)
+	var aabb_norm: AABB = _normalizar_escala_y_base(instancia, c_low, categoria, entidad_ref)
 	if categoria == "units":
 		_conectar_animaciones_rig(contenedor, instancia)
 		if equipo_id >= 0:
 			DecoradorModelosGLB.aplicar_indicador_unidad(contenedor, instancia, equipo_id, aabb_norm)
 	elif categoria == "buildings" and equipo_id >= 0:
-		DecoradorModelosGLB.agregar_estandarte_edificio(contenedor, equipo_id, aabb_norm, clave.to_lower() == "granja")
+		DecoradorModelosGLB.agregar_estandarte_edificio(contenedor, instancia, equipo_id, aabb_norm, c_low == "granja")
 	elif categoria == "resources":
-		DecoradorModelosGLB.agregar_detalles_recurso(contenedor, clave.to_lower())
+		DecoradorModelosGLB.agregar_detalles_recurso(contenedor, c_low)
+	return contenedor
+
+
+static func _crear_caballeria_kaykit(equipo_id: int) -> Node3D:
+	var ruta_jinete: String = obtener_ruta_esperada("hoplita", "units")
+	if not ResourceLoader.exists(ruta_jinete):
+		return null
+	var escena: PackedScene = _obtener_escena(ruta_jinete)
+	if escena == null:
+		return null
+	var jinete: Node3D = escena.instantiate() as Node3D
+	if jinete == null:
+		return null
+	var contenedor: Node3D = Node3D.new()
+	contenedor.name = "ModeloGLB_caballeria"
+	DecoradorModelosGLB.construir_corcel_kaykit(contenedor, maxi(equipo_id, 0))
+	contenedor.add_child(jinete)
+	var caja: AABB = _calcular_aabb(jinete)
+	var f: float = clampf(1.38 / maxf(caja.size.y, 0.1), 0.1, 10.0)
+	jinete.scale = Vector3.ONE * f
+	jinete.position = Vector3(0.0, 1.02 - caja.position.y * f, -0.04)
+	_conectar_animaciones_rig(contenedor, jinete)
+	if equipo_id >= 0:
+		DecoradorModelosGLB.aplicar_indicador_unidad(contenedor, jinete, equipo_id, AABB(Vector3(-0.6, 0.0, -0.8), Vector3(1.2, 2.35, 1.6)))
 	return contenedor
 
 

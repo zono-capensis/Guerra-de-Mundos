@@ -53,18 +53,23 @@ func _configurar_iluminacion_dorada() -> void:
 		cielo.ground_horizon_color = Color(0.68, 0.59, 0.43, 1.0); cielo.ground_bottom_color = Color(0.22, 0.25, 0.18, 1.0)
 
 
+var _shader_terreno: ShaderMaterial = null
+
+
 func _aplicar_terreno_pbr() -> void:
 	var shader: Shader = load(RUTA_SHADER_TERRENO) as Shader
 	var mat_terreno: Material = FabricaTexturasPBR.obtener_material_terreno("cesped_rico")
 	if shader != null:
+		var pal: Dictionary = FabricaTexturasPBR.obtener_paleta_kaykit_terreno()
 		var sm: ShaderMaterial = ShaderMaterial.new()
 		sm.shader = shader
-		sm.set_shader_parameter("tiene_rio", bioma == Bioma.VALLE_RIO)
-		sm.set_shader_parameter("ancho_orilla_rio", 7.2)
-		sm.set_shader_parameter("factor_tierra", 0.58 if bioma == Bioma.PASO_MONTANA else 0.42)
+		sm.set_shader_parameter("color_cesped", pal["cesped"] as Color); sm.set_shader_parameter("color_pradera", pal["pradera"] as Color)
+		sm.set_shader_parameter("color_tierra", pal["tierra"] as Color); sm.set_shader_parameter("color_arena", pal["arena"] as Color)
+		sm.set_shader_parameter("tiene_rio", bioma == Bioma.VALLE_RIO); sm.set_shader_parameter("ancho_orilla_rio", 7.2)
+		sm.set_shader_parameter("factor_tierra", 0.50 if bioma == Bioma.PASO_MONTANA else 0.34)
 		sm.set_shader_parameter("textura_normal_terreno", FabricaTexturasPBR.obtener_normal_terreno("cesped_rico"))
-		sm.set_shader_parameter("profundidad_normal", 0.65)
-		mat_terreno = sm
+		sm.set_shader_parameter("profundidad_normal", 0.32)
+		_shader_terreno = sm; mat_terreno = sm
 	for nodo: Node in get_tree().get_nodes_in_group("terreno"):
 		var malla: MeshInstance3D = nodo.find_child("MallaTerreno", true, false) as MeshInstance3D
 		if malla != null: malla.material_override = mat_terreno
@@ -117,7 +122,6 @@ func _poblar_decoracion_ambiental() -> void:
 	var deco: Node3D = Node3D.new()
 	deco.name = "DecoracionAmbiental"
 	raiz.add_child(deco)
-	var mat_tierra: StandardMaterial3D = FabricaTexturasPBR.obtener_material_terreno("tierra_camino")
 	var mat_roca: StandardMaterial3D = FabricaTexturasPBR.obtener_material_terreno("roca_montana")
 	var mat_cesped: StandardMaterial3D = FabricaTexturasPBR.obtener_material_terreno("cesped_rico")
 	var mat_bronce: StandardMaterial3D = FabricaTexturasPBR.obtener_material_arquitectura("metal_bronce")
@@ -126,17 +130,27 @@ func _poblar_decoracion_ambiental() -> void:
 		if nodo.name.contains("Mina") and nodo.get_node_or_null("VisualRecursoGLB") == null:
 			for h: Node in nodo.get_children():
 				if h is MeshInstance3D and h.name.begins_with("Roca"): (h as MeshInstance3D).material_override = mat_roca
+	var centros_tierra: PackedVector2Array = PackedVector2Array()
+	var radios_tierra: PackedFloat32Array = PackedFloat32Array()
 	for nodo: Node in get_tree().get_nodes_in_group(ComponenteSalud.GRUPO_CON_SALUD):
 		var ent: Node3D = nodo as Node3D
 		if ent is CentroUrbano:
-			_parche_tierra(deco, ent.global_position, 6.4, mat_tierra)
+			centros_tierra.append(Vector2(ent.global_position.x, ent.global_position.z))
+			radios_tierra.append(8.5)
 			_brasero(deco, ent.global_position + Vector3(-3.3, 0.0, 3.2), mat_bronce, mat_fuego)
 			_brasero(deco, ent.global_position + Vector3(3.3, 0.0, 3.2), mat_bronce, mat_fuego)
 		elif ent is TemploGriego:
 			_brasero(deco, ent.global_position + Vector3(-2.4, 0.0, 2.6), mat_bronce, mat_fuego)
 			_brasero(deco, ent.global_position + Vector3(2.4, 0.0, 2.6), mat_bronce, mat_fuego)
 	for nodo: Node in get_tree().get_nodes_in_group(AsentamientoNeutral.GRUPO_ASENTAMIENTOS):
-		if nodo is Node3D: _parche_tierra(deco, (nodo as Node3D).global_position, 4.8, mat_tierra)
+		if nodo is Node3D:
+			var p_a: Vector3 = (nodo as Node3D).global_position
+			centros_tierra.append(Vector2(p_a.x, p_a.z))
+			radios_tierra.append(6.4)
+	if _shader_terreno != null and not centros_tierra.is_empty():
+		_shader_terreno.set_shader_parameter("cantidad_centros_tierra", mini(centros_tierra.size(), 6))
+		_shader_terreno.set_shader_parameter("centros_tierra", centros_tierra)
+		_shader_terreno.set_shader_parameter("radios_tierra", radios_tierra)
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = 4091 + int(bioma) * 97
 	for _i: int in range(65):
@@ -158,9 +172,6 @@ func _poblar_decoracion_ambiental() -> void:
 				var junco: MeshInstance3D = PaletasCulturales.cilindro(deco, 0.02, 0.06, 1.05, Vector3(float(x_j) + rng.randf_range(-1.2, 1.2), 0.52, lado_z), mat_cesped, 5)
 				junco.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
-
-func _parche_tierra(padre: Node3D, centro: Vector3, radio: float, mat: Material) -> void:
-	PaletasCulturales.cilindro(padre, radio, radio, 0.012, Vector3(centro.x, 0.008, centro.z), mat, 14).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 func _brasero(padre: Node3D, pos: Vector3, mat_bronce: Material, mat_fuego: Material) -> void:
 	PaletasCulturales.cilindro(padre, 0.24, 0.34, 0.78, Vector3(pos.x, 0.39, pos.z), mat_bronce, 7)

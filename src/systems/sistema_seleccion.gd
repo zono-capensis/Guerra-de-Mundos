@@ -1,9 +1,10 @@
 class_name SistemaSeleccion
 extends Node
 
-## Gestiona selección individual/múltiple por rectángulo 2D y delega órdenes contextuales.
+## Selección (clic izquierdo / tap / rectángulo) y órdenes contextuales (clic derecho / presión táctil).
 
 const GRUPO_SELECCION: StringName = &"sistema_seleccion_activo"
+const UMBRAL_TOQUE_LARGO_MS: int = 320
 
 @export var umbral_arrastre_px: float = 12.0
 @export var distancia_raycast: float = 500.0
@@ -16,6 +17,8 @@ var _arrastrando_rectangulo: bool = false
 var _cancelado_multitouch: bool = false
 var _bloqueado_por_construccion: bool = false
 var _bloqueado_por_decreto: bool = false
+var _es_toque_raton: bool = false
+var _tiempo_inicio_ms: int = 0
 var _inicio_toque: Vector2 = Vector2.ZERO
 var _actual_toque: Vector2 = Vector2.ZERO
 
@@ -48,7 +51,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventScreenDrag: _manejar_arrastre(event as InputEventScreenDrag)
 	elif event is InputEventMouseButton:
 		var boton: InputEventMouseButton = event as InputEventMouseButton
-		if boton.button_index == MOUSE_BUTTON_RIGHT and boton.pressed: _procesar_accion_contextual(boton.position)
+		if boton.button_index == MOUSE_BUTTON_RIGHT and boton.pressed:
+			_procesar_accion_contextual(boton.position)
 
 func _al_cambiar_modo_construccion(activo: bool) -> void:
 	_bloqueado_por_construccion = activo
@@ -62,17 +66,17 @@ func _reiniciar_gesto_seleccion() -> void:
 	_toque_primario_activo = false; _arrastrando_rectangulo = false; _toques_activos.clear()
 	if vista_rectangulo != null: vista_rectangulo.ocultar_rectangulo()
 
-
 func _manejar_toque(evento: InputEventScreenTouch) -> void:
 	if evento.pressed:
 		_toques_activos[evento.index] = evento.position
 		if evento.index > 0:
-			_cancelar_gesto_por_multitouch()
-			return
+			_cancelar_gesto_por_multitouch(); return
 		if _toques_activos.size() == 1:
 			_toque_primario_activo = true
 			_arrastrando_rectangulo = false
 			_cancelado_multitouch = false
+			_es_toque_raton = evento.device == InputEvent.DEVICE_ID_EMULATION
+			_tiempo_inicio_ms = Time.get_ticks_msec()
 			_inicio_toque = evento.position
 			_actual_toque = evento.position
 	else:
@@ -82,51 +86,50 @@ func _manejar_toque(evento: InputEventScreenTouch) -> void:
 		if _toques_activos.is_empty():
 			_cancelado_multitouch = false
 
-
 func _manejar_arrastre(evento: InputEventScreenDrag) -> void:
-	if evento.index != 0 or not _toque_primario_activo or _cancelado_multitouch:
-		return
+	if evento.index != 0 or not _toque_primario_activo or _cancelado_multitouch: return
 	_actual_toque = evento.position
 	if not _arrastrando_rectangulo and _inicio_toque.distance_to(_actual_toque) >= umbral_arrastre_px:
 		_arrastrando_rectangulo = true
 	if _arrastrando_rectangulo and vista_rectangulo != null:
 		vista_rectangulo.mostrar_rectangulo(_construir_rectangulo(_inicio_toque, _actual_toque))
 
-
 func _finalizar_toque_primario(posicion_final: Vector2) -> void:
 	_toque_primario_activo = false
-	if vista_rectangulo != null:
-		vista_rectangulo.ocultar_rectangulo()
+	if vista_rectangulo != null: vista_rectangulo.ocultar_rectangulo()
 	if _cancelado_multitouch:
-		_arrastrando_rectangulo = false
-		return
+		_arrastrando_rectangulo = false; return
 	if _arrastrando_rectangulo:
 		_arrastrando_rectangulo = false
 		_seleccionar_por_rectangulo(_construir_rectangulo(_inicio_toque, posicion_final))
+		return
+	var duracion_ms: int = Time.get_ticks_msec() - _tiempo_inicio_ms
+	if not _es_toque_raton and duracion_ms >= UMBRAL_TOQUE_LARGO_MS and not _unidades_seleccionadas.is_empty():
+		_procesar_accion_contextual(posicion_final)
 	else:
-		_procesar_toque_corto(posicion_final)
-
+		_procesar_seleccion_izquierda(posicion_final, not _es_toque_raton)
 
 func _cancelar_gesto_por_multitouch() -> void:
-	_cancelado_multitouch = true
-	_arrastrando_rectangulo = false
-	if vista_rectangulo != null:
-		vista_rectangulo.ocultar_rectangulo()
+	_cancelado_multitouch = true; _arrastrando_rectangulo = false
+	if vista_rectangulo != null: vista_rectangulo.ocultar_rectangulo()
 
-
-func _procesar_toque_corto(posicion_pantalla: Vector2) -> void:
+func _procesar_seleccion_izquierda(posicion_pantalla: Vector2, es_tactil_real: bool) -> void:
 	_depurar_seleccion_invalida()
 	var resultado: Dictionary = DespachadorContextual.lanzar_rayo(get_viewport(), posicion_pantalla, distancia_raycast)
 	var colisionador: Node3D = resultado.get("collider") as Node3D
-	if colisionador == null or DespachadorContextual.despachar_sobre_objetivo(_unidades_seleccionadas, colisionador): return
+	if colisionador == null:
+		_limpiar_seleccion(); return
 	var comp_sel: ComponenteSeleccionable = BuscadorEntornoRTS.buscar_componente_seleccionable(colisionador)
 	if comp_sel != null and BuscadorEntornoRTS.obtener_equipo(colisionador) == 0:
 		_limpiar_seleccion(); _agregar_a_seleccion(comp_sel)
-	elif BuscadorEntornoRTS.buscar_componente_recurso(colisionador) != null:
+		return
+	if es_tactil_real and not _unidades_seleccionadas.is_empty() and DespachadorContextual.despachar_sobre_objetivo(_unidades_seleccionadas, colisionador):
+		return
+	if BuscadorEntornoRTS.buscar_componente_recurso(colisionador) != null:
 		_limpiar_seleccion()
 		if EventBus != null: EventBus.notificar_unidad_seleccionada(colisionador)
-	elif colisionador is StaticBody3D and not _unidades_seleccionadas.is_empty():
-		CommandBus.emitir_orden_mover(_unidades_seleccionadas, resultado.get("position") as Vector3)
+		return
+	_limpiar_seleccion()
 
 func _procesar_accion_contextual(posicion_pantalla: Vector2) -> void:
 	_depurar_seleccion_invalida()

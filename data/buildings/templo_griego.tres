@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("1_script")
 id_edificio = "templo_griego"
-nombre_visible = "Templo Griego"
+nombre_visible = "Templo"
 costo_madera = 100
 costo_oro = 80
 costo_comida = 0

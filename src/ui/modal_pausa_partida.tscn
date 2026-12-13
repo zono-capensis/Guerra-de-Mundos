@@ -1,0 +1,67 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/ui/modal_pausa_partida.gd" id="1_pausa"]
+
+[node name="ModalPausaPartida" type="CanvasLayer"]
+layer = 40
+script = ExtResource("1_pausa")
+
+[node name="FondoOscuro" type="ColorRect" parent="."]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.05, 0.04, 0.03, 0.64)
+
+[node name="Centro" type="CenterContainer" parent="FondoOscuro"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="PanelPausa" type="PanelContainer" parent="FondoOscuro/Centro"]
+custom_minimum_size = Vector2(320, 260)
+layout_mode = 2
+
+[node name="Margen" type="MarginContainer" parent="FondoOscuro/Centro/PanelPausa"]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 22
+
+[node name="VBox" type="VBoxContainer" parent="FondoOscuro/Centro/PanelPausa/Margen"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="LabelTitulo" type="Label" parent="FondoOscuro/Centro/PanelPausa/Margen/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "MENÚ DE PARTIDA"
+horizontal_alignment = 1
+
+[node name="BotonReanudar" type="Button" parent="FondoOscuro/Centro/PanelPausa/Margen/VBox"]
+custom_minimum_size = Vector2(240, 52)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 16
+text = "Reanudar Partida"
+
+[node name="BotonReiniciar" type="Button" parent="FondoOscuro/Centro/PanelPausa/Margen/VBox"]
+custom_minimum_size = Vector2(240, 52)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 16
+text = "Reiniciar Partida"
+
+[node name="BotonRendirse" type="Button" parent="FondoOscuro/Centro/PanelPausa/Margen/VBox"]
+custom_minimum_size = Vector2(240, 52)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 16
+text = "Rendirse / Volver al Menú"

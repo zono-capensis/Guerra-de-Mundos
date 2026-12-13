@@ -19,3 +19,12 @@ No implementar combate, edificios complejos ni recursos todavía. La Fase 1 term
 1. **Escena Base y Cámara RTS:** Terreno 3D plano con iluminación direccional y cámara orbital/elevada que permite desplazarse (arrastrando o bordes/WASD) y hacer zoom (pellizco o rueda del ratón).
 2. **Unidad Base y Navegación 3D:** Una escena de unidad (`Aldeano`) con un modelo Low Poly (o cápsula provisional limpia), `NavigationAgent3D` y `ComponenteSeleccionable` (muestra un aro verde en el suelo al seleccionarse).
 3. **Selección y Bus de Órdenes:** Capacidad de seleccionar una unidad con un toque/clic o múltiples unidades arrastrando un rectángulo en pantalla, y enviarles una `OrdenMover` al tocar un punto del terreno 3D.
+
+## 4. Roadmap de Fases del Proyecto
+- **Fase 1 (Completada):** El Mundo, Cámara RTS Diagonal, Navegación 3D, Selección y Bus de Órdenes (`CommandBus`).
+- **Fase 2 (Completada):** Economía, Recolección, Graneros, Almacenes, Granjas, Construcción de Edificios y Generación de Prestigio.
+- **Fase 3 (Completada):** Población, Cuartel, Establo, Taller de Asedio, Triángulo Táctico, Unidades Míticas, Avance de Edades, Patrocinadores y Decretos Tácticos.
+- **Fase 4 (Completada):** IA Rival por Prioridades (Fácil / Normal / Difícil), Niebla de Guerra, Defensas (Murallas, Puertas y Torres) y Condiciones de Victoria/Derrota.
+- **Fase 5 (Completada):** Árbol de Tecnologías, Civilizaciones Asimétricas (Griegos, Egipcios, Nórdicos), Variedad de Mapas `260x260 m` con Biomas Hexagonales KayKit, Mercado con Caravanas de Llamas, Pantalla Inicial 3D y Sala Flexible hasta 5 Jugadores.
+- **Fase 6 (Actual):** Diseño Sonoro, Música Dinámica y Audio Espacial 3D.
+- **Fase 7 (Siguiente):** Multijugador LAN (PC y Android vía `ENetMultiplayerPeer`).

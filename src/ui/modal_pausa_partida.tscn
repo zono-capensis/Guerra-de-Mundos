@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://src/ui/modal_pausa_partida.gd" id="1_pausa"]
+[ext_resource type="Script" path="res://src/ui/panel_controles_audio.gd" id="2_audio"]
 
 [node name="ModalPausaPartida" type="CanvasLayer"]
 layer = 40
@@ -24,7 +25,7 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="PanelPausa" type="PanelContainer" parent="FondoOscuro/Centro"]
-custom_minimum_size = Vector2(320, 260)
+custom_minimum_size = Vector2(380, 390)
 layout_mode = 2
 
 [node name="Margen" type="MarginContainer" parent="FondoOscuro/Centro/PanelPausa"]
@@ -44,6 +45,10 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "MENÚ DE PARTIDA"
 horizontal_alignment = 1
+
+[node name="PanelControlesAudio" type="VBoxContainer" parent="FondoOscuro/Centro/PanelPausa/Margen/VBox"]
+layout_mode = 2
+script = ExtResource("2_audio")
 
 [node name="BotonReanudar" type="Button" parent="FondoOscuro/Centro/PanelPausa/Margen/VBox"]
 custom_minimum_size = Vector2(240, 52)

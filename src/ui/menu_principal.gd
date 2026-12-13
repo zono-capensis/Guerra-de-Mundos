@@ -10,6 +10,8 @@ const MAPAS: Array[Dictionary] = [
 ]
 
 @onready var _panel_titulo: PanelContainer = $PanelTituloIzq as PanelContainer
+@onready var _panel_audio: PanelContainer = $PanelAudioIzq as PanelContainer
+@onready var _label_titulo_audio: Label = $PanelAudioIzq/MargenAudio/VBoxAudio/TituloAudio as Label
 @onready var _label_titulo: Label = $PanelTituloIzq/MargenTitulo/VBoxTitulo/Titulo as Label
 @onready var _label_subtitulo: Label = $PanelTituloIzq/MargenTitulo/VBoxTitulo/Subtitulo as Label
 @onready var _label_leyenda: Label = $PanelTituloIzq/MargenTitulo/VBoxTitulo/ResumenLeyenda as Label
@@ -26,6 +28,8 @@ var _indice_mapa: int = 0
 
 func _ready() -> void:
 	get_tree().paused = false
+	if GestorAudio != null:
+		GestorAudio.restablecer_musica_paz()
 	_aplicar_estilo_mitologico()
 	_construir_botones_mapas()
 	if _boton_modo_prueba != null:
@@ -39,6 +43,10 @@ func _aplicar_estilo_mitologico() -> void:
 	var marco_trans: StyleBoxFlat = TemaMitologico.crear_marco_piedra_bronce(3)
 	marco_trans.bg_color = Color(0.11, 0.09, 0.08, 0.84)
 	_panel_titulo.add_theme_stylebox_override("panel", marco_trans)
+	if _panel_audio != null:
+		_panel_audio.add_theme_stylebox_override("panel", marco_trans)
+	if _label_titulo_audio != null:
+		_label_titulo_audio.add_theme_color_override("font_color", TemaMitologico.COLOR_ORO_BRILLANTE)
 	_panel_config.add_theme_stylebox_override("panel", TemaMitologico.crear_marco_piedra_bronce(3))
 	_label_titulo.add_theme_color_override("font_color", TemaMitologico.COLOR_ORO_BRILLANTE)
 	_label_subtitulo.add_theme_color_override("font_color", TemaMitologico.COLOR_MARFIL)

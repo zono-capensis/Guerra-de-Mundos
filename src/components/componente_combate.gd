@@ -121,7 +121,12 @@ func _procesar_ataque(delta: float) -> void:
 func _ejecutar_golpe() -> void:
 	var dano_efectivo: float = obtener_dano_efectivo(_objetivo)
 	var eq: int = maxi(BuscadorEntornoRTS.obtener_equipo(_cuerpo), 0)
+	var eq_obj: int = maxi(BuscadorEntornoRTS.obtener_equipo(_objetivo), 0)
 	var cat: int = _datos_unidad.categoria if _datos_unidad != null else -1
+	if GestorAudio != null:
+		var involucra_aliado: bool = (GameState != null and (GameState.son_aliados(eq, 0) or GameState.son_aliados(eq_obj, 0))) or eq == 0 or eq_obj == 0
+		if involucra_aliado: GestorAudio.notificar_combate_activo(_cuerpo.global_position)
+		if _datos_unidad != null and _datos_unidad.es_mitica: GestorAudio.reproducir_3d("rugido_mitico", _cuerpo.global_position, 0.15)
 	if es_distancia or es_estructura_defensiva:
 		var flecha: ProyectilFlecha = ProyectilFlecha.new()
 		var contenedor: Node = get_tree().current_scene if get_tree().current_scene != null else _cuerpo.get_parent()
@@ -133,6 +138,8 @@ func _ejecutar_golpe() -> void:
 	elif _salud_objetivo != null and _salud_objetivo.esta_vivo():
 		_salud_objetivo.recibir_dano(dano_efectivo, cat)
 		FabricaEfectos.emitir_impacto_combate(get_tree(), _objetivo.global_position + Vector3(0.0, 1.1, 0.0), false)
+		if _objetivo is StaticBody3D and GestorAudio != null:
+			GestorAudio.reproducir_3d("impacto_edificio", _objetivo.global_position, 0.14)
 		FabricaEfectos.destellar_dano(_objetivo)
 		if CivilizacionManager != null: CivilizacionManager.otorgar_prestigio_combate(eq, not _salud_objetivo.esta_vivo())
 

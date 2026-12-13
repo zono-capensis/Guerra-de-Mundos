@@ -29,6 +29,8 @@ func configurar(origen: Vector3, objetivo: Node3D, dano: float, equipo_atacante:
 	_duracion = maxf(origen.distance_to(_ultimo_destino) / maxf(_velocidad, 1.0), 0.12)
 	_tiempo = 0.0
 	_crear_malla()
+	if GestorAudio != null:
+		GestorAudio.reproducir_3d("catapulta_lanzamiento" if es_piedra else "flecha_disparo", origen, 0.10)
 
 
 func _physics_process(delta: float) -> void:

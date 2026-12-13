@@ -70,7 +70,9 @@ func gastar_recursos(costos: Dictionary, equipo_id: int = 0) -> bool:
 	if _es_modo_prueba_jugador(equipo_id):
 		aplicar_modo_prueba(equipo_id)
 		return true
-	if not tiene_recursos(costos, equipo_id): return false
+	if not tiene_recursos(costos, equipo_id):
+		if equipo_id == 0 and GestorAudio != null: GestorAudio.reproducir_ui("ui_error_recursos", 0.15)
+		return false
 	var recursos: Dictionary = _obtener_diccionario_recursos(equipo_id)
 	var hubo_cambio: bool = false
 	for tipo_var: Variant in costos.keys():

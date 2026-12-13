@@ -24,6 +24,7 @@ CivilizacionManager="*res://src/autoload/civilizacion_manager.gd"
 EdadManager="*res://src/autoload/edad_manager.gd"
 TecnologiaManager="*res://src/autoload/tecnologia_manager.gd"
 GameState="*res://src/autoload/game_state.gd"
+GestorAudio="*res://src/autoload/gestor_audio.gd"
 
 [display]
 

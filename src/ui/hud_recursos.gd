@@ -7,6 +7,7 @@ extends CanvasLayer
 @onready var _estandarte: PanelContainer = $RaizSuperior/PanelBarra/Margen/ContenedorRecursos/EstandarteEdad as PanelContainer
 @onready var _label_estandarte: Label = $RaizSuperior/PanelBarra/Margen/ContenedorRecursos/EstandarteEdad/MargenEstandarte/LabelEstandarte as Label
 @onready var _boton_edad: Button = $RaizSuperior/PanelBarra/Margen/ContenedorRecursos/BotonAvanzarEdadTop as Button
+@onready var _boton_audio: Button = $RaizSuperior/PanelBarra/Margen/ContenedorRecursos/BotonSilenciarAudio as Button
 @onready var _boton_menu: Button = $RaizSuperior/PanelBarra/Margen/ContenedorRecursos/BotonMenuPausa as Button
 @onready var _modal_pausa: ModalPausaPartida = $ModalPausaPartida as ModalPausaPartida
 @onready var _boton_ocioso: Button = $RaizSuperior/PanelBarra/Margen/ContenedorRecursos/BotonOcioso as Button
@@ -54,10 +55,14 @@ func _ready() -> void:
 		EventBus.poblacion_actualizada.connect(_al_actualizar_poblacion)
 		EventBus.edad_avanzada.connect(_al_avanzar_edad)
 		EventBus.civilizacion_cambiada.connect(_al_cambiar_civilizacion)
+	if GestorAudio != null:
+		GestorAudio.configuracion_audio_cambiada.connect(_refrescar_boton_audio)
+	_refrescar_boton_audio()
 	call_deferred("_refrescar_trabajadores")
 
-
 func _exit_tree() -> void:
+	if GestorAudio != null and GestorAudio.configuracion_audio_cambiada.is_connected(_refrescar_boton_audio):
+		GestorAudio.configuracion_audio_cambiada.disconnect(_refrescar_boton_audio)
 	if EventBus == null: return
 	for par: Array in [[EventBus.recurso_cambiado, _al_cambiar_recurso], [EventBus.recursos_actualizados, _actualizar_todos], [EventBus.poblacion_actualizada, _al_actualizar_poblacion], [EventBus.edad_avanzada, _al_avanzar_edad], [EventBus.civilizacion_cambiada, _al_cambiar_civilizacion]]:
 		if (par[0] as Signal).is_connected(par[1] as Callable): (par[0] as Signal).disconnect(par[1] as Callable)
@@ -75,27 +80,25 @@ func _aplicar_estilo_mitologico() -> void:
 	_estandarte.add_theme_stylebox_override("panel", TemaMitologico.crear_estandarte_edad())
 	_label_estandarte.add_theme_color_override("font_color", TemaMitologico.COLOR_ORO_BRILLANTE)
 	TemaMitologico.aplicar_estilo_casilla(_boton_edad, GeneradorIconosAoM.obtener_icono("edad"), Vector2(52.0, 48.0))
-	TemaMitologico.aplicar_estilo_casilla(_boton_menu, null, Vector2(48.0, 48.0))
-	_boton_menu.add_theme_color_override("font_color", TemaMitologico.COLOR_ORO_BRILLANTE)
+	for btn: Button in [_boton_audio, _boton_menu]:
+		TemaMitologico.aplicar_estilo_casilla(btn, null, Vector2(48.0, 48.0))
+		btn.add_theme_color_override("font_color", TemaMitologico.COLOR_ORO_BRILLANTE)
 	TemaMitologico.aplicar_estilo_casilla(_boton_ocioso, GeneradorIconosAoM.obtener_icono("aldeano"), Vector2(64.0, 48.0))
 	_boton_ocioso.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	_icono_comida.texture = GeneradorIconosAoM.obtener_icono("comida")
-	_icono_madera.texture = GeneradorIconosAoM.obtener_icono("madera")
-	_icono_oro.texture = GeneradorIconosAoM.obtener_icono("oro")
-	_icono_prestigio.texture = GeneradorIconosAoM.obtener_icono("prestigio")
-	_icono_poblacion.texture = GeneradorIconosAoM.obtener_icono("poblacion")
+	var iconos: Array = [[_icono_comida, "comida"], [_icono_madera, "madera"], [_icono_oro, "oro"], [_icono_prestigio, "prestigio"], [_icono_poblacion, "poblacion"]]
+	for par: Array in iconos: (par[0] as TextureRect).texture = GeneradorIconosAoM.obtener_icono(String(par[1]))
 	for lbl: Label in [_label_comida, _label_madera, _label_oro, _label_prestigio, _label_poblacion]:
 		lbl.add_theme_color_override("font_color", TemaMitologico.COLOR_MARFIL)
 	for b: Label in [_badge_comida, _badge_madera, _badge_oro]:
 		b.add_theme_color_override("font_color", TemaMitologico.COLOR_ORO_BRILLANTE)
 
-
 func _conectar_botones() -> void:
 	_boton_edad.pressed.connect(_al_pulsar_avanzar_edad)
 	CatalogoUIAoM.conectar_tooltip(_boton_edad, func() -> void: EventBus.notificar_tooltip_accion(CatalogoUIAoM.construir_tooltip_edad()))
+	_boton_audio.pressed.connect(func() -> void:
+		if GestorAudio != null: GestorAudio.alternar_silencio())
 	_boton_menu.pressed.connect(func() -> void:
-		if _modal_pausa != null: _modal_pausa.alternar()
-	)
+		if _modal_pausa != null: _modal_pausa.alternar())
 	_boton_ocioso.pressed.connect(_al_pulsar_ocioso)
 	CatalogoUIAoM.conectar_tooltip(_boton_ocioso, _mostrar_tooltip_ocioso)
 
@@ -167,3 +170,9 @@ func _actualizar_estado_boton_edad() -> void:
 func _al_pulsar_avanzar_edad() -> void:
 	var avance: ComponenteAvanceEdad = _obtener_avance_jugador()
 	if avance != null: avance.iniciar_avance(); _actualizar_estado_boton_edad()
+
+func _refrescar_boton_audio() -> void:
+	if _boton_audio == null: return
+	var mute: bool = GestorAudio != null and GestorAudio.silenciado
+	_boton_audio.text = "🔇" if mute else "🔊"
+	_boton_audio.modulate = Color(0.82, 0.52, 0.48, 1.0) if mute else Color.WHITE

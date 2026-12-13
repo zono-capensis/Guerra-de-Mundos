@@ -51,6 +51,10 @@ static func vender_recurso(tipo_recurso: int, equipo_id: int = 0) -> int:
 	var clave: String = "venta_comida" if tipo_recurso == ResourceManager.TipoRecurso.COMIDA else "venta_madera"
 	_tasas[clave] = maxi(int(_tasas[clave]) - PASO_VENTA, TASA_VENTA_MIN)
 	_ultimo_tick_ms = Time.get_ticks_msec()
+	if equipo_id == 0:
+		var ml: SceneTree = Engine.get_main_loop() as SceneTree
+		var ga: Node = ml.root.get_node_or_null("GestorAudio") if (ml != null and ml.root != null) else null
+		if ga != null and ga.has_method("reproducir_ui"): ga.call("reproducir_ui", "comercio_oro", 0.08)
 	return tasa
 
 
@@ -66,6 +70,10 @@ static func comprar_recurso(tipo_recurso: int, equipo_id: int = 0) -> int:
 	var clave: String = "compra_comida" if tipo_recurso == ResourceManager.TipoRecurso.COMIDA else "compra_madera"
 	_tasas[clave] = mini(int(_tasas[clave]) + PASO_COMPRA, TASA_COMPRA_MAX)
 	_ultimo_tick_ms = Time.get_ticks_msec()
+	if equipo_id == 0:
+		var ml: SceneTree = Engine.get_main_loop() as SceneTree
+		var ga: Node = ml.root.get_node_or_null("GestorAudio") if (ml != null and ml.root != null) else null
+		if ga != null and ga.has_method("reproducir_ui"): ga.call("reproducir_ui", "comercio_oro", 0.08)
 	return costo_oro
 
 
@@ -76,6 +84,9 @@ static func calcular_oro_caravana(distancia: float) -> int:
 static func mostrar_texto_flotante_oro(arbol: SceneTree, pos: Vector3, cantidad: int) -> void:
 	if arbol == null or arbol.current_scene == null or cantidad <= 0:
 		return
+	var ga: Node = arbol.root.get_node_or_null("GestorAudio") if arbol.root != null else null
+	if ga != null and ga.has_method("reproducir_3d"):
+		ga.call("reproducir_3d", "comercio_oro", pos, 0.12)
 	var lbl: Label3D = Label3D.new()
 	lbl.name = "TextoFlotanteOro"
 	lbl.text = "+%d Oro" % cantidad

@@ -1,8 +1,9 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://src/ui/menu_principal.gd" id="1_menu"]
 [ext_resource type="PackedScene" path="res://src/ui/diorama_menu_3d.tscn" id="2_diorama"]
 [ext_resource type="Script" path="res://src/ui/panel_ranuras_jugadores.gd" id="3_ranuras"]
+[ext_resource type="Script" path="res://src/ui/panel_controles_audio.gd" id="4_audio"]
 
 [node name="MenuPrincipal" type="Control"]
 layout_mode = 3
@@ -73,6 +74,37 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 13
 text = "Griegos, Egipcios y Nórdicos • Mapas 260x260 m • Hasta 5 Jugadores"
 autowrap_mode = 2
+
+[node name="PanelAudioIzq" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 34.0
+offset_top = -176.0
+offset_right = 414.0
+offset_bottom = -24.0
+grow_vertical = 0
+
+[node name="MargenAudio" type="MarginContainer" parent="PanelAudioIzq"]
+layout_mode = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 12
+
+[node name="VBoxAudio" type="VBoxContainer" parent="PanelAudioIzq/MargenAudio"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="TituloAudio" type="Label" parent="PanelAudioIzq/MargenAudio/VBoxAudio"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "AUDIO Y MÚSICA"
+
+[node name="PanelControlesAudio" type="VBoxContainer" parent="PanelAudioIzq/MargenAudio/VBoxAudio"]
+layout_mode = 2
+script = ExtResource("4_audio")
 
 [node name="PanelConfig" type="PanelContainer" parent="."]
 layout_mode = 1

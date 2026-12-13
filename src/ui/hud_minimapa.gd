@@ -49,7 +49,7 @@ func _gui_input(event: InputEvent) -> void:
 
 func _draw() -> void:
 	var rect_total: Rect2 = Rect2(Vector2.ZERO, size)
-	draw_rect(rect_total, COLOR_TERRENO)
+	draw_rect(rect_total, PerfilesBiomaVisual.obtener_color_minimapa(get_tree()))
 	var niebla: SistemaNieblaGuerra = _obtener_niebla()
 	var tam_mundo: Vector2 = niebla.obtener_tamano_mapa() if niebla != null else tamano_mapa_por_defecto
 	_dibujar_topografia(tam_mundo)

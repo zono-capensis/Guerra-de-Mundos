@@ -48,7 +48,7 @@ static func generar_en_escena(raiz: Node3D, bioma: int, centros_plaza: Array[Vec
 	for clave: String in ["hex_cesped", "hex_camino", "hex_agua", "hex_puente", "hex_montana"]:
 		var xfms: Array[Transform3D] = listas[clave] as Array[Transform3D]
 		if xfms.is_empty(): continue
-		var mm_node: MultiMeshInstance3D = _crear_multimesh(clave, xfms, clave == "hex_montana")
+		var mm_node: MultiMeshInstance3D = _crear_multimesh(clave, xfms, clave == "hex_montana", bioma)
 		if mm_node != null: contenedor.add_child(mm_node)
 	_ocultar_plano_terreno_antiguo(raiz)
 	return contenedor
@@ -105,7 +105,7 @@ static func _xfm(x: float, y: float, z: float, rot_y: float, esc_xz: float, esc_
 	return Transform3D(Basis(Vector3.UP, rot_y).scaled(Vector3(esc_xz, esc_y, esc_xz)), Vector3(x, y, z))
 
 
-static func _crear_multimesh(clave: String, xfms: Array[Transform3D], con_sombra: bool) -> MultiMeshInstance3D:
+static func _crear_multimesh(clave: String, xfms: Array[Transform3D], con_sombra: bool, bioma: int = 0) -> MultiMeshInstance3D:
 	var malla: Mesh = _obtener_malla(clave)
 	if malla == null: return null
 	var mm: MultiMesh = MultiMesh.new()
@@ -116,6 +116,8 @@ static func _crear_multimesh(clave: String, xfms: Array[Transform3D], con_sombra
 	var nodo: MultiMeshInstance3D = MultiMeshInstance3D.new()
 	nodo.name = "MultiMesh_" + clave
 	nodo.multimesh = mm
+	var mat_bioma: Material = PerfilesBiomaVisual.obtener_material_loseta(clave, bioma)
+	if mat_bioma != null: nodo.material_override = mat_bioma
 	nodo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if con_sombra else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return nodo
 

@@ -4,9 +4,9 @@ extends Control
 ## Pantalla inicial con Diorama 3D de KayKit, selector de bioma, Modo QA y sala flexible de 5 jugadores.
 
 const MAPAS: Array[Dictionary] = [
-	{"nombre": "Pradera", "ruta": "res://levels/mapa_prueba.tscn", "descripcion": "Pradera abierta 260x260 m con 4 Asentamientos Neutrales y recursos abundantes."},
-	{"nombre": "Paso de Montaña", "ruta": "res://levels/mapa_paso_montana.tscn", "descripcion": "Cordillera central con pasos estratégicos y 4 Asentamientos Neutrales."},
-	{"nombre": "Valle del Río", "ruta": "res://levels/mapa_valle_rio.tscn", "descripcion": "Río central con dos puentes amplios y 4 Asentamientos en ambas orillas."},
+	{"nombre": "Pradera", "ruta": "res://levels/mapa_prueba.tscn", "descripcion": "Pradera verde 260x260 m con 4 Asentamientos Neutrales y recursos abundantes."},
+	{"nombre": "Paso Nevado", "ruta": "res://levels/mapa_paso_montana.tscn", "descripcion": "Tierras nórdicas nevadas con cordillera central, pasos helados y 4 Asentamientos."},
+	{"nombre": "Oasis del Desierto", "ruta": "res://levels/mapa_valle_rio.tscn", "descripcion": "Desierto dorado con río oasis turquesa, dos puentes y 4 Asentamientos."},
 ]
 
 @onready var _panel_titulo: PanelContainer = $PanelTituloIzq as PanelContainer

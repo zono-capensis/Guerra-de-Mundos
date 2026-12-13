@@ -84,7 +84,7 @@ func _registrar_casillas() -> void:
 		var desc: String = String(e["desc"])
 		if btn == null:
 			continue
-		TemaMitologico.aplicar_estilo_casilla(btn, GeneradorIconosAoM.obtener_icono(icono_key), Vector2(48.0, 48.0))
+		TemaMitologico.aplicar_estilo_casilla(btn, CatalogoUIAoM.obtener_icono_ui(icono_key, get_tree()), Vector2(48.0, 48.0))
 		btn.pressed.connect(func() -> void: _solicitar(datos))
 		btn.mouse_entered.connect(func() -> void: _mostrar_tooltip_edificio(datos, desc))
 		btn.button_down.connect(func() -> void: _mostrar_tooltip_edificio(datos, desc))

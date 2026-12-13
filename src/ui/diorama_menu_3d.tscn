@@ -1,0 +1,44 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://src/ui/diorama_menu_3d.gd" id="1_diorama"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_menu"]
+sky_top_color = Color(0.20, 0.46, 0.84, 1)
+sky_horizon_color = Color(0.95, 0.77, 0.52, 1)
+ground_bottom_color = Color(0.18, 0.22, 0.16, 1)
+ground_horizon_color = Color(0.72, 0.60, 0.42, 1)
+
+[sub_resource type="Sky" id="Sky_menu"]
+sky_material = SubResource("ProceduralSkyMaterial_menu")
+
+[sub_resource type="Environment" id="Environment_menu"]
+background_mode = 2
+sky = SubResource("Sky_menu")
+ambient_light_source = 3
+ambient_light_sky_contribution = 0.65
+tonemap_mode = 3
+tonemap_exposure = 1.08
+glow_enabled = true
+glow_intensity = 0.4
+glow_bloom = 0.15
+glow_hdr_threshold = 1.05
+
+[node name="DioramaMenu3D" type="Node3D"]
+script = ExtResource("1_diorama")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_menu")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.82, -0.44, 0.37, 0, 0.64, 0.77, -0.57, -0.63, 0.53, 0, 18, 0)
+light_color = Color(1, 0.90, 0.72, 1)
+light_energy = 1.38
+shadow_enabled = true
+
+[node name="PivoteCamara" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0.8, 0)
+
+[node name="Camera3D" type="Camera3D" parent="PivoteCamara"]
+transform = Transform3D(1, 0, 0, 0, 0.788, 0.616, 0, -0.616, 0.788, 0, 12.5, 16.5)
+fov = 44.0
+current = true

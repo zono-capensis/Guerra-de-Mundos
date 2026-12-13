@@ -92,6 +92,35 @@ static func construir_corcel_kaykit(contenedor: Node3D, equipo_id: int) -> void:
 	contenedor.add_child(corcel)
 
 
+static func construir_llama_kaykit(contenedor: Node3D, equipo_id: int) -> void:
+	var lana: Material = PaletasCulturales.mat(Color(0.95, 0.90, 0.78, 1.0), 0.94)
+	var lana_pecho: Material = PaletasCulturales.mat(Color(0.98, 0.94, 0.85, 1.0), 0.94)
+	var cuero: Material = PaletasCulturales.mat(Color(0.50, 0.31, 0.16, 1.0), 0.92)
+	var oscuro: Material = PaletasCulturales.mat(Color(0.16, 0.12, 0.10, 1.0), 0.88)
+	var bando: Material = FabricaTexturasPBR.obtener_material_arquitectura("tela_bando", equipo_id)
+	var oro_brillo: Material = PaletasCulturales.mat_emisivo(Color(1.0, 0.82, 0.22, 1.0), 0.85)
+	var bronce: Material = FabricaTexturasPBR.obtener_material_arquitectura("metal_bronce")
+	var llama: Node3D = Node3D.new()
+	llama.name = "LlamaKayKit"
+	PaletasCulturales.caja(llama, Vector3(0.60, 0.56, 1.28), Vector3(0.0, 0.88, 0.0), lana)
+	PaletasCulturales.esfera(llama, 0.36, 0.58, Vector3(0.0, 0.96, 0.54), lana_pecho, 7)
+	for lx: float in [-0.19, 0.19]:
+		for lz: float in [-0.44, 0.44]:
+			PaletasCulturales.cilindro(llama, 0.075, 0.055, 0.70, Vector3(lx, 0.35, lz), lana, 6)
+	PaletasCulturales.caja(llama, Vector3(0.26, 0.86, 0.28), Vector3(0.0, 1.48, 0.52), lana, Vector3(14.0, 0.0, 0.0))
+	PaletasCulturales.caja(llama, Vector3(0.26, 0.24, 0.44), Vector3(0.0, 1.90, 0.72), lana)
+	PaletasCulturales.caja(llama, Vector3(0.14, 0.10, 0.12), Vector3(0.0, 1.86, 0.94), oscuro)
+	for sx: float in [-0.09, 0.09]:
+		PaletasCulturales.prisma(llama, Vector3(0.08, 0.26, 0.08), Vector3(sx, 2.10, 0.58), lana)
+	PaletasCulturales.caja(llama, Vector3(0.68, 0.36, 0.78), Vector3(0.0, 0.98, -0.02), bando)
+	for sx: float in [-0.40, 0.40]:
+		PaletasCulturales.caja(llama, Vector3(0.28, 0.42, 0.58), Vector3(sx, 0.88, -0.04), cuero)
+		PaletasCulturales.caja(llama, Vector3(0.22, 0.12, 0.36), Vector3(sx, 1.12, -0.04), oro_brillo)
+	PaletasCulturales.cilindro(llama, 0.025, 0.03, 1.15, Vector3(0.0, 1.65, -0.34), bronce, 5)
+	PaletasCulturales.caja(llama, Vector3(0.05, 0.30, 0.48), Vector3(0.0, 2.02, -0.58), bando)
+	contenedor.add_child(llama)
+
+
 static func agregar_detalles_recurso(contenedor: Node3D, clave: String) -> void:
 	if clave == "mina_oro":
 		var oro: StandardMaterial3D = PaletasCulturales.mat_emisivo(Color(0.98, 0.78, 0.18, 1.0), 0.75)

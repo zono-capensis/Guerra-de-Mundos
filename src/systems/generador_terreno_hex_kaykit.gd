@@ -77,8 +77,8 @@ static func _clasificar_celda(p: Vector2, bioma: int, plazas: Array[Vector3], y_
 
 static func _es_camino_o_plaza(p: Vector2, bioma: int, plazas: Array[Vector3]) -> bool:
 	for centro: Vector3 in plazas:
-		var es_esquina: bool = absf(centro.x) > 75.0 and absf(centro.z) > 75.0
-		if p.distance_to(Vector2(centro.x, centro.z)) <= (11.0 if es_esquina else 7.2):
+		var es_base: bool = (absf(centro.x) > 75.0 and absf(centro.z) > 75.0) or centro.z < -95.0
+		if p.distance_to(Vector2(centro.x, centro.z)) <= (11.5 if es_base else 7.2):
 			return true
 	if bioma == 2:
 		return (

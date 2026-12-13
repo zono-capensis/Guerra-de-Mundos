@@ -16,6 +16,18 @@ static func ocultar_tooltip() -> void:
 		EventBus.notificar_tooltip_ocultar()
 
 
+static func obtener_icono_ui(clave: String, arbol: SceneTree = null) -> Texture2D:
+	return RenderizadorIconosKayKit.obtener_icono(clave, arbol)
+
+
+static func obtener_clave_tipo_agrupacion(entidad: Node3D) -> String:
+	if entidad == null: return "centro_urbano"
+	var datos_u: DatosUnidad = entidad.get("datos_unidad") as DatosUnidad
+	if datos_u != null and not datos_u.id_unidad.is_empty():
+		return datos_u.id_unidad.to_lower()
+	return obtener_clave_icono_entidad(entidad)
+
+
 static func obtener_clave_icono_entidad(entidad: Node3D) -> String:
 	if entidad == null: return "centro_urbano"
 	var datos_u: DatosUnidad = entidad.get("datos_unidad") as DatosUnidad

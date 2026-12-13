@@ -74,7 +74,7 @@ func _al_seleccionar_entidad(entidad: Node3D) -> void:
 		_al_cambiar_salud(_salud_actual.salud_actual, _salud_actual.salud_maxima)
 	else:
 		_barra_salud.visible = false; _label_salud.text = ""
-	_icono_retrato.texture = GeneradorIconosAoM.obtener_icono(CatalogoUIAoM.obtener_clave_icono_entidad(entidad))
+	_icono_retrato.texture = CatalogoUIAoM.obtener_icono_ui(CatalogoUIAoM.obtener_clave_tipo_agrupacion(entidad), get_tree())
 	_titulo.text = CatalogoUIAoM.obtener_nombre_entidad(entidad)
 	_construir_botones()
 	_fila_progreso.visible = _entrenador_actual != null or (_avance_actual != null and _avance_actual.esta_avanzando())
@@ -124,7 +124,7 @@ func _construir_botones() -> void:
 		if datos == null: continue
 		var boton: Button = Button.new()
 		boton.focus_mode = Control.FOCUS_NONE; boton.text = ""
-		TemaMitologico.aplicar_estilo_casilla(boton, GeneradorIconosAoM.obtener_icono(CatalogoUIAoM.obtener_clave_icono_unidad(datos)), Vector2(54.0, 54.0))
+		TemaMitologico.aplicar_estilo_casilla(boton, CatalogoUIAoM.obtener_icono_ui(CatalogoUIAoM.obtener_clave_icono_unidad(datos), get_tree()), Vector2(54.0, 54.0))
 		boton.pressed.connect(func() -> void: _solicitar_entrenamiento(datos))
 		CatalogoUIAoM.conectar_tooltip(boton, func() -> void: _tooltip_unidad(datos))
 		_contenedor_botones.add_child(boton); _botones_por_datos.append({"boton": boton, "datos": datos})

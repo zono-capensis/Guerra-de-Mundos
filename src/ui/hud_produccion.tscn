@@ -1,9 +1,10 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://src/ui/hud_produccion.gd" id="1_hud_prod"]
 [ext_resource type="Script" path="res://src/ui/panel_tecnologias_edificio.gd" id="2_panel_tec"]
 [ext_resource type="Script" path="res://src/ui/panel_acciones_defensa.gd" id="3_panel_def"]
 [ext_resource type="Script" path="res://src/ui/panel_comercio_mercado.gd" id="4_panel_com"]
+[ext_resource type="Script" path="res://src/ui/panel_seleccion_agrupada.gd" id="5_panel_agr"]
 
 [node name="HudProduccion" type="CanvasLayer"]
 layer = 11
@@ -182,6 +183,12 @@ custom_minimum_size = Vector2(54, 54)
 layout_mode = 2
 focus_mode = 0
 text = ""
+
+[node name="SeccionAgrupada" type="HBoxContainer" parent="RaizProduccion/PanelProduccion/Margen/HBoxPrincipal/ColumnaAcciones"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("5_panel_agr")
 
 [node name="SeccionTecnologias" type="VBoxContainer" parent="RaizProduccion/PanelProduccion/Margen/HBoxPrincipal/ColumnaAcciones"]
 visible = false

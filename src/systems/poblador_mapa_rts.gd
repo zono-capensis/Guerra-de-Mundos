@@ -9,9 +9,10 @@ const RUTA_ARBUSTO: String = "res://src/entities/arbusto_comida.tscn"
 const RUTA_ANIMAL: String = "res://src/entities/animal_cazable.tscn"
 const RUTA_ASENTAMIENTO: String = "res://src/entities/asentamiento_neutral.tscn"
 
-const BASES_4: Array[Vector3] = [
+const BASES_5: Array[Vector3] = [
 	Vector3(-92.0, 0.0, 92.0), Vector3(92.0, 0.0, 92.0),
 	Vector3(92.0, 0.0, -92.0), Vector3(-92.0, 0.0, -92.0),
+	Vector3(0.0, 0.0, -104.0),
 ]
 const ASENTAMIENTOS_4: Array[Vector3] = [
 	Vector3(-46.0, 0.0, 34.0), Vector3(46.0, 0.0, -34.0),
@@ -41,8 +42,9 @@ func _ready() -> void:
 	_rng.seed = semilla + bioma * 97
 	_asegurar_cuatro_asentamientos()
 	_recolectar_zonas_prohibidas()
-	for base: Vector3 in BASES_4:
+	for base: Vector3 in BASES_5:
 		var dir_f: Vector3 = Vector3(signf(base.x), 0.0, signf(base.z))
+		if dir_f.length_squared() < 0.01: dir_f = Vector3(0.0, 0.0, -1.0)
 		_poblar_anillo_1_base(self, base, dir_f)
 	_poblar_anillo_2_intermedio(self)
 	_poblar_anillo_3_centro(self)
@@ -67,7 +69,7 @@ func _asegurar_cuatro_asentamientos() -> void:
 
 
 func _recolectar_zonas_prohibidas() -> void:
-	_evitar_edificios = BASES_4.duplicate()
+	_evitar_edificios = BASES_5.duplicate()
 	for pos_a: Vector3 in ASENTAMIENTOS_4: _evitar_edificios.append(pos_a)
 	for hermano: Node in get_parent().get_children():
 		if hermano != self and hermano is Node3D: _ocupadas.append((hermano as Node3D).position)

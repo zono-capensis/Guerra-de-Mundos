@@ -25,7 +25,8 @@ var _d_caballeria: DatosUnidad = null; var _d_catapulta: DatosUnidad = null; var
 
 func _ready() -> void:
 	_cargar_fichas()
-	aplicar_dificultad(GameState.dificultad_ia if GameState != null else 1)
+	var dif: int = GameState.obtener_dificultad_jugador(equipo_id) if GameState != null else 1
+	aplicar_dificultad(dif)
 
 func aplicar_dificultad(dificultad: int) -> void:
 	_perfil = TacticaIA.obtener_perfil(dificultad)

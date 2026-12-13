@@ -140,23 +140,11 @@ func _construir_modelo_llama() -> void:
 	var r: Node3D = Node3D.new()
 	r.name = "VisualUnidad"
 	add_child(r)
-	var lana: Material = PaletasCulturales.mat(Color(0.92, 0.86, 0.74, 1.0), 0.94)
-	var alforja: Material = PaletasCulturales.mat(Color(0.56, 0.36, 0.20, 1.0), 0.92)
-	var bando: Material = FabricaTexturasPBR.obtener_material_arquitectura("tela_bando", equipo_id)
-	var oro: Material = FabricaTexturasPBR.obtener_material_arquitectura("metal_bronce")
-	PaletasCulturales.caja(r, Vector3(0.56, 0.54, 1.24), Vector3(0.0, 0.86, 0.0), lana)
-	for lx: float in [-0.18, 0.18]:
-		for lz: float in [-0.42, 0.42]:
-			PaletasCulturales.cilindro(r, 0.07, 0.055, 0.68, Vector3(lx, 0.34, lz), lana, 6)
-	PaletasCulturales.caja(r, Vector3(0.24, 0.82, 0.26), Vector3(0.0, 1.44, 0.48), lana, Vector3(14.0, 0.0, 0.0))
-	PaletasCulturales.caja(r, Vector3(0.24, 0.22, 0.42), Vector3(0.0, 1.84, 0.68), lana)
-	for sx: float in [-0.08, 0.08]:
-		PaletasCulturales.prisma(r, Vector3(0.07, 0.22, 0.07), Vector3(sx, 2.02, 0.54), lana)
-	PaletasCulturales.caja(r, Vector3(0.64, 0.34, 0.72), Vector3(0.0, 0.96, -0.02), bando)
-	for sx: float in [-0.38, 0.38]:
-		PaletasCulturales.caja(r, Vector3(0.24, 0.38, 0.52), Vector3(sx, 0.86, -0.04), alforja)
-		PaletasCulturales.caja(r, Vector3(0.26, 0.08, 0.18), Vector3(sx, 1.06, -0.04), oro)
-	DecoradorModelosGLB.aplicar_indicador_unidad(r, r, equipo_id, AABB(Vector3(-0.4, 0.0, -0.7), Vector3(0.8, 1.9, 1.4)))
+	var modelo: Node3D = CargadorModelosGLB.intentar_cargar_modelo("caravana_llama", "units", equipo_id, self)
+	if modelo != null:
+		r.add_child(modelo)
+		if modelo.has_meta("animation_player_glb"):
+			r.set_meta("animation_player_glb", modelo.get_meta("animation_player_glb"))
 	add_child(ComponenteAnimacionVisual.new())
 
 

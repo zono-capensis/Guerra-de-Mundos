@@ -5,6 +5,7 @@ extends Node
 signal unidad_seleccionada(entidad: Node3D)
 signal unidad_deseleccionada(entidad: Node3D)
 signal seleccion_limpiada()
+signal seleccion_actualizada(entidades: Array[Node3D])
 signal recurso_cambiado(tipo_recurso: int, nueva_cantidad: int, equipo_id: int)
 signal recursos_actualizados(recursos: Dictionary, equipo_id: int)
 signal poblacion_actualizada(actual: int, maxima: int, equipo_id: int)
@@ -44,6 +45,10 @@ func notificar_unidad_deseleccionada(entidad: Node3D) -> void:
 
 func notificar_seleccion_limpiada() -> void:
 	seleccion_limpiada.emit()
+
+
+func notificar_seleccion_actualizada(entidades: Array[Node3D]) -> void:
+	seleccion_actualizada.emit(entidades)
 
 
 func notificar_recurso_cambiado(tipo_recurso: int, nueva_cantidad: int, equipo_id: int = 0) -> void:

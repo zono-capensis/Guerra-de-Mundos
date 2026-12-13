@@ -29,6 +29,13 @@ static func intentar_cargar_modelo(clave: String, categoria: String, equipo_id: 
 	if categoria == "units" and c_low == "caballeria":
 		return _crear_caballeria_kaykit(equipo_id)
 	var ruta: String = obtener_ruta_esperada(c_low, categoria)
+	if categoria == "units" and c_low == "caravana_llama" and not ResourceLoader.exists(ruta):
+		var cont_ll: Node3D = Node3D.new()
+		cont_ll.name = "ModeloGLB_caravana_llama"
+		DecoradorModelosGLB.construir_llama_kaykit(cont_ll, maxi(equipo_id, 0))
+		if equipo_id >= 0:
+			DecoradorModelosGLB.aplicar_indicador_unidad(cont_ll, cont_ll, equipo_id, AABB(Vector3(-0.4, 0.0, -0.7), Vector3(0.8, 2.1, 1.4)))
+		return cont_ll
 	if not ResourceLoader.exists(ruta):
 		return null
 	var escena: PackedScene = _obtener_escena(ruta)

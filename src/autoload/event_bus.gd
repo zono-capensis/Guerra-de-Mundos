@@ -13,6 +13,13 @@ signal modo_construccion_cancelado()
 signal estado_modo_construccion_cambiado(activo: bool)
 signal edificio_completado(edificio: Node3D, datos: DatosEdificio)
 signal entidad_muerta(entidad: Node3D)
+signal edad_avanzada(nueva_edad: int, nombre_edad: String)
+signal selector_patrocinador_solicitado(candidatos: Array[DatosPatrocinador])
+signal patrocinador_seleccionado(patrocinador: DatosPatrocinador)
+signal decreto_disponible_cambiado(patrocinador: DatosPatrocinador)
+signal modo_decreto_solicitado()
+signal modo_decreto_cancelado()
+signal estado_modo_decreto_cambiado(activo: bool)
 
 
 func notificar_unidad_seleccionada(entidad: Node3D) -> void:
@@ -62,3 +69,32 @@ func notificar_edificio_completado(edificio: Node3D, datos: DatosEdificio) -> vo
 func notificar_entidad_muerta(entidad: Node3D) -> void:
 	if entidad != null:
 		entidad_muerta.emit(entidad)
+
+
+func notificar_edad_avanzada(nueva_edad: int, nombre_edad: String) -> void:
+	edad_avanzada.emit(nueva_edad, nombre_edad)
+
+
+func notificar_selector_patrocinador(candidatos: Array[DatosPatrocinador]) -> void:
+	selector_patrocinador_solicitado.emit(candidatos)
+
+
+func notificar_patrocinador_seleccionado(patrocinador: DatosPatrocinador) -> void:
+	if patrocinador != null:
+		patrocinador_seleccionado.emit(patrocinador)
+
+
+func notificar_decreto_disponible(patrocinador: DatosPatrocinador) -> void:
+	decreto_disponible_cambiado.emit(patrocinador)
+
+
+func notificar_modo_decreto_solicitado() -> void:
+	modo_decreto_solicitado.emit()
+
+
+func notificar_modo_decreto_cancelado() -> void:
+	modo_decreto_cancelado.emit()
+
+
+func notificar_estado_modo_decreto(activo: bool) -> void:
+	estado_modo_decreto_cambiado.emit(activo)

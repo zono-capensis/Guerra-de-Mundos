@@ -1,7 +1,7 @@
 class_name ComponenteSalud
 extends Node3D
 
-## Gestiona salud, daño, barra visual ligera 3D y destrucción limpia de la entidad padre.
+## Gestiona salud, bonificación pasiva de EdadManager, barra visual 3D y muerte limpia.
 
 const GRUPO_CON_SALUD: StringName = &"entidades_con_salud"
 
@@ -13,6 +13,7 @@ signal entidad_muerta(entidad: Node3D)
 @export var altura_barra_3d: float = 2.35
 
 var salud_actual: float = 100.0
+var _salud_base: float = 100.0
 var _muerto: bool = false
 var _barra_fondo: MeshInstance3D = null
 var _barra_vida: MeshInstance3D = null
@@ -20,16 +21,26 @@ var _material_vida: StandardMaterial3D = null
 
 
 func _ready() -> void:
+	_salud_base = salud_maxima
+	salud_maxima = _salud_base * _obtener_factor_salud()
 	salud_actual = salud_maxima
 	var padre: Node = get_parent()
 	if padre != null and not padre.is_in_group(GRUPO_CON_SALUD):
 		padre.add_to_group(GRUPO_CON_SALUD)
+	if EventBus != null:
+		EventBus.patrocinador_seleccionado.connect(_al_aplicar_patrocinador)
 	if mostrar_barra_3d:
 		_crear_barra_3d()
 
 
+func _exit_tree() -> void:
+	if EventBus != null and EventBus.patrocinador_seleccionado.is_connected(_al_aplicar_patrocinador):
+		EventBus.patrocinador_seleccionado.disconnect(_al_aplicar_patrocinador)
+
+
 func configurar_salud_maxima(nueva_maxima: float) -> void:
-	salud_maxima = maxf(nueva_maxima, 1.0)
+	_salud_base = maxf(nueva_maxima, 1.0)
+	salud_maxima = _salud_base * _obtener_factor_salud()
 	salud_actual = salud_maxima
 	_actualizar_barra_3d()
 
@@ -50,6 +61,24 @@ func esta_vivo() -> bool:
 
 func obtener_porcentaje() -> float:
 	return clampf(salud_actual / maxf(salud_maxima, 1.0), 0.0, 1.0)
+
+
+func _al_aplicar_patrocinador(patrocinador: DatosPatrocinador) -> void:
+	if _muerto or patrocinador == null or patrocinador.tipo_bono_pasivo != DatosPatrocinador.TipoBono.SALUD_TROPAS:
+		return
+	var nueva_maxima: float = _salud_base * _obtener_factor_salud()
+	var incremento: float = maxf(nueva_maxima - salud_maxima, 0.0)
+	salud_maxima = nueva_maxima
+	salud_actual = minf(salud_actual + incremento, salud_maxima)
+	_actualizar_barra_3d()
+	salud_cambiada.emit(salud_actual, salud_maxima)
+
+
+func _obtener_factor_salud() -> float:
+	var padre: Node3D = get_parent() as Node3D
+	if EdadManager != null and padre is CharacterBody3D and BuscadorEntornoRTS.obtener_equipo(padre) == 0:
+		return EdadManager.multiplicador_salud_tropas
+	return 1.0
 
 
 func _morir() -> void:

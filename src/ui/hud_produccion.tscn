@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://src/ui/hud_produccion.gd" id="1_hud_prod"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_prod"]
-bg_color = Color(0.08, 0.11, 0.14, 0.84)
+bg_color = Color(0.08, 0.11, 0.14, 0.86)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
@@ -24,7 +24,7 @@ anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -220.0
+offset_top = -280.0
 offset_bottom = -86.0
 grow_horizontal = 2
 grow_vertical = 0
@@ -38,9 +38,9 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -240.0
-offset_top = -126.0
-offset_right = 240.0
+offset_left = -260.0
+offset_top = -184.0
+offset_right = 260.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
@@ -71,6 +71,13 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 12
 alignment = 1
+
+[node name="BotonAvanzarEdad" type="Button" parent="RaizProduccion/PanelProduccion/Margen/VBox"]
+visible = false
+custom_minimum_size = Vector2(360, 50)
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "Avanzar Edad"
 
 [node name="FilaProgreso" type="HBoxContainer" parent="RaizProduccion/PanelProduccion/Margen/VBox"]
 layout_mode = 2

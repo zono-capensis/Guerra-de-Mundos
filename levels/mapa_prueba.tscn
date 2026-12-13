@@ -1,4 +1,4 @@
-[gd_scene load_steps=24 format=3]
+[gd_scene load_steps=27 format=3]
 
 [ext_resource type="Script" path="res://src/systems/inicializador_navegacion.gd" id="1_nav_init"]
 [ext_resource type="Script" path="res://src/systems/camara_rts.gd" id="2_camara_rts"]
@@ -16,6 +16,9 @@
 [ext_resource type="PackedScene" path="res://src/ui/hud_produccion.tscn" id="14_hud_prod"]
 [ext_resource type="PackedScene" path="res://src/entities/hoplita.tscn" id="15_hoplita"]
 [ext_resource type="PackedScene" path="res://src/entities/arquero.tscn" id="16_arquero"]
+[ext_resource type="PackedScene" path="res://src/ui/modal_patrocinadores.tscn" id="17_modal_pat"]
+[ext_resource type="PackedScene" path="res://src/ui/hud_decreto.tscn" id="18_hud_dec"]
+[ext_resource type="Script" path="res://src/systems/sistema_decreto_tactico.gd" id="19_sis_dec"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_cielo"]
 sky_top_color = Color(0.28, 0.56, 0.88, 1)
@@ -123,6 +126,9 @@ escena_obra = ExtResource("12_obra")
 contenedor_edificios = NodePath("../NavigationRegion3D/Edificios")
 sistema_seleccion = NodePath("../SistemaSeleccion")
 
+[node name="SistemaDecretoTactico" type="Node" parent="."]
+script = ExtResource("19_sis_dec")
+
 [node name="CapaSeleccionUI" type="CanvasLayer" parent="."]
 
 [node name="RectanguloSeleccion" type="Control" parent="CapaSeleccionUI"]
@@ -140,6 +146,10 @@ script = ExtResource("5_rectangulo")
 [node name="HudConstruccion" parent="." instance=ExtResource("13_hud_const")]
 
 [node name="HudProduccion" parent="." instance=ExtResource("14_hud_prod")]
+
+[node name="HudDecreto" parent="." instance=ExtResource("18_hud_dec")]
+
+[node name="ModalPatrocinadores" parent="." instance=ExtResource("17_modal_pat")]
 
 [node name="Unidades" type="Node3D" parent="." groups=["contenedor_unidades"]]
 

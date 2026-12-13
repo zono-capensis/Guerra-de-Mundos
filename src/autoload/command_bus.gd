@@ -8,6 +8,7 @@ signal orden_construir_emitida(orden: OrdenConstruir)
 signal orden_asignar_templo_emitida(orden: OrdenAsignarTemplo)
 signal orden_atacar_emitida(orden: OrdenAtacar)
 signal orden_entrenar_emitida(orden: OrdenEntrenar)
+signal orden_decreto_tactico_emitida(orden: OrdenDecretoTactico)
 
 
 func emitir_orden_mover(unidades: Array[Node3D], destino: Vector3, emisor_id: int = 0) -> void:
@@ -44,3 +45,13 @@ func emitir_orden_entrenar(edificio: Node3D, datos_unidad: DatosUnidad, emisor_i
 	if edificio == null or datos_unidad == null:
 		return
 	orden_entrenar_emitida.emit(OrdenEntrenar.new(edificio, datos_unidad, emisor_id))
+
+
+func emitir_orden_decreto_tactico(
+	patrocinador: DatosPatrocinador,
+	posicion_objetivo: Vector3,
+	equipo_id: int = 0
+) -> void:
+	if patrocinador == null:
+		return
+	orden_decreto_tactico_emitida.emit(OrdenDecretoTactico.new(patrocinador, posicion_objetivo, equipo_id))

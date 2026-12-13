@@ -147,14 +147,20 @@ func _procesar_ataque(delta: float) -> void:
 
 
 func _ejecutar_golpe() -> void:
+	var dano_efectivo: float = obtener_dano_efectivo()
 	if es_distancia:
 		var flecha: ProyectilFlecha = ProyectilFlecha.new()
 		var contenedor: Node = get_tree().current_scene if get_tree().current_scene != null else _cuerpo.get_parent()
 		if contenedor != null:
 			contenedor.add_child(flecha)
-			flecha.configurar(_cuerpo.global_position + Vector3(0.0, 1.35, 0.0), _objetivo, dano_ataque)
+			flecha.configurar(_cuerpo.global_position + Vector3(0.0, 1.35, 0.0), _objetivo, dano_efectivo)
 	elif _salud_objetivo != null:
-		_salud_objetivo.recibir_dano(dano_ataque)
+		_salud_objetivo.recibir_dano(dano_efectivo)
+
+
+func obtener_dano_efectivo() -> float:
+	var factor: float = EdadManager.multiplicador_dano_tropas if (EdadManager != null and BuscadorEntornoRTS.obtener_equipo(_cuerpo) == 0) else 1.0
+	return dano_ataque * factor
 
 
 func _rango_efectivo() -> float:

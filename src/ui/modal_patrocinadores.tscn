@@ -1,0 +1,63 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/ui/modal_patrocinadores.gd" id="1_modal"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_modal"]
+bg_color = Color(0.09, 0.11, 0.15, 0.96)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.86, 0.72, 0.36, 0.9)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[node name="ModalPatrocinadores" type="CanvasLayer"]
+layer = 20
+script = ExtResource("1_modal")
+
+[node name="FondoBloqueante" type="ColorRect" parent="."]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+color = Color(0.03, 0.04, 0.06, 0.72)
+
+[node name="Centro" type="CenterContainer" parent="FondoBloqueante"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="PanelModal" type="PanelContainer" parent="FondoBloqueante/Centro"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_modal")
+
+[node name="Margen" type="MarginContainer" parent="FondoBloqueante/Centro/PanelModal"]
+layout_mode = 2
+theme_override_constants/margin_left = 26
+theme_override_constants/margin_top = 22
+theme_override_constants/margin_right = 26
+theme_override_constants/margin_bottom = 26
+
+[node name="VBox" type="VBoxContainer" parent="FondoBloqueante/Centro/PanelModal/Margen"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="TituloModal" type="Label" parent="FondoBloqueante/Centro/PanelModal/Margen/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Avance de Edad — Elige tu Patrocinador"
+horizontal_alignment = 1
+
+[node name="ContenedorTarjetas" type="HBoxContainer" parent="FondoBloqueante/Centro/PanelModal/Margen/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 24
+alignment = 1

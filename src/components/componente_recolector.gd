@@ -68,10 +68,8 @@ func _al_recibir_orden_recolectar(orden: OrdenRecolectar) -> void:
 	componente_inventario.preparar_para_tipo(_tipo_objetivo)
 	_nodo_recurso = orden.objetivo_recurso
 	_comp_recurso = comp
-	if componente_inventario.esta_lleno():
-		_iniciar_entrega()
-	else:
-		_iniciar_viaje_a_recurso(_nodo_recurso, _comp_recurso)
+	if componente_inventario.esta_lleno(): _iniciar_entrega()
+	else: _iniciar_viaje_a_recurso(_nodo_recurso, _comp_recurso)
 
 
 func _al_cancelar_por_otra_orden(orden: Resource) -> void:
@@ -98,7 +96,8 @@ func _procesar_recolectando(delta: float) -> void:
 		_manejar_recurso_perdido()
 		return
 	BuscadorEntornoRTS.rotar_hacia_objetivo(_cuerpo, _nodo_recurso.global_position, delta)
-	_temporizador_ciclo += delta
+	var factor_vel: float = EdadManager.multiplicador_recoleccion if (EdadManager != null and BuscadorEntornoRTS.obtener_equipo(_cuerpo) == 0) else 1.0
+	_temporizador_ciclo += delta * factor_vel
 	if _temporizador_ciclo < _comp_recurso.tiempo_por_ciclo:
 		return
 	_temporizador_ciclo -= _comp_recurso.tiempo_por_ciclo

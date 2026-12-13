@@ -13,6 +13,7 @@ var _toque_primario_activo: bool = false
 var _arrastrando_rectangulo: bool = false
 var _cancelado_multitouch: bool = false
 var _bloqueado_por_construccion: bool = false
+var _bloqueado_por_decreto: bool = false
 var _inicio_toque: Vector2 = Vector2.ZERO
 var _actual_toque: Vector2 = Vector2.ZERO
 
@@ -20,11 +21,16 @@ var _actual_toque: Vector2 = Vector2.ZERO
 func _ready() -> void:
 	if EventBus != null:
 		EventBus.estado_modo_construccion_cambiado.connect(_al_cambiar_modo_construccion)
+		EventBus.estado_modo_decreto_cambiado.connect(_al_cambiar_modo_decreto)
 
 
 func _exit_tree() -> void:
-	if EventBus != null and EventBus.estado_modo_construccion_cambiado.is_connected(_al_cambiar_modo_construccion):
+	if EventBus == null:
+		return
+	if EventBus.estado_modo_construccion_cambiado.is_connected(_al_cambiar_modo_construccion):
 		EventBus.estado_modo_construccion_cambiado.disconnect(_al_cambiar_modo_construccion)
+	if EventBus.estado_modo_decreto_cambiado.is_connected(_al_cambiar_modo_decreto):
+		EventBus.estado_modo_decreto_cambiado.disconnect(_al_cambiar_modo_decreto)
 
 
 func obtener_unidades_seleccionadas() -> Array[Node3D]:
@@ -33,7 +39,7 @@ func obtener_unidades_seleccionadas() -> Array[Node3D]:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _bloqueado_por_construccion:
+	if _bloqueado_por_construccion or _bloqueado_por_decreto:
 		return
 	if event is InputEventScreenTouch:
 		_manejar_toque(event as InputEventScreenTouch)
@@ -48,11 +54,21 @@ func _unhandled_input(event: InputEvent) -> void:
 func _al_cambiar_modo_construccion(activo: bool) -> void:
 	_bloqueado_por_construccion = activo
 	if activo:
-		_toque_primario_activo = false
-		_arrastrando_rectangulo = false
-		_toques_activos.clear()
-		if vista_rectangulo != null:
-			vista_rectangulo.ocultar_rectangulo()
+		_reiniciar_gesto_seleccion()
+
+
+func _al_cambiar_modo_decreto(activo: bool) -> void:
+	_bloqueado_por_decreto = activo
+	if activo:
+		_reiniciar_gesto_seleccion()
+
+
+func _reiniciar_gesto_seleccion() -> void:
+	_toque_primario_activo = false
+	_arrastrando_rectangulo = false
+	_toques_activos.clear()
+	if vista_rectangulo != null:
+		vista_rectangulo.ocultar_rectangulo()
 
 
 func _manejar_toque(evento: InputEventScreenTouch) -> void:

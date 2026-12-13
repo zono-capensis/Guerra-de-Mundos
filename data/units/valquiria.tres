@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="DatosUnidad" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://data/units/datos_unidad.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://src/entities/unidad_mitica.tscn" id="2_escena"]
+
+[resource]
+script = ExtResource("1_script")
+id_unidad = "valquiria"
+nombre_visible = "Valquiria"
+categoria = 5
+costo_comida = 0
+costo_madera = 0
+costo_oro = 110
+costo_prestigio = 15
+costo_poblacion = 3
+tiempo_entrenamiento = 7.0
+salud_maxima = 240.0
+dano_ataque = 24.0
+rango_ataque = 2.3
+cadencia_ataque = 1.1
+es_distancia = false
+proyectil_piedra = false
+velocidad_movimiento = 7.2
+mult_contra_infanteria = 1.0
+mult_contra_arqueros = 1.0
+mult_contra_caballeria = 1.0
+mult_contra_asedio = 1.0
+mult_contra_edificios = 1.0
+escena_unidad = ExtResource("2_escena")

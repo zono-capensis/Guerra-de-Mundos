@@ -1,0 +1,91 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/ui/hud_modo_prueba.gd" id="1_qa"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_qa"]
+bg_color = Color(0.08, 0.1, 0.14, 0.88)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.9, 0.72, 0.28, 0.85)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="HudModoPrueba" type="CanvasLayer"]
+layer = 14
+script = ExtResource("1_qa")
+
+[node name="RaizQA" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -226.0
+offset_top = 56.0
+offset_right = -14.0
+offset_bottom = 350.0
+grow_horizontal = 0
+mouse_filter = 2
+
+[node name="ColumnaQA" type="VBoxContainer" parent="RaizQA"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="BotonQA" type="Button" parent="RaizQA/ColumnaQA"]
+custom_minimum_size = Vector2(72, 48)
+layout_mode = 2
+size_flags_horizontal = 8
+theme_override_font_sizes/font_size = 14
+text = "QA"
+
+[node name="PanelHerramientas" type="PanelContainer" parent="RaizQA/ColumnaQA"]
+visible = false
+layout_mode = 2
+mouse_filter = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_qa")
+
+[node name="Margen" type="MarginContainer" parent="RaizQA/ColumnaQA/PanelHerramientas"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 8
+
+[node name="Lista" type="VBoxContainer" parent="RaizQA/ColumnaQA/PanelHerramientas/Margen"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="BotonRecursosMax" type="Button" parent="RaizQA/ColumnaQA/PanelHerramientas/Margen/Lista"]
+custom_minimum_size = Vector2(192, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "Recursos Max (99999)"
+
+[node name="BotonSubirEdad" type="Button" parent="RaizQA/ColumnaQA/PanelHerramientas/Margen/Lista"]
+custom_minimum_size = Vector2(192, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "Subir Edad"
+
+[node name="BotonVerMapa" type="Button" parent="RaizQA/ColumnaQA/PanelHerramientas/Margen/Lista"]
+custom_minimum_size = Vector2(192, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "Ver Mapa (Niebla)"
+
+[node name="BotonInvocarEnemigo" type="Button" parent="RaizQA/ColumnaQA/PanelHerramientas/Margen/Lista"]
+custom_minimum_size = Vector2(192, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "Invocar Enemigo"

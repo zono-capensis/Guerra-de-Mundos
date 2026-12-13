@@ -7,6 +7,7 @@
 script = ExtResource("1_script")
 id_unidad = "aldeano"
 nombre_visible = "Aldeano"
+categoria = 0
 costo_comida = 50
 costo_madera = 0
 costo_oro = 0

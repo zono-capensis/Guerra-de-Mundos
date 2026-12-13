@@ -25,7 +25,8 @@ const MAPAS: Array[Dictionary] = [
 @onready var _label_desc_mapa: Label = $Centro/PanelMenu/Margen/VBox/SeccionMapa/DescripcionMapa as Label
 @onready var _cont_civ_jugador: HBoxContainer = $Centro/PanelMenu/Margen/VBox/SeccionJugador/TarjetasJugador as HBoxContainer
 @onready var _cont_civ_ia: HBoxContainer = $Centro/PanelMenu/Margen/VBox/SeccionIA/BotonesIA as HBoxContainer
-@onready var _boton_iniciar: Button = $Centro/PanelMenu/Margen/VBox/BotonIniciar as Button
+@onready var _boton_modo_prueba: Button = $Centro/PanelMenu/Margen/VBox/FilaAcciones/BotonModoPrueba as Button
+@onready var _boton_iniciar: Button = $Centro/PanelMenu/Margen/VBox/FilaAcciones/BotonIniciar as Button
 
 var _civilizaciones: Array[DatosCivilizacion] = []
 var _botones_mapa: Array[Button] = []
@@ -40,6 +41,8 @@ func _ready() -> void:
 	get_tree().paused = false
 	if CivilizacionManager != null:
 		_civilizaciones = CivilizacionManager.obtener_todas_civilizaciones()
+	if _boton_modo_prueba != null:
+		_boton_modo_prueba.pressed.connect(_al_alternar_modo_prueba)
 	if _boton_iniciar != null:
 		_boton_iniciar.pressed.connect(_al_iniciar_partida)
 	_construir_botones_mapas()
@@ -115,6 +118,15 @@ func _refrescar_seleccion() -> void:
 		var nombre: String = _civilizaciones[i].nombre_visible if i < _civilizaciones.size() else "Aleatoria"
 		var marca: String = " [✓]" if i == _indice_ia else ""
 		_botones_ia[i].text = "%s%s" % [nombre, marca]
+	if _boton_modo_prueba != null:
+		var activo: bool = GameState != null and GameState.modo_prueba
+		_boton_modo_prueba.text = "Modo Prueba (Recursos Ilimitados): %s" % ("ON" if activo else "OFF")
+
+
+func _al_alternar_modo_prueba() -> void:
+	if GameState != null:
+		GameState.establecer_modo_prueba(not GameState.modo_prueba)
+	_refrescar_seleccion()
 
 
 func _al_iniciar_partida() -> void:

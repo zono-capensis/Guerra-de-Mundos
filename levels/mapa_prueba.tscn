@@ -1,4 +1,4 @@
-[gd_scene load_steps=30 format=3]
+[gd_scene load_steps=31 format=3]
 
 [ext_resource type="Script" path="res://src/systems/inicializador_navegacion.gd" id="1_nav_init"]
 [ext_resource type="Script" path="res://src/systems/camara_rts.gd" id="2_camara_rts"]
@@ -22,6 +22,7 @@
 [ext_resource type="PackedScene" path="res://src/ui/modal_fin_partida.tscn" id="20_modal_fin"]
 [ext_resource type="PackedScene" path="res://src/ui/modal_civilizacion.tscn" id="21_modal_civ"]
 [ext_resource type="PackedScene" path="res://src/ui/hud_minimapa.tscn" id="22_hud_min"]
+[ext_resource type="PackedScene" path="res://src/ui/hud_modo_prueba.tscn" id="23_hud_qa"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_cielo"]
 sky_top_color = Color(0.28, 0.56, 0.88, 1)
@@ -191,6 +192,8 @@ script = ExtResource("5_rectangulo")
 [node name="HudDecreto" parent="." instance=ExtResource("16_hud_dec")]
 
 [node name="HudMinimapa" parent="." instance=ExtResource("22_hud_min")]
+
+[node name="HudModoPrueba" parent="." instance=ExtResource("23_hud_qa")]
 
 [node name="ModalPatrocinadores" parent="." instance=ExtResource("15_modal_pat")]
 

@@ -1,0 +1,79 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://src/entities/edificio_economico.gd" id="1_edif"]
+[ext_resource type="PackedScene" path="res://src/components/componente_seleccionable.tscn" id="2_sel"]
+[ext_resource type="Script" path="res://src/components/componente_salud.gd" id="3_salud"]
+[ext_resource type="Script" path="res://src/components/componente_entrenamiento.gd" id="4_entrenamiento"]
+[ext_resource type="Resource" path="res://data/units/catapulta.tres" id="5_catapulta"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_taller"]
+size = Vector3(4.8, 3.2, 4.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_base"]
+size = Vector3(4.4, 2.0, 3.6)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_piedra"]
+albedo_color = Color(0.46, 0.44, 0.42, 1)
+roughness = 0.92
+
+[sub_resource type="BoxMesh" id="BoxMesh_techo"]
+size = Vector3(4.7, 0.65, 3.9)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_madera"]
+albedo_color = Color(0.42, 0.28, 0.16, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_grua"]
+size = Vector3(0.28, 2.8, 0.28)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_rueda"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 0.18
+radial_segments = 10
+
+[node name="TallerAsedio" type="StaticBody3D"]
+script = ExtResource("1_edif")
+radio_vision = 10.0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+shape = SubResource("BoxShape3D_taller")
+
+[node name="Cuerpo" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, -0.2)
+mesh = SubResource("BoxMesh_base")
+surface_material_override/0 = SubResource("StandardMaterial3D_piedra")
+
+[node name="Techo" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3, -0.2)
+mesh = SubResource("BoxMesh_techo")
+surface_material_override/0 = SubResource("StandardMaterial3D_madera")
+
+[node name="Grua" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.939693, -0.34202, 0, 0.34202, 0.939693, 1.5, 2.2, 1.4)
+mesh = SubResource("BoxMesh_grua")
+surface_material_override/0 = SubResource("StandardMaterial3D_madera")
+
+[node name="RuedaRepuesto" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, -1.6, 0.55, 1.8)
+mesh = SubResource("CylinderMesh_rueda")
+surface_material_override/0 = SubResource("StandardMaterial3D_madera")
+
+[node name="NavigationObstacle3D" type="NavigationObstacle3D" parent="."]
+radius = 3.2
+height = 3.2
+avoidance_enabled = true
+
+[node name="ComponenteSalud" type="Node3D" parent="."]
+script = ExtResource("3_salud")
+salud_maxima = 850.0
+altura_barra_3d = 3.9
+
+[node name="ComponenteEntrenamiento" type="Node" parent="."]
+script = ExtResource("4_entrenamiento")
+unidades_entrenables = Array[Resource]([ExtResource("5_catapulta")])
+distancia_aparicion = 4.4
+
+[node name="ComponenteSeleccionable" parent="." instance=ExtResource("2_sel")]
+transform = Transform3D(5.2, 0, 0, 0, 1, 0, 0, 0, 4.8, 0, 0.05, 0)

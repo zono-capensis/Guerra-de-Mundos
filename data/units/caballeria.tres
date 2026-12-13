@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="DatosUnidad" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://data/units/datos_unidad.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://src/entities/caballeria.tscn" id="2_escena"]
+
+[resource]
+script = ExtResource("1_script")
+id_unidad = "caballeria"
+nombre_visible = "Caballería"
+categoria = 3
+costo_comida = 80
+costo_madera = 0
+costo_oro = 50
+costo_prestigio = 0
+costo_poblacion = 2
+tiempo_entrenamiento = 6.0
+salud_maxima = 140.0
+dano_ataque = 16.0
+rango_ataque = 2.2
+cadencia_ataque = 1.15
+es_distancia = false
+proyectil_piedra = false
+velocidad_movimiento = 7.5
+mult_contra_infanteria = 1.0
+mult_contra_arqueros = 1.5
+mult_contra_caballeria = 1.0
+mult_contra_asedio = 1.6
+mult_contra_edificios = 1.0
+escena_unidad = ExtResource("2_escena")

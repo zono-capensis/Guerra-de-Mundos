@@ -1,0 +1,110 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://src/entities/unidad_militar.gd" id="1_unidad"]
+[ext_resource type="Script" path="res://src/components/componente_movimiento_3d.gd" id="2_movimiento"]
+[ext_resource type="PackedScene" path="res://src/components/componente_seleccionable.tscn" id="3_seleccionable"]
+[ext_resource type="Script" path="res://src/components/componente_salud.gd" id="4_salud"]
+[ext_resource type="Script" path="res://src/components/componente_combate.gd" id="5_combate"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_col"]
+radius = 0.5
+height = 1.6
+
+[sub_resource type="BoxMesh" id="BoxMesh_chasis"]
+size = Vector3(1.2, 0.45, 1.7)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_madera"]
+albedo_color = Color(0.5, 0.34, 0.18, 1)
+roughness = 0.9
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_rueda"]
+top_radius = 0.34
+bottom_radius = 0.34
+height = 0.16
+radial_segments = 10
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hierro"]
+albedo_color = Color(0.32, 0.32, 0.34, 1)
+roughness = 0.75
+
+[sub_resource type="BoxMesh" id="BoxMesh_brazo"]
+size = Vector3(0.22, 0.22, 1.8)
+
+[sub_resource type="SphereMesh" id="SphereMesh_roca"]
+radius = 0.3
+height = 0.6
+radial_segments = 8
+rings = 4
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_roca"]
+albedo_color = Color(0.52, 0.5, 0.48, 1)
+roughness = 0.95
+
+[node name="Catapulta" type="CharacterBody3D"]
+collision_layer = 2
+collision_mask = 9
+script = ExtResource("1_unidad")
+ruta_datos_unidad = "res://data/units/catapulta.tres"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("CapsuleShape3D_col")
+
+[node name="Cuerpo" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+mesh = SubResource("BoxMesh_chasis")
+surface_material_override/0 = SubResource("StandardMaterial3D_madera")
+
+[node name="RuedaIzq" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, -0.68, 0.34, 0)
+mesh = SubResource("CylinderMesh_rueda")
+surface_material_override/0 = SubResource("StandardMaterial3D_hierro")
+
+[node name="RuedaDer" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0.68, 0.34, 0)
+mesh = SubResource("CylinderMesh_rueda")
+surface_material_override/0 = SubResource("StandardMaterial3D_hierro")
+
+[node name="BrazoLanzador" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.766044, -0.642788, 0, 0.642788, 0.766044, 0, 1.25, -0.15)
+mesh = SubResource("BoxMesh_brazo")
+surface_material_override/0 = SubResource("StandardMaterial3D_madera")
+
+[node name="RocaCargada" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.85, -0.82)
+mesh = SubResource("SphereMesh_roca")
+surface_material_override/0 = SubResource("StandardMaterial3D_roca")
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
+path_desired_distance = 0.6
+target_desired_distance = 0.4
+path_height_offset = 0.5
+avoidance_enabled = true
+height = 1.6
+radius = 0.48
+neighbor_distance = 3.5
+max_neighbors = 6
+time_horizon_agents = 0.6
+max_speed = 3.2
+
+[node name="ComponenteMovimiento3D" type="Node" parent="." node_paths=PackedStringArray("agente_navegacion")]
+script = ExtResource("2_movimiento")
+velocidad_movimiento = 3.2
+agente_navegacion = NodePath("../NavigationAgent3D")
+
+[node name="ComponenteSalud" type="Node3D" parent="."]
+script = ExtResource("4_salud")
+salud_maxima = 180.0
+altura_barra_3d = 2.5
+
+[node name="ComponenteCombate" type="Node" parent="." node_paths=PackedStringArray("componente_movimiento")]
+script = ExtResource("5_combate")
+dano_ataque = 35.0
+rango_ataque = 18.0
+cadencia_ataque = 3.2
+es_distancia = true
+rango_agro_automatico = 18.0
+componente_movimiento = NodePath("../ComponenteMovimiento3D")
+
+[node name="ComponenteSeleccionable" parent="." instance=ExtResource("3_seleccionable")]
+transform = Transform3D(1.6, 0, 0, 0, 1, 0, 0, 0, 1.6, 0, 0.05, 0)

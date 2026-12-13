@@ -7,6 +7,8 @@
 script = ExtResource("1_script")
 id_unidad = "hoplita"
 nombre_visible = "Hoplita"
+categoria = 1
+mult_contra_caballeria = 1.5
 costo_comida = 60
 costo_madera = 0
 costo_oro = 40

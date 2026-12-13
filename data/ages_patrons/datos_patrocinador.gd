@@ -30,6 +30,16 @@ enum TipoDecreto {
 @export var radio_efecto: float = 6.0
 @export var valor_efecto: float = 80.0
 @export var escena_refuerzo: PackedScene
+@export var unidad_mitica: DatosUnidad = null
+@export_file("*.tres") var ruta_unidad_mitica: String = ""
+
+
+func obtener_unidad_mitica() -> DatosUnidad:
+	if unidad_mitica != null:
+		return unidad_mitica
+	if not ruta_unidad_mitica.is_empty():
+		unidad_mitica = load(ruta_unidad_mitica) as DatosUnidad
+	return unidad_mitica
 
 
 func obtener_diccionario_costos() -> Dictionary:

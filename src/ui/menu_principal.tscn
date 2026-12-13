@@ -123,9 +123,19 @@ layout_mode = 2
 theme_override_constants/separation = 14
 alignment = 1
 
-[node name="BotonIniciar" type="Button" parent="Centro/PanelMenu/Margen/VBox"]
-custom_minimum_size = Vector2(280, 60)
+[node name="FilaAcciones" type="HBoxContainer" parent="Centro/PanelMenu/Margen/VBox"]
 layout_mode = 2
-size_flags_horizontal = 4
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="BotonModoPrueba" type="Button" parent="Centro/PanelMenu/Margen/VBox/FilaAcciones"]
+custom_minimum_size = Vector2(360, 56)
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "Modo Prueba (Recursos Ilimitados): OFF"
+
+[node name="BotonIniciar" type="Button" parent="Centro/PanelMenu/Margen/VBox/FilaAcciones"]
+custom_minimum_size = Vector2(260, 56)
+layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "Iniciar Partida"

@@ -4,6 +4,8 @@ extends Node
 
 const RUTA_MENU_PRINCIPAL: String = "res://src/ui/menu_principal.tscn"
 
+@export var modo_prueba: bool = false
+
 var partida_activa: bool = true
 var victoria_jugador: bool = false
 
@@ -17,6 +19,14 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	if EventBus != null and EventBus.centro_urbano_destruido.is_connected(_al_destruirse_centro_urbano):
 		EventBus.centro_urbano_destruido.disconnect(_al_destruirse_centro_urbano)
+
+
+func establecer_modo_prueba(activo: bool) -> void:
+	modo_prueba = activo
+	if modo_prueba and ResourceManager != null:
+		ResourceManager.aplicar_modo_prueba(0)
+	if EventBus != null:
+		EventBus.notificar_modo_prueba_cambiado(modo_prueba)
 
 
 func iniciar_partida_en_mapa(ruta_mapa: String) -> void:

@@ -30,7 +30,8 @@ func _process(delta: float) -> void:
 	if _tecnologia_actual == null:
 		return
 	var duracion: float = maxf(_tecnologia_actual.tiempo_investigacion, 0.1)
-	_progreso_actual += delta
+	var factor_qa: float = 15.0 if (_obtener_equipo() == 0 and GameState != null and GameState.modo_prueba) else 1.0
+	_progreso_actual += delta * factor_qa
 	if _progreso_actual >= duracion:
 		var completada: DatosTecnologia = _tecnologia_actual
 		_tecnologia_actual = null

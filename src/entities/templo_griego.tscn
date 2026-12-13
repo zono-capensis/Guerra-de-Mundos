@@ -1,7 +1,10 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="PackedScene" path="res://src/components/componente_seleccionable.tscn" id="1_seleccionable"]
 [ext_resource type="Script" path="res://src/components/componente_generador_prestigio.gd" id="2_prestigio"]
+[ext_resource type="Script" path="res://src/entities/templo_griego.gd" id="3_templo"]
+[ext_resource type="Script" path="res://src/components/componente_salud.gd" id="4_salud"]
+[ext_resource type="Script" path="res://src/components/componente_entrenamiento.gd" id="5_entrenamiento"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_templo"]
 size = Vector3(4.6, 3.6, 5.4)
@@ -34,6 +37,7 @@ metallic = 0.25
 roughness = 0.55
 
 [node name="TemploGriego" type="StaticBody3D"]
+script = ExtResource("3_templo")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
@@ -93,3 +97,12 @@ prestigio_por_ciclo_por_aldeano = 1
 tiempo_por_ciclo = 2.0
 capacidad_maxima_veneradores = 4
 radio_veneracion = 3.8
+
+[node name="ComponenteSalud" type="Node3D" parent="."]
+script = ExtResource("4_salud")
+salud_maxima = 600.0
+altura_barra_3d = 4.2
+
+[node name="ComponenteEntrenamiento" type="Node" parent="."]
+script = ExtResource("5_entrenamiento")
+distancia_aparicion = 4.4

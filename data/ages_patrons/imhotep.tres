@@ -18,3 +18,5 @@ descripcion_decreto = "Otorga +150 Comida, +150 Madera y +100 Oro al invocarse e
 tipo_decreto = 2
 radio_efecto = 5.0
 valor_efecto = 150.0
+
+ruta_unidad_mitica = "res://data/units/anubita.tres"

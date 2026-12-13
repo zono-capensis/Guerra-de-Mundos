@@ -1,0 +1,106 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://src/entities/unidad_militar.gd" id="1_unidad"]
+[ext_resource type="Script" path="res://src/components/componente_movimiento_3d.gd" id="2_movimiento"]
+[ext_resource type="PackedScene" path="res://src/components/componente_seleccionable.tscn" id="3_seleccionable"]
+[ext_resource type="Script" path="res://src/components/componente_salud.gd" id="4_salud"]
+[ext_resource type="Script" path="res://src/components/componente_combate.gd" id="5_combate"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_col"]
+radius = 0.48
+height = 2.0
+
+[sub_resource type="BoxMesh" id="BoxMesh_caballo"]
+size = Vector3(0.7, 0.72, 1.5)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_corcel"]
+albedo_color = Color(0.46, 0.28, 0.16, 1)
+roughness = 0.85
+
+[sub_resource type="BoxMesh" id="BoxMesh_cuello"]
+size = Vector3(0.36, 0.65, 0.42)
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_jinete"]
+radius = 0.28
+height = 1.05
+radial_segments = 10
+rings = 4
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_armadura"]
+albedo_color = Color(0.18, 0.42, 0.78, 1)
+roughness = 0.6
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_lanza"]
+top_radius = 0.035
+bottom_radius = 0.045
+height = 2.5
+radial_segments = 6
+
+[sub_resource type="BoxMesh" id="BoxMesh_estandarte"]
+size = Vector3(0.08, 0.5, 0.42)
+
+[node name="Caballeria" type="CharacterBody3D"]
+collision_layer = 2
+collision_mask = 9
+script = ExtResource("1_unidad")
+ruta_datos_unidad = "res://data/units/caballeria.tres"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)
+shape = SubResource("CapsuleShape3D_col")
+
+[node name="Corcel" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.76, 0)
+mesh = SubResource("BoxMesh_caballo")
+surface_material_override/0 = SubResource("StandardMaterial3D_corcel")
+
+[node name="CuelloCorcel" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.906308, -0.422618, 0, 0.422618, 0.906308, 0, 1.28, 0.62)
+mesh = SubResource("BoxMesh_cuello")
+surface_material_override/0 = SubResource("StandardMaterial3D_corcel")
+
+[node name="Cuerpo" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, -0.05)
+mesh = SubResource("CapsuleMesh_jinete")
+surface_material_override/0 = SubResource("StandardMaterial3D_armadura")
+
+[node name="Lanza" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.5, -0.866025, 0, 0.866025, 0.5, 0.42, 1.65, 0.65)
+mesh = SubResource("CylinderMesh_lanza")
+surface_material_override/0 = SubResource("StandardMaterial3D_corcel")
+
+[node name="Estandarte" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35, 2.15, -0.35)
+mesh = SubResource("BoxMesh_estandarte")
+surface_material_override/0 = SubResource("StandardMaterial3D_armadura")
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
+path_desired_distance = 0.6
+target_desired_distance = 0.4
+path_height_offset = 0.5
+avoidance_enabled = true
+height = 2.0
+radius = 0.48
+neighbor_distance = 3.5
+max_neighbors = 6
+time_horizon_agents = 0.6
+max_speed = 7.5
+
+[node name="ComponenteMovimiento3D" type="Node" parent="." node_paths=PackedStringArray("agente_navegacion")]
+script = ExtResource("2_movimiento")
+velocidad_movimiento = 7.5
+agente_navegacion = NodePath("../NavigationAgent3D")
+
+[node name="ComponenteSalud" type="Node3D" parent="."]
+script = ExtResource("4_salud")
+salud_maxima = 140.0
+altura_barra_3d = 2.75
+
+[node name="ComponenteCombate" type="Node" parent="." node_paths=PackedStringArray("componente_movimiento")]
+script = ExtResource("5_combate")
+dano_ataque = 16.0
+rango_ataque = 2.2
+componente_movimiento = NodePath("../ComponenteMovimiento3D")
+
+[node name="ComponenteSeleccionable" parent="." instance=ExtResource("3_seleccionable")]
+transform = Transform3D(1.35, 0, 0, 0, 1, 0, 0, 0, 1.35, 0, 0.05, 0)

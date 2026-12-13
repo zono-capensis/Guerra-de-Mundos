@@ -1,0 +1,79 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://src/entities/unidad_mitica.gd" id="1_mitica"]
+[ext_resource type="Script" path="res://src/components/componente_movimiento_3d.gd" id="2_movimiento"]
+[ext_resource type="PackedScene" path="res://src/components/componente_seleccionable.tscn" id="3_seleccionable"]
+[ext_resource type="Script" path="res://src/components/componente_salud.gd" id="4_salud"]
+[ext_resource type="Script" path="res://src/components/componente_combate.gd" id="5_combate"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_col"]
+radius = 0.48
+height = 2.1
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_cuerpo"]
+radius = 0.45
+height = 2.0
+radial_segments = 12
+rings = 4
+
+[sub_resource type="BoxMesh" id="BoxMesh_acc"]
+size = Vector3(1.0, 1.0, 1.0)
+
+[sub_resource type="BoxMesh" id="BoxMesh_arma"]
+size = Vector3(0.22, 1.6, 0.5)
+
+[node name="UnidadMitica" type="CharacterBody3D"]
+collision_layer = 2
+collision_mask = 9
+script = ExtResource("1_mitica")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+shape = SubResource("CapsuleShape3D_col")
+
+[node name="Cuerpo" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+mesh = SubResource("CapsuleMesh_cuerpo")
+
+[node name="AccesorioIzq" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 2.0, 0)
+mesh = SubResource("BoxMesh_acc")
+
+[node name="AccesorioDer" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 2.0, 0)
+mesh = SubResource("BoxMesh_acc")
+
+[node name="Arma" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.906308, -0.422618, 0, 0.422618, 0.906308, 0.65, 1.35, 0.35)
+mesh = SubResource("BoxMesh_arma")
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
+path_desired_distance = 0.6
+target_desired_distance = 0.4
+path_height_offset = 0.5
+avoidance_enabled = true
+height = 2.1
+radius = 0.48
+neighbor_distance = 3.5
+max_neighbors = 6
+time_horizon_agents = 0.6
+max_speed = 8.0
+
+[node name="ComponenteMovimiento3D" type="Node" parent="." node_paths=PackedStringArray("agente_navegacion")]
+script = ExtResource("2_movimiento")
+velocidad_movimiento = 5.5
+agente_navegacion = NodePath("../NavigationAgent3D")
+
+[node name="ComponenteSalud" type="Node3D" parent="."]
+script = ExtResource("4_salud")
+salud_maxima = 250.0
+altura_barra_3d = 2.95
+
+[node name="ComponenteCombate" type="Node" parent="." node_paths=PackedStringArray("componente_movimiento")]
+script = ExtResource("5_combate")
+dano_ataque = 26.0
+rango_ataque = 2.4
+componente_movimiento = NodePath("../ComponenteMovimiento3D")
+
+[node name="ComponenteSeleccionable" parent="." instance=ExtResource("3_seleccionable")]
+transform = Transform3D(1.45, 0, 0, 0, 1, 0, 0, 0, 1.45, 0, 0.05, 0)

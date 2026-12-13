@@ -14,6 +14,7 @@ enum Estado { INACTIVO, PERSIGUIENDO, ATACANDO }
 @export var componente_movimiento: ComponenteMovimiento3D
 
 var _cuerpo: Node3D = null
+var _datos_unidad: DatosUnidad = null
 var _estado: Estado = Estado.INACTIVO
 var _objetivo: Node3D = null
 var _salud_objetivo: ComponenteSalud = null
@@ -40,6 +41,7 @@ func _exit_tree() -> void:
 
 func configurar_desde_datos(datos: DatosUnidad) -> void:
 	if datos == null: return
+	_datos_unidad = datos
 	dano_ataque = datos.dano_ataque
 	rango_ataque = datos.rango_ataque
 	cadencia_ataque = datos.cadencia_ataque
@@ -115,27 +117,29 @@ func _procesar_ataque(delta: float) -> void:
 		_ejecutar_golpe()
 
 func _ejecutar_golpe() -> void:
-	var dano_efectivo: float = obtener_dano_efectivo()
+	var dano_efectivo: float = obtener_dano_efectivo(_objetivo)
 	var eq: int = maxi(BuscadorEntornoRTS.obtener_equipo(_cuerpo), 0)
 	if es_distancia or es_estructura_defensiva:
 		var flecha: ProyectilFlecha = ProyectilFlecha.new()
 		var contenedor: Node = get_tree().current_scene if get_tree().current_scene != null else _cuerpo.get_parent()
 		if contenedor != null:
 			contenedor.add_child(flecha)
-			var altura: float = 4.3 if es_estructura_defensiva else 1.35
-			flecha.configurar(_cuerpo.global_position + Vector3(0.0, altura, 0.0), _objetivo, dano_efectivo, eq)
+			var altura: float = 4.3 if es_estructura_defensiva else 1.5
+			var es_piedra: bool = _datos_unidad != null and _datos_unidad.proyectil_piedra
+			flecha.configurar(_cuerpo.global_position + Vector3(0.0, altura, 0.0), _objetivo, dano_efectivo, eq, 22.0, es_piedra)
 	elif _salud_objetivo != null and _salud_objetivo.esta_vivo():
 		_salud_objetivo.recibir_dano(dano_efectivo)
 		if CivilizacionManager != null: CivilizacionManager.otorgar_prestigio_combate(eq, not _salud_objetivo.esta_vivo())
 
-func obtener_dano_efectivo() -> float:
+func obtener_dano_efectivo(objetivo: Node3D = null) -> float:
 	var eq: int = maxi(BuscadorEntornoRTS.obtener_equipo(_cuerpo), 0)
 	if es_estructura_defensiva:
 		var f_def: float = TecnologiaManager.obtener_multiplicador_dano_defensas(eq) if TecnologiaManager != null else 1.0
 		return dano_ataque * f_def
 	var f_edad: float = EdadManager.multiplicador_dano_tropas if (EdadManager != null and eq == 0) else 1.0
 	var f_tec: float = TecnologiaManager.obtener_multiplicador_dano(eq) if TecnologiaManager != null else 1.0
-	return dano_ataque * f_edad * f_tec
+	var f_tactico: float = _datos_unidad.obtener_multiplicador_contra(objetivo) if (_datos_unidad != null and objetivo != null) else 1.0
+	return dano_ataque * f_edad * f_tec * f_tactico
 
 func _rango_efectivo(obj: Node3D) -> float:
 	return rango_ataque + (2.0 if obj is StaticBody3D else 0.0)

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="DatosEdificio" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://data/buildings/datos_edificio.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://src/entities/taller_asedio.tscn" id="2_escena"]
+
+[resource]
+script = ExtResource("1_script")
+id_edificio = "taller_asedio"
+nombre_visible = "Taller Asedio"
+costo_madera = 150
+costo_oro = 120
+costo_comida = 0
+trabajo_total = 18.0
+salud_maxima = 850.0
+edad_requerida = 2
+es_granja_cultivable = false
+tamano_huella = Vector3(4.8, 3.2, 4.4)
+escena_final = ExtResource("2_escena")

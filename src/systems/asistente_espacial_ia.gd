@@ -44,6 +44,17 @@ static func buscar_cuartel_equipo(arbol: SceneTree, equipo_id: int) -> Cuartel:
 		if cuartel != null and not cuartel.is_queued_for_deletion() and cuartel.equipo_id == equipo_id: return cuartel
 	return null
 
+static func buscar_edificio_entrenador_por_unidad(arbol: SceneTree, equipo_id: int, id_unidad: String) -> Node3D:
+	if arbol == null: return null
+	for nodo: Node in arbol.get_nodes_in_group(ComponenteSalud.GRUPO_CON_SALUD):
+		var n3: Node3D = nodo as Node3D
+		if n3 == null or n3.is_queued_for_deletion() or BuscadorEntornoRTS.obtener_equipo(n3) != equipo_id: continue
+		var ent: ComponenteEntrenamiento = BuscadorEntornoRTS.buscar_componente_entrenamiento(n3)
+		if ent == null: continue
+		for u: DatosUnidad in ent.unidades_entrenables:
+			if u != null and u.id_unidad == id_unidad: return n3
+	return null
+
 static func contar_torres_equipo(arbol: SceneTree, equipo_id: int) -> int:
 	if arbol == null: return 0
 	var total: int = 0

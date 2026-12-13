@@ -18,3 +18,5 @@ descripcion_decreto = "Descarga táctica de área de 100 de daño sobre enemigos
 tipo_decreto = 1
 radio_efecto = 7.0
 valor_efecto = 100.0
+
+ruta_unidad_mitica = "res://data/units/valquiria.tres"

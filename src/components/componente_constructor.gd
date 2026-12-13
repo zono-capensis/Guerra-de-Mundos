@@ -69,7 +69,8 @@ func _physics_process(delta: float) -> void:
 		BuscadorEntornoRTS.rotar_hacia_objetivo(_cuerpo, _obra.global_position, delta)
 		var eq: int = maxi(BuscadorEntornoRTS.obtener_equipo(_cuerpo), 0)
 		var mult: float = CivilizacionManager.obtener_multiplicador_construccion(eq) if CivilizacionManager != null else 1.0
-		if _obra.avanzar_construccion(velocidad_construccion * mult * delta):
+		var factor_qa: float = 15.0 if (eq == 0 and GameState != null and GameState.modo_prueba) else 1.0
+		if _obra.avanzar_construccion(velocidad_construccion * mult * factor_qa * delta):
 			var granja_nueva: Granja = _obra.ultimo_edificio_creado as Granja
 			var es_granja: bool = _obra.datos_edificio != null and _obra.datos_edificio.es_granja_cultivable
 			_detener_construccion()

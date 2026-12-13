@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="DatosUnidad" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://data/units/datos_unidad.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://src/entities/catapulta.tscn" id="2_escena"]
+
+[resource]
+script = ExtResource("1_script")
+id_unidad = "catapulta"
+nombre_visible = "Catapulta"
+categoria = 4
+costo_comida = 0
+costo_madera = 120
+costo_oro = 100
+costo_prestigio = 0
+costo_poblacion = 3
+tiempo_entrenamiento = 9.0
+salud_maxima = 180.0
+dano_ataque = 35.0
+rango_ataque = 18.0
+cadencia_ataque = 3.2
+es_distancia = true
+proyectil_piedra = true
+velocidad_movimiento = 3.2
+mult_contra_infanteria = 1.0
+mult_contra_arqueros = 1.0
+mult_contra_caballeria = 1.0
+mult_contra_asedio = 1.0
+mult_contra_edificios = 3.0
+escena_unidad = ExtResource("2_escena")

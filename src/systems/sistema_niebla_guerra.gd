@@ -14,6 +14,7 @@ const ESTADO_ACTIVA: int = 255
 @export var radio_vision_unidad: float = 10.0
 @export var radio_vision_edificio: float = 14.0
 @export var altura_plano_niebla: float = 0.08
+@export var revelar_todo: bool = false
 
 var _celdas: PackedByteArray = PackedByteArray()
 var _imagen: Image = null
@@ -39,15 +40,22 @@ func _process(delta: float) -> void:
 func actualizar_niebla() -> void:
 	if _imagen == null or _textura == null:
 		return
-	for i: int in range(_celdas.size()):
-		if _celdas[i] == ESTADO_ACTIVA:
-			_celdas[i] = ESTADO_PENUMBRA
-	var aliados: Array[Node3D] = _recolectar_fuentes_vision_aliadas()
-	for entidad: Node3D in aliados:
-		_revelar_circulo(entidad.global_position, _obtener_radio_vision(entidad))
+	if revelar_todo:
+		_celdas.fill(ESTADO_ACTIVA)
+	else:
+		for i: int in range(_celdas.size()):
+			if _celdas[i] == ESTADO_ACTIVA:
+				_celdas[i] = ESTADO_PENUMBRA
+		for entidad: Node3D in _recolectar_fuentes_vision_aliadas():
+			_revelar_circulo(entidad.global_position, _obtener_radio_vision(entidad))
 	_imagen.set_data(resolucion_rejilla, resolucion_rejilla, false, Image.FORMAT_L8, _celdas)
 	_textura.update(_imagen)
 	_actualizar_visibilidad_enemigos()
+
+
+func establecer_revelar_todo(activo: bool) -> void:
+	revelar_todo = activo
+	actualizar_niebla()
 
 
 func obtener_estado_en_posicion(pos_mundo: Vector3) -> int:

@@ -39,7 +39,8 @@ func _physics_process(delta: float) -> void:
 		progreso_actual = 0.0
 		return
 	var actual: DatosUnidad = cola[0]
-	progreso_actual += delta
+	var factor_qa: float = 15.0 if (_obtener_equipo() == 0 and GameState != null and GameState.modo_prueba) else 1.0
+	progreso_actual += delta * factor_qa
 	if progreso_actual >= maxf(actual.tiempo_entrenamiento, 0.1):
 		progreso_actual = 0.0
 		cola.pop_front()

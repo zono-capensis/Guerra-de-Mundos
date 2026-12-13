@@ -29,12 +29,12 @@ func _ready() -> void:
 		EventBus.recursos_actualizados.connect(_refrescar_economia)
 		EventBus.poblacion_actualizada.connect(_refrescar_poblacion)
 		EventBus.edad_avanzada.connect(_refrescar_edad)
-
+		EventBus.patrocinador_seleccionado.connect(_refrescar_patrocinador)
 
 func _exit_tree() -> void:
 	_desconectar_componentes()
 	if EventBus == null: return
-	for par: Array in [[EventBus.unidad_seleccionada, _al_seleccionar_entidad], [EventBus.seleccion_limpiada, _ocultar_panel], [EventBus.recursos_actualizados, _refrescar_economia], [EventBus.poblacion_actualizada, _refrescar_poblacion], [EventBus.edad_avanzada, _refrescar_edad]]:
+	for par: Array in [[EventBus.unidad_seleccionada, _al_seleccionar_entidad], [EventBus.seleccion_limpiada, _ocultar_panel], [EventBus.recursos_actualizados, _refrescar_economia], [EventBus.poblacion_actualizada, _refrescar_poblacion], [EventBus.edad_avanzada, _refrescar_edad], [EventBus.patrocinador_seleccionado, _refrescar_patrocinador]]:
 		if (par[0] as Signal).is_connected(par[1] as Callable):
 			(par[0] as Signal).disconnect(par[1] as Callable)
 
@@ -103,12 +103,10 @@ func _solicitar_entrenamiento(datos: DatosUnidad) -> void:
 	if is_instance_valid(_edificio_actual) and CommandBus != null:
 		CommandBus.emitir_orden_entrenar(_edificio_actual, datos)
 
-
 func _al_pulsar_avanzar_edad() -> void:
 	if is_instance_valid(_avance_actual):
 		_avance_actual.iniciar_avance()
 		_actualizar_boton_edad()
-
 
 func _al_actualizar_cola(cola: Array[DatosUnidad], progreso_norm: float) -> void:
 	if _label_cola != null: _label_cola.text = "Cola: %d / %d" % [cola.size(), ComponenteEntrenamiento.MAX_COLA]
@@ -116,11 +114,9 @@ func _al_actualizar_cola(cola: Array[DatosUnidad], progreso_norm: float) -> void
 		_barra_progreso.value = progreso_norm * 100.0
 	_actualizar_disponibilidad()
 
-
 func _al_cambiar_progreso_edad(avanzando: bool, progreso_norm: float) -> void:
 	if _barra_progreso != null and avanzando: _barra_progreso.value = progreso_norm * 100.0
 	_actualizar_boton_edad()
-
 
 func _refrescar_economia(_recursos: Dictionary, equipo_id: int = 0) -> void:
 	if equipo_id == 0:
@@ -128,13 +124,16 @@ func _refrescar_economia(_recursos: Dictionary, equipo_id: int = 0) -> void:
 		_actualizar_boton_edad()
 		if _panel_defensa != null: _panel_defensa.refrescar()
 
-
 func _refrescar_poblacion(_actual: int, _maxima: int, equipo_id: int = 0) -> void:
 	if equipo_id == 0: _actualizar_disponibilidad()
 
 
 func _refrescar_edad(_edad: int, _nombre: String) -> void:
 	_actualizar_boton_edad()
+
+func _refrescar_patrocinador(_pat: DatosPatrocinador) -> void:
+	if is_instance_valid(_edificio_actual) and _entrenador_actual != null:
+		_construir_botones()
 
 
 func _actualizar_disponibilidad() -> void:
@@ -174,4 +173,5 @@ func _formatear_texto_boton(datos: DatosUnidad) -> String:
 	if datos.costo_comida > 0: p.append("%d Com" % datos.costo_comida)
 	if datos.costo_madera > 0: p.append("%d Mad" % datos.costo_madera)
 	if datos.costo_oro > 0: p.append("%d Oro" % datos.costo_oro)
+	if datos.costo_prestigio > 0: p.append("%d Pres" % datos.costo_prestigio)
 	return "%s (%s)" % [datos.nombre_visible, " / ".join(p)]

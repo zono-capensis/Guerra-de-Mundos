@@ -26,6 +26,7 @@ signal partida_finalizada(victoria_jugador: bool)
 signal tecnologia_completada(datos: DatosTecnologia, equipo_id: int)
 signal tecnologia_progreso_actualizado(edificio: Node3D, datos: DatosTecnologia, progreso: float)
 signal civilizacion_cambiada(datos: DatosCivilizacion, equipo_id: int)
+signal modo_prueba_cambiado(activo: bool)
 
 
 func notificar_unidad_seleccionada(entidad: Node3D) -> void:
@@ -131,3 +132,7 @@ func notificar_tecnologia_progreso(edificio: Node3D, datos: DatosTecnologia, pro
 func notificar_civilizacion_cambiada(datos: DatosCivilizacion, equipo_id: int = 0) -> void:
 	if datos != null:
 		civilizacion_cambiada.emit(datos, equipo_id)
+
+
+func notificar_modo_prueba_cambiado(activo: bool) -> void:
+	modo_prueba_cambiado.emit(activo)

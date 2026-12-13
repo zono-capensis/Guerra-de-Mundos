@@ -10,6 +10,7 @@ extends Resource
 @export var costo_comida: int = 0
 @export var trabajo_total: float = 8.0
 @export var salud_maxima: float = 350.0
+@export var edad_requerida: int = 0
 @export var es_granja_cultivable: bool = false
 @export var tamano_huella: Vector3 = Vector3(3.0, 2.5, 3.0)
 @export var escena_final: PackedScene

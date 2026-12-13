@@ -20,3 +20,5 @@ tipo_decreto = 0
 radio_efecto = 4.5
 valor_efecto = 3.0
 escena_refuerzo = ExtResource("2_arquero")
+
+ruta_unidad_mitica = "res://data/units/minotauro.tres"

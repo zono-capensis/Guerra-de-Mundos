@@ -6,6 +6,7 @@ enum TipoRecurso { COMIDA, MADERA, ORO, PRESTIGIO }
 
 const RECURSOS_MODO_PRUEBA: int = 99999
 const POBLACION_MODO_PRUEBA: int = 200
+const TOPE_POBLACION_EXPANDIDO: int = 100
 
 var tope_poblacion_global: int = 50
 var poblacion_actual: int:
@@ -93,21 +94,29 @@ func obtener_poblacion_maxima(equipo_id: int = 0) -> int:
 	var maxima: int = int(_asegurar_equipo(equipo_id)["poblacion_maxima"])
 	return maxi(maxima, POBLACION_MODO_PRUEBA) if _es_modo_prueba_jugador(equipo_id) else maxima
 
+func obtener_tope_poblacion(equipo_id: int = 0) -> int:
+	var centros: int = int(_asegurar_equipo(equipo_id).get("centros_urbanos", 0))
+	return TOPE_POBLACION_EXPANDIDO if centros >= 2 else tope_poblacion_global
+
+func registrar_centro_urbano(equipo_id: int, delta: int) -> void:
+	var datos: Dictionary = _asegurar_equipo(equipo_id)
+	datos["centros_urbanos"] = maxi(int(datos.get("centros_urbanos", 0)) + delta, 0)
+	_recalcular_maxima(datos, equipo_id)
+
 func agregar_capacidad_poblacion(cantidad: int, equipo_id: int = 0) -> void:
 	if cantidad <= 0: return
 	var datos: Dictionary = _asegurar_equipo(equipo_id)
-	var bruta: int = int(datos["capacidad_bruta"]) + cantidad
-	datos["capacidad_bruta"] = bruta
-	var limite: int = mini(bruta, tope_poblacion_global)
-	datos["poblacion_maxima"] = maxi(limite, POBLACION_MODO_PRUEBA) if _es_modo_prueba_jugador(equipo_id) else limite
-	_notificar_poblacion(equipo_id)
+	datos["capacidad_bruta"] = int(datos["capacidad_bruta"]) + cantidad
+	_recalcular_maxima(datos, equipo_id)
 
 func remover_capacidad_poblacion(cantidad: int, equipo_id: int = 0) -> void:
 	if cantidad <= 0: return
 	var datos: Dictionary = _asegurar_equipo(equipo_id)
-	var bruta: int = maxi(int(datos["capacidad_bruta"]) - cantidad, 0)
-	datos["capacidad_bruta"] = bruta
-	var limite: int = mini(bruta, tope_poblacion_global)
+	datos["capacidad_bruta"] = maxi(int(datos["capacidad_bruta"]) - cantidad, 0)
+	_recalcular_maxima(datos, equipo_id)
+
+func _recalcular_maxima(datos: Dictionary, equipo_id: int) -> void:
+	var limite: int = mini(int(datos["capacidad_bruta"]), obtener_tope_poblacion(equipo_id))
 	datos["poblacion_maxima"] = maxi(limite, POBLACION_MODO_PRUEBA) if _es_modo_prueba_jugador(equipo_id) else limite
 	_notificar_poblacion(equipo_id)
 
@@ -144,6 +153,7 @@ func _asegurar_equipo(equipo_id: int) -> Dictionary:
 			"poblacion_actual": 0,
 			"poblacion_maxima": POBLACION_MODO_PRUEBA if es_qa else 0,
 			"capacidad_bruta": 0,
+			"centros_urbanos": 0,
 		}
 	return _equipos[equipo_id] as Dictionary
 

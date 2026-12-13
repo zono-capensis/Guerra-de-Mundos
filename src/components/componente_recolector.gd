@@ -27,20 +27,20 @@ func _ready() -> void:
 		componente_inventario = _cuerpo.get_node_or_null("ComponenteInventario") as ComponenteInventario
 	if CommandBus != null:
 		CommandBus.orden_recolectar_emitida.connect(_al_recibir_orden_recolectar)
-		CommandBus.orden_mover_emitida.connect(_al_cancelar_por_otra_orden)
-		CommandBus.orden_construir_emitida.connect(_al_cancelar_por_otra_orden)
-		CommandBus.orden_asignar_templo_emitida.connect(_al_cancelar_por_otra_orden)
+		for s: Signal in [CommandBus.orden_mover_emitida, CommandBus.orden_construir_emitida, CommandBus.orden_reparar_emitida, CommandBus.orden_asignar_templo_emitida]:
+			s.connect(_al_cancelar_por_otra_orden)
 
 func _exit_tree() -> void:
 	_liberar_granja_actual()
 	if CommandBus == null: return
 	if CommandBus.orden_recolectar_emitida.is_connected(_al_recibir_orden_recolectar):
 		CommandBus.orden_recolectar_emitida.disconnect(_al_recibir_orden_recolectar)
-	for senal: Signal in [CommandBus.orden_mover_emitida, CommandBus.orden_construir_emitida, CommandBus.orden_asignar_templo_emitida]:
+	for senal: Signal in [CommandBus.orden_mover_emitida, CommandBus.orden_construir_emitida, CommandBus.orden_reparar_emitida, CommandBus.orden_asignar_templo_emitida]:
 		if senal.is_connected(_al_cancelar_por_otra_orden):
 			senal.disconnect(_al_cancelar_por_otra_orden)
 
 func obtener_estado() -> Estado: return _estado
+func obtener_tipo_recurso_objetivo() -> int: return _tipo_objetivo
 
 func _physics_process(delta: float) -> void:
 	if _cuerpo == null or componente_movimiento == null or componente_inventario == null: return
@@ -90,7 +90,8 @@ func _procesar_recolectando(delta: float) -> void:
 	var eq: int = maxi(BuscadorEntornoRTS.obtener_equipo(_cuerpo), 0)
 	var f_edad: float = EdadManager.multiplicador_recoleccion if (EdadManager != null and eq == 0) else 1.0
 	var f_tec: float = TecnologiaManager.obtener_multiplicador_recoleccion(eq) if TecnologiaManager != null else 1.0
-	_temporizador_ciclo += delta * f_edad * f_tec
+	var f_ia: float = GameState.obtener_multiplicador_recoleccion_ia() if (GameState != null and eq != 0) else 1.0
+	_temporizador_ciclo += delta * f_edad * f_tec * f_ia
 	if _temporizador_ciclo < _comp_recurso.tiempo_por_ciclo: return
 	_temporizador_ciclo -= _comp_recurso.tiempo_por_ciclo
 	var a_extraer: int = mini(_comp_recurso.cantidad_por_ciclo, componente_inventario.espacio_disponible())

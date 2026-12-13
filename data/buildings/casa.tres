@@ -11,5 +11,6 @@ costo_madera = 50
 costo_oro = 0
 costo_comida = 0
 trabajo_total = 6.0
+salud_maxima = 550.0
 tamano_huella = Vector3(3.2, 2.6, 3.2)
 escena_final = ExtResource("2_escena")

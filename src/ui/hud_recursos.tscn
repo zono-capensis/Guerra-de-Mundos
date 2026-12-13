@@ -29,21 +29,21 @@ mouse_filter = 0
 [node name="Margen" type="MarginContainer" parent="RaizSuperior/PanelBarra"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/margin_left = 14
+theme_override_constants/margin_left = 12
 theme_override_constants/margin_top = 0
-theme_override_constants/margin_right = 14
+theme_override_constants/margin_right = 12
 theme_override_constants/margin_bottom = 0
 
 [node name="ContenedorRecursos" type="HBoxContainer" parent="RaizSuperior/PanelBarra/Margen"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 12
 alignment = 1
 
 [node name="ItemComida" type="HBoxContainer" parent="RaizSuperior/PanelBarra/Margen/ContenedorRecursos"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 4
 
 [node name="IconoComida" type="TextureRect" parent="RaizSuperior/PanelBarra/Margen/ContenedorRecursos/ItemComida"]
 custom_minimum_size = Vector2(24, 24)
@@ -56,13 +56,19 @@ stretch_mode = 5
 [node name="LabelComida" type="Label" parent="RaizSuperior/PanelBarra/Margen/ContenedorRecursos/ItemComida"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 17
 text = "200"
+
+[node name="BadgeComida" type="Label" parent="RaizSuperior/PanelBarra/Margen/ContenedorRecursos/ItemComida"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 13
+text = "[0]"
 
 [node name="ItemMadera" type="HBoxContainer" parent="RaizSuperior/PanelBarra/Margen/ContenedorRecursos"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 4
 
 [node name="IconoMadera" type="TextureRect" parent="RaizSuperior/PanelBarra/Margen/ContenedorRecursos/ItemMadera"]
 custom_minimum_size = Vector2(24, 24)
@@ -75,13 +81,19 @@ stretch_mode = 5
 [node name="LabelMadera" type="Label" parent="RaizSuperior/PanelBarra/Margen/ContenedorRecursos/ItemMadera"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 17
 text = "200"
+
+[node name="BadgeMadera" type="Label" parent="RaizSuperior/PanelBarra/Margen/ContenedorRecursos/ItemMadera"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 13
+text = "[0]"
 
 [node name="ItemOro" type="HBoxContainer" parent="RaizSuperior/PanelBarra/Margen/ContenedorRecursos"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 4
 
 [node name="IconoOro" type="TextureRect" parent="RaizSuperior/PanelBarra/Margen/ContenedorRecursos/ItemOro"]
 custom_minimum_size = Vector2(24, 24)
@@ -94,13 +106,19 @@ stretch_mode = 5
 [node name="LabelOro" type="Label" parent="RaizSuperior/PanelBarra/Margen/ContenedorRecursos/ItemOro"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 17
 text = "100"
+
+[node name="BadgeOro" type="Label" parent="RaizSuperior/PanelBarra/Margen/ContenedorRecursos/ItemOro"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 13
+text = "[0]"
 
 [node name="ItemPrestigio" type="HBoxContainer" parent="RaizSuperior/PanelBarra/Margen/ContenedorRecursos"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 5
 
 [node name="IconoPrestigio" type="TextureRect" parent="RaizSuperior/PanelBarra/Margen/ContenedorRecursos/ItemPrestigio"]
 custom_minimum_size = Vector2(24, 24)
@@ -113,13 +131,13 @@ stretch_mode = 5
 [node name="LabelPrestigio" type="Label" parent="RaizSuperior/PanelBarra/Margen/ContenedorRecursos/ItemPrestigio"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 17
 text = "0"
 
 [node name="ItemPoblacion" type="HBoxContainer" parent="RaizSuperior/PanelBarra/Margen/ContenedorRecursos"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 5
 
 [node name="IconoPoblacion" type="TextureRect" parent="RaizSuperior/PanelBarra/Margen/ContenedorRecursos/ItemPoblacion"]
 custom_minimum_size = Vector2(24, 24)
@@ -132,11 +150,19 @@ stretch_mode = 5
 [node name="LabelPoblacion" type="Label" parent="RaizSuperior/PanelBarra/Margen/ContenedorRecursos/ItemPoblacion"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 17
 text = "0 / 0"
 
+[node name="BotonOcioso" type="Button" parent="RaizSuperior/PanelBarra/Margen/ContenedorRecursos"]
+custom_minimum_size = Vector2(64, 48)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+theme_override_font_sizes/font_size = 14
+text = "0"
+
 [node name="SeparadorCentral" type="Control" parent="RaizSuperior/PanelBarra/Margen/ContenedorRecursos"]
-custom_minimum_size = Vector2(18, 1)
+custom_minimum_size = Vector2(8, 1)
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
@@ -149,15 +175,15 @@ mouse_filter = 2
 [node name="MargenEstandarte" type="MarginContainer" parent="RaizSuperior/PanelBarra/Margen/ContenedorRecursos/EstandarteEdad"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/margin_left = 14
+theme_override_constants/margin_left = 12
 theme_override_constants/margin_top = 4
-theme_override_constants/margin_right = 14
+theme_override_constants/margin_right = 12
 theme_override_constants/margin_bottom = 4
 
 [node name="LabelEstandarte" type="Label" parent="RaizSuperior/PanelBarra/Margen/ContenedorRecursos/EstandarteEdad/MargenEstandarte"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_font_sizes/font_size = 15
+theme_override_font_sizes/font_size = 14
 text = "GRIEGOS • EDAD ARCAICA"
 
 [node name="BotonAvanzarEdadTop" type="Button" parent="RaizSuperior/PanelBarra/Margen/ContenedorRecursos"]

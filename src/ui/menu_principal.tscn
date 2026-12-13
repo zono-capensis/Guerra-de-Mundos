@@ -3,16 +3,16 @@
 [ext_resource type="Script" path="res://src/ui/menu_principal.gd" id="1_menu"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_menu"]
-bg_color = Color(0.08, 0.1, 0.14, 0.96)
+bg_color = Color(0.11, 0.09, 0.08, 0.96)
 border_width_left = 3
 border_width_top = 3
 border_width_right = 3
 border_width_bottom = 3
-border_color = Color(0.84, 0.69, 0.34, 0.9)
-corner_radius_top_left = 14
-corner_radius_top_right = 14
-corner_radius_bottom_right = 14
-corner_radius_bottom_left = 14
+border_color = Color(0.84, 0.69, 0.34, 0.92)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
 
 [node name="MenuPrincipal" type="Control"]
 layout_mode = 3
@@ -30,7 +30,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.05, 0.08, 0.11, 1)
+color = Color(0.05, 0.06, 0.08, 1)
 
 [node name="Centro" type="CenterContainer" parent="."]
 layout_mode = 1
@@ -41,84 +41,99 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="PanelMenu" type="PanelContainer" parent="Centro"]
-custom_minimum_size = Vector2(980, 620)
+custom_minimum_size = Vector2(980, 676)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_menu")
 
 [node name="Margen" type="MarginContainer" parent="Centro/PanelMenu"]
 layout_mode = 2
-theme_override_constants/margin_left = 26
-theme_override_constants/margin_top = 18
-theme_override_constants/margin_right = 26
-theme_override_constants/margin_bottom = 20
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 14
 
 [node name="VBox" type="VBoxContainer" parent="Centro/PanelMenu/Margen"]
 layout_mode = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 10
 alignment = 1
 
 [node name="Titulo" type="Label" parent="Centro/PanelMenu/Margen/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.95, 0.82, 0.36, 1)
-theme_override_font_sizes/font_size = 34
+theme_override_font_sizes/font_size = 30
 text = "Guerra de Mundos"
 horizontal_alignment = 1
 
 [node name="Subtitulo" type="Label" parent="Centro/PanelMenu/Margen/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.75, 0.82, 0.88, 1)
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 14
 text = "RTS Histórico 3D"
 horizontal_alignment = 1
 
 [node name="SeccionMapa" type="VBoxContainer" parent="Centro/PanelMenu/Margen/VBox"]
 layout_mode = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 4
 
 [node name="TituloMapa" type="Label" parent="Centro/PanelMenu/Margen/VBox/SeccionMapa"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 15
 text = "1. Selección de Mapa"
 horizontal_alignment = 1
 
 [node name="BotonesMapa" type="HBoxContainer" parent="Centro/PanelMenu/Margen/VBox/SeccionMapa"]
 layout_mode = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 14
 alignment = 1
 
 [node name="DescripcionMapa" type="Label" parent="Centro/PanelMenu/Margen/VBox/SeccionMapa"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.76, 0.84, 0.78, 1)
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 13
 text = "Descripción del mapa"
 horizontal_alignment = 1
 
 [node name="SeccionJugador" type="VBoxContainer" parent="Centro/PanelMenu/Margen/VBox"]
 layout_mode = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 4
 
 [node name="TituloJugador" type="Label" parent="Centro/PanelMenu/Margen/VBox/SeccionJugador"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 15
 text = "2. Tu Civilización"
 horizontal_alignment = 1
 
 [node name="TarjetasJugador" type="HBoxContainer" parent="Centro/PanelMenu/Margen/VBox/SeccionJugador"]
 layout_mode = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 12
 alignment = 1
 
 [node name="SeccionIA" type="VBoxContainer" parent="Centro/PanelMenu/Margen/VBox"]
 layout_mode = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 4
 
 [node name="TituloIA" type="Label" parent="Centro/PanelMenu/Margen/VBox/SeccionIA"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 15
 text = "3. Civilización Rival (IA)"
 horizontal_alignment = 1
 
 [node name="BotonesIA" type="HBoxContainer" parent="Centro/PanelMenu/Margen/VBox/SeccionIA"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="SeccionDificultad" type="VBoxContainer" parent="Centro/PanelMenu/Margen/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="TituloDificultad" type="Label" parent="Centro/PanelMenu/Margen/VBox/SeccionDificultad"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "4. Dificultad de la IA"
+horizontal_alignment = 1
+
+[node name="BotonesDificultad" type="HBoxContainer" parent="Centro/PanelMenu/Margen/VBox/SeccionDificultad"]
 layout_mode = 2
 theme_override_constants/separation = 14
 alignment = 1
@@ -129,13 +144,13 @@ theme_override_constants/separation = 18
 alignment = 1
 
 [node name="BotonModoPrueba" type="Button" parent="Centro/PanelMenu/Margen/VBox/FilaAcciones"]
-custom_minimum_size = Vector2(360, 56)
+custom_minimum_size = Vector2(360, 52)
 layout_mode = 2
-theme_override_font_sizes/font_size = 15
+theme_override_font_sizes/font_size = 14
 text = "Modo Prueba (Recursos Ilimitados): OFF"
 
 [node name="BotonIniciar" type="Button" parent="Centro/PanelMenu/Margen/VBox/FilaAcciones"]
-custom_minimum_size = Vector2(260, 56)
+custom_minimum_size = Vector2(260, 52)
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 19
 text = "Iniciar Partida"

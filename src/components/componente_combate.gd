@@ -29,14 +29,14 @@ func _ready() -> void:
 	if CommandBus != null:
 		CommandBus.orden_atacar_emitida.connect(_al_recibir_orden_atacar)
 		if not es_estructura_defensiva:
-			for s: Signal in [CommandBus.orden_mover_emitida, CommandBus.orden_recolectar_emitida, CommandBus.orden_construir_emitida, CommandBus.orden_asignar_templo_emitida]:
+			for s: Signal in [CommandBus.orden_mover_emitida, CommandBus.orden_recolectar_emitida, CommandBus.orden_construir_emitida, CommandBus.orden_reparar_emitida, CommandBus.orden_asignar_templo_emitida]:
 				s.connect(_al_cancelar_por_otra_orden)
 
 func _exit_tree() -> void:
 	if CommandBus == null: return
 	if CommandBus.orden_atacar_emitida.is_connected(_al_recibir_orden_atacar):
 		CommandBus.orden_atacar_emitida.disconnect(_al_recibir_orden_atacar)
-	for s: Signal in [CommandBus.orden_mover_emitida, CommandBus.orden_recolectar_emitida, CommandBus.orden_construir_emitida, CommandBus.orden_asignar_templo_emitida]:
+	for s: Signal in [CommandBus.orden_mover_emitida, CommandBus.orden_recolectar_emitida, CommandBus.orden_construir_emitida, CommandBus.orden_reparar_emitida, CommandBus.orden_asignar_templo_emitida]:
 		if s.is_connected(_al_cancelar_por_otra_orden): s.disconnect(_al_cancelar_por_otra_orden)
 
 func configurar_desde_datos(datos: DatosUnidad) -> void:
@@ -119,6 +119,7 @@ func _procesar_ataque(delta: float) -> void:
 func _ejecutar_golpe() -> void:
 	var dano_efectivo: float = obtener_dano_efectivo(_objetivo)
 	var eq: int = maxi(BuscadorEntornoRTS.obtener_equipo(_cuerpo), 0)
+	var cat: int = _datos_unidad.categoria if _datos_unidad != null else -1
 	if es_distancia or es_estructura_defensiva:
 		var flecha: ProyectilFlecha = ProyectilFlecha.new()
 		var contenedor: Node = get_tree().current_scene if get_tree().current_scene != null else _cuerpo.get_parent()
@@ -126,9 +127,9 @@ func _ejecutar_golpe() -> void:
 			contenedor.add_child(flecha)
 			var altura: float = 4.3 if es_estructura_defensiva else 1.5
 			var es_piedra: bool = _datos_unidad != null and _datos_unidad.proyectil_piedra
-			flecha.configurar(_cuerpo.global_position + Vector3(0.0, altura, 0.0), _objetivo, dano_efectivo, eq, 22.0, es_piedra)
+			flecha.configurar(_cuerpo.global_position + Vector3(0.0, altura, 0.0), _objetivo, dano_efectivo, eq, 22.0, es_piedra, cat)
 	elif _salud_objetivo != null and _salud_objetivo.esta_vivo():
-		_salud_objetivo.recibir_dano(dano_efectivo)
+		_salud_objetivo.recibir_dano(dano_efectivo, cat)
 		FabricaEfectos.emitir_impacto_combate(get_tree(), _objetivo.global_position + Vector3(0.0, 1.1, 0.0), false)
 		FabricaEfectos.destellar_dano(_objetivo)
 		if CivilizacionManager != null: CivilizacionManager.otorgar_prestigio_combate(eq, not _salud_objetivo.esta_vivo())

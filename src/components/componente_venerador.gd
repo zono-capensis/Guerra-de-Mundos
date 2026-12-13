@@ -24,6 +24,7 @@ func _ready() -> void:
 		CommandBus.orden_mover_emitida.connect(_al_cancelar_por_otra_orden)
 		CommandBus.orden_recolectar_emitida.connect(_al_cancelar_por_otra_orden)
 		CommandBus.orden_construir_emitida.connect(_al_cancelar_por_otra_orden)
+		CommandBus.orden_reparar_emitida.connect(_al_cancelar_por_otra_orden)
 
 
 func _exit_tree() -> void:
@@ -38,6 +39,8 @@ func _exit_tree() -> void:
 		CommandBus.orden_recolectar_emitida.disconnect(_al_cancelar_por_otra_orden)
 	if CommandBus.orden_construir_emitida.is_connected(_al_cancelar_por_otra_orden):
 		CommandBus.orden_construir_emitida.disconnect(_al_cancelar_por_otra_orden)
+	if CommandBus.orden_reparar_emitida.is_connected(_al_cancelar_por_otra_orden):
+		CommandBus.orden_reparar_emitida.disconnect(_al_cancelar_por_otra_orden)
 
 
 func obtener_estado() -> Estado:

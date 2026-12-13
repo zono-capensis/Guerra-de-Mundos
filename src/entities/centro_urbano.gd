@@ -23,12 +23,14 @@ func _ready() -> void:
 	if _componente_salud != null:
 		_componente_salud.entidad_muerta.connect(_al_destruirse)
 	if equipo_id >= 0 and ResourceManager != null:
+		ResourceManager.registrar_centro_urbano(equipo_id, 1)
 		ResourceManager.agregar_capacidad_poblacion(aporte_poblacion, equipo_id)
 		_capacidad_registrada = true
 
 
 func _exit_tree() -> void:
 	if _capacidad_registrada and ResourceManager != null:
+		ResourceManager.registrar_centro_urbano(equipo_id, -1)
 		ResourceManager.remover_capacidad_poblacion(aporte_poblacion, equipo_id)
 		_capacidad_registrada = false
 

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="DatosEdificio" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://data/buildings/datos_edificio.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://src/entities/centro_urbano.tscn" id="2_escena"]
+
+[resource]
+script = ExtResource("1_script")
+id_edificio = "centro_urbano"
+nombre_visible = "Centro Urbano"
+costo_madera = 250
+costo_oro = 250
+costo_comida = 0
+trabajo_total = 18.0
+salud_maxima = 4000.0
+edad_requerida = 1
+es_granja_cultivable = false
+tamano_huella = Vector3(5.4, 3.6, 5.4)
+escena_final = ExtResource("2_escena")

@@ -1,4 +1,4 @@
-[gd_scene load_steps=38 format=3]
+[gd_scene load_steps=39 format=3]
 
 [ext_resource type="Script" path="res://src/systems/inicializador_navegacion.gd" id="1_nav_init"]
 [ext_resource type="Script" path="res://src/systems/camara_rts.gd" id="2_camara_rts"]
@@ -25,6 +25,7 @@
 [ext_resource type="PackedScene" path="res://src/ui/hud_modo_prueba.tscn" id="23_hud_qa"]
 [ext_resource type="PackedScene" path="res://src/ui/tooltip_accion_aom.tscn" id="24_tooltip"]
 [ext_resource type="Script" path="res://src/systems/ambientacion_mapa.gd" id="25_amb"]
+[ext_resource type="PackedScene" path="res://src/entities/asentamiento_neutral.tscn" id="26_asent"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_cielo"]
 sky_top_color = Color(0.24, 0.5, 0.82, 1)
@@ -167,6 +168,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 28)
 [node name="CentroUrbanoEnemigo" parent="NavigationRegion3D/Edificios" instance=ExtResource("7_centro_urbano")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -28)
 equipo_id = 1
+
+[node name="AsentamientoNeutral1" parent="NavigationRegion3D/Edificios" instance=ExtResource("26_asent")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, 0, 22)
+
+[node name="AsentamientoNeutral2" parent="NavigationRegion3D/Edificios" instance=ExtResource("26_asent")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 0, -22)
 
 [node name="Recursos" type="Node3D" parent="NavigationRegion3D"]
 

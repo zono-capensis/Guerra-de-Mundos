@@ -1,0 +1,81 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://src/entities/asentamiento_neutral.gd" id="1_asent"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ruina"]
+size = Vector3(4.8, 1.4, 4.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_plaza"]
+size = Vector3(5.0, 0.24, 5.0)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_piedra"]
+albedo_color = Color(0.66, 0.63, 0.56, 1)
+roughness = 0.94
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_pilar"]
+top_radius = 0.24
+bottom_radius = 0.28
+height = 1.6
+radial_segments = 8
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_marmol"]
+albedo_color = Color(0.84, 0.81, 0.74, 1)
+roughness = 0.88
+
+[sub_resource type="BoxMesh" id="BoxMesh_altar"]
+size = Vector3(1.4, 0.55, 1.4)
+
+[sub_resource type="TorusMesh" id="TorusMesh_guia"]
+inner_radius = 2.4
+outer_radius = 2.65
+rings = 24
+ring_segments = 6
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dorado"]
+shading_mode = 0
+albedo_color = Color(0.95, 0.8, 0.34, 0.88)
+
+[node name="AsentamientoNeutral" type="StaticBody3D" groups=["asentamientos_neutrales"]]
+collision_layer = 4
+collision_mask = 0
+script = ExtResource("1_asent")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("BoxShape3D_ruina")
+
+[node name="PlazaPiedra" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
+mesh = SubResource("BoxMesh_plaza")
+surface_material_override/0 = SubResource("StandardMaterial3D_piedra")
+
+[node name="AltarCentral" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.48, 0)
+mesh = SubResource("BoxMesh_altar")
+surface_material_override/0 = SubResource("StandardMaterial3D_marmol")
+
+[node name="Pilar1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.85, 0.9, -1.85)
+mesh = SubResource("CylinderMesh_pilar")
+surface_material_override/0 = SubResource("StandardMaterial3D_marmol")
+
+[node name="Pilar2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.65, 0, 0, 0, 1, 1.85, 0.65, -1.85)
+mesh = SubResource("CylinderMesh_pilar")
+surface_material_override/0 = SubResource("StandardMaterial3D_marmol")
+
+[node name="Pilar3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.8, 0, 0, 0, 1, -1.85, 0.75, 1.85)
+mesh = SubResource("CylinderMesh_pilar")
+surface_material_override/0 = SubResource("StandardMaterial3D_marmol")
+
+[node name="Pilar4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.5, 0, 0, 0, 1, 1.85, 0.52, 1.85)
+mesh = SubResource("CylinderMesh_pilar")
+surface_material_override/0 = SubResource("StandardMaterial3D_marmol")
+
+[node name="AroAsentamiento" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.12, 0, 0, 0, 1, 0, 0.05, 0)
+cast_shadow = 0
+mesh = SubResource("TorusMesh_guia")
+surface_material_override/0 = SubResource("StandardMaterial3D_dorado")

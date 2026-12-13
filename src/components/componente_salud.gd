@@ -9,6 +9,7 @@ signal salud_cambiada(actual: float, maxima: float)
 signal entidad_muerta(entidad: Node3D)
 
 @export var salud_maxima: float = 100.0
+@export var armadura_estructural: float = -1.0
 @export var mostrar_barra_3d: bool = true
 @export var altura_barra_3d: float = 2.35
 
@@ -21,10 +22,12 @@ var _material_vida: StandardMaterial3D = null
 
 
 func _ready() -> void:
+	var padre: Node = get_parent()
+	if armadura_estructural < 0.0:
+		armadura_estructural = 0.60 if padre is StaticBody3D else 0.0
 	_salud_base = salud_maxima
 	salud_maxima = _salud_base * _obtener_factor_salud()
 	salud_actual = salud_maxima
-	var padre: Node = get_parent()
 	if padre != null and not padre.is_in_group(GRUPO_CON_SALUD):
 		padre.add_to_group(GRUPO_CON_SALUD)
 	if EventBus != null:
@@ -50,14 +53,30 @@ func configurar_salud_maxima(nueva_maxima: float) -> void:
 	_actualizar_barra_3d()
 
 
-func recibir_dano(cantidad: float) -> void:
+func recibir_dano(cantidad: float, categoria_atacante: int = -1) -> void:
 	if _muerto or cantidad <= 0.0:
 		return
-	salud_actual = maxf(salud_actual - cantidad, 0.0)
+	var dano_final: float = cantidad
+	var ignora_armadura: bool = categoria_atacante == DatosUnidad.CategoriaUnidad.ASEDIO or categoria_atacante == DatosUnidad.CategoriaUnidad.MITICA
+	if armadura_estructural > 0.0 and not ignora_armadura:
+		dano_final = maxf(cantidad * (1.0 - clampf(armadura_estructural, 0.0, 0.95)), 1.0)
+	salud_actual = maxf(salud_actual - dano_final, 0.0)
 	_actualizar_barra_3d()
 	salud_cambiada.emit(salud_actual, salud_maxima)
 	if salud_actual <= 0.0:
 		_morir()
+
+
+func curar(cantidad: float) -> float:
+	if _muerto or cantidad <= 0.0 or salud_actual >= salud_maxima:
+		return 0.0
+	var antes: float = salud_actual
+	salud_actual = minf(salud_actual + cantidad, salud_maxima)
+	var curado: float = salud_actual - antes
+	if curado > 0.0:
+		_actualizar_barra_3d()
+		salud_cambiada.emit(salud_actual, salud_maxima)
+	return curado
 
 
 func esta_vivo() -> bool:

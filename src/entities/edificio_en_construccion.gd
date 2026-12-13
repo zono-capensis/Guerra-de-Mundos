@@ -74,8 +74,12 @@ func _completar_edificio() -> void:
 		var edificio_nuevo: Node3D = datos_edificio.escena_final.instantiate() as Node3D
 		if edificio_nuevo != null:
 			edificio_nuevo.set("equipo_id", equipo_id)
+			edificio_nuevo.set_meta("datos_edificio", datos_edificio)
 			padre.add_child(edificio_nuevo)
 			edificio_nuevo.global_transform = global_transform
+			var comp_salud: ComponenteSalud = BuscadorEntornoRTS.buscar_componente_salud(edificio_nuevo)
+			if comp_salud != null and datos_edificio.salud_maxima > 0.0:
+				comp_salud.configurar_salud_maxima(datos_edificio.salud_maxima)
 			ultimo_edificio_creado = edificio_nuevo
 			if EventBus != null:
 				EventBus.notificar_edificio_completado(edificio_nuevo, datos_edificio)

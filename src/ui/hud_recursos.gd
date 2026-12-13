@@ -1,15 +1,19 @@
 class_name HudRecursos
 extends CanvasLayer
 
-## Friso superior estilo Age of Mythology: iconos de recursos, estandarte de Edad y acceso a avanzar edad.
+## Friso superior estilo AoM: recursos, contadores de aldeanos por recurso, botón ocioso y estandarte de Edad.
 
 @onready var _panel_barra: PanelContainer = $RaizSuperior/PanelBarra as PanelContainer
 @onready var _estandarte: PanelContainer = $RaizSuperior/PanelBarra/Margen/ContenedorRecursos/EstandarteEdad as PanelContainer
 @onready var _label_estandarte: Label = $RaizSuperior/PanelBarra/Margen/ContenedorRecursos/EstandarteEdad/MargenEstandarte/LabelEstandarte as Label
 @onready var _boton_edad: Button = $RaizSuperior/PanelBarra/Margen/ContenedorRecursos/BotonAvanzarEdadTop as Button
+@onready var _boton_ocioso: Button = $RaizSuperior/PanelBarra/Margen/ContenedorRecursos/BotonOcioso as Button
 @onready var _label_comida: Label = $RaizSuperior/PanelBarra/Margen/ContenedorRecursos/ItemComida/LabelComida as Label
 @onready var _label_madera: Label = $RaizSuperior/PanelBarra/Margen/ContenedorRecursos/ItemMadera/LabelMadera as Label
 @onready var _label_oro: Label = $RaizSuperior/PanelBarra/Margen/ContenedorRecursos/ItemOro/LabelOro as Label
+@onready var _badge_comida: Label = $RaizSuperior/PanelBarra/Margen/ContenedorRecursos/ItemComida/BadgeComida as Label
+@onready var _badge_madera: Label = $RaizSuperior/PanelBarra/Margen/ContenedorRecursos/ItemMadera/BadgeMadera as Label
+@onready var _badge_oro: Label = $RaizSuperior/PanelBarra/Margen/ContenedorRecursos/ItemOro/BadgeOro as Label
 @onready var _label_prestigio: Label = $RaizSuperior/PanelBarra/Margen/ContenedorRecursos/ItemPrestigio/LabelPrestigio as Label
 @onready var _label_poblacion: Label = $RaizSuperior/PanelBarra/Margen/ContenedorRecursos/ItemPoblacion/LabelPoblacion as Label
 @onready var _icono_comida: TextureRect = $RaizSuperior/PanelBarra/Margen/ContenedorRecursos/ItemComida/IconoComida as TextureRect
@@ -21,6 +25,9 @@ extends CanvasLayer
 var _etiquetas_por_tipo: Dictionary = {}
 var _nombre_civ: String = "Griegos"
 var _nombre_edad: String = "Edad Arcaica"
+var _acumulador_aldeanos: float = 0.0
+var _indice_ocioso: int = 0
+var _cantidad_ociosos: int = 0
 
 
 func _ready() -> void:
@@ -31,7 +38,7 @@ func _ready() -> void:
 		ResourceManager.TipoRecurso.ORO: _label_oro,
 		ResourceManager.TipoRecurso.PRESTIGIO: _label_prestigio,
 	}
-	_conectar_boton_edad()
+	_conectar_botones()
 	if ResourceManager != null:
 		_actualizar_todos(ResourceManager.obtener_todos(0), 0)
 		_al_actualizar_poblacion(ResourceManager.poblacion_actual, ResourceManager.poblacion_maxima, 0)
@@ -45,20 +52,20 @@ func _ready() -> void:
 		EventBus.poblacion_actualizada.connect(_al_actualizar_poblacion)
 		EventBus.edad_avanzada.connect(_al_avanzar_edad)
 		EventBus.civilizacion_cambiada.connect(_al_cambiar_civilizacion)
+	call_deferred("_refrescar_trabajadores")
 
 
 func _exit_tree() -> void:
-	if EventBus == null:
-		return
-	for par: Array in [
-		[EventBus.recurso_cambiado, _al_cambiar_recurso],
-		[EventBus.recursos_actualizados, _actualizar_todos],
-		[EventBus.poblacion_actualizada, _al_actualizar_poblacion],
-		[EventBus.edad_avanzada, _al_avanzar_edad],
-		[EventBus.civilizacion_cambiada, _al_cambiar_civilizacion],
-	]:
-		if (par[0] as Signal).is_connected(par[1] as Callable):
-			(par[0] as Signal).disconnect(par[1] as Callable)
+	if EventBus == null: return
+	for par: Array in [[EventBus.recurso_cambiado, _al_cambiar_recurso], [EventBus.recursos_actualizados, _actualizar_todos], [EventBus.poblacion_actualizada, _al_actualizar_poblacion], [EventBus.edad_avanzada, _al_avanzar_edad], [EventBus.civilizacion_cambiada, _al_cambiar_civilizacion]]:
+		if (par[0] as Signal).is_connected(par[1] as Callable): (par[0] as Signal).disconnect(par[1] as Callable)
+
+
+func _process(delta: float) -> void:
+	_acumulador_aldeanos += delta
+	if _acumulador_aldeanos >= 0.4:
+		_acumulador_aldeanos = 0.0
+		_refrescar_trabajadores()
 
 
 func _aplicar_estilo_mitologico() -> void:
@@ -66,6 +73,8 @@ func _aplicar_estilo_mitologico() -> void:
 	_estandarte.add_theme_stylebox_override("panel", TemaMitologico.crear_estandarte_edad())
 	_label_estandarte.add_theme_color_override("font_color", TemaMitologico.COLOR_ORO_BRILLANTE)
 	TemaMitologico.aplicar_estilo_casilla(_boton_edad, GeneradorIconosAoM.obtener_icono("edad"), Vector2(52.0, 48.0))
+	TemaMitologico.aplicar_estilo_casilla(_boton_ocioso, GeneradorIconosAoM.obtener_icono("aldeano"), Vector2(64.0, 48.0))
+	_boton_ocioso.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_icono_comida.texture = GeneradorIconosAoM.obtener_icono("comida")
 	_icono_madera.texture = GeneradorIconosAoM.obtener_icono("madera")
 	_icono_oro.texture = GeneradorIconosAoM.obtener_icono("oro")
@@ -73,27 +82,53 @@ func _aplicar_estilo_mitologico() -> void:
 	_icono_poblacion.texture = GeneradorIconosAoM.obtener_icono("poblacion")
 	for lbl: Label in [_label_comida, _label_madera, _label_oro, _label_prestigio, _label_poblacion]:
 		lbl.add_theme_color_override("font_color", TemaMitologico.COLOR_MARFIL)
+	for b: Label in [_badge_comida, _badge_madera, _badge_oro]:
+		b.add_theme_color_override("font_color", TemaMitologico.COLOR_ORO_BRILLANTE)
 
 
-func _conectar_boton_edad() -> void:
+func _conectar_botones() -> void:
 	_boton_edad.pressed.connect(_al_pulsar_avanzar_edad)
-	_boton_edad.mouse_entered.connect(_mostrar_tooltip_edad)
-	_boton_edad.button_down.connect(_mostrar_tooltip_edad)
-	_boton_edad.mouse_exited.connect(_ocultar_tooltip)
+	CatalogoUIAoM.conectar_tooltip(_boton_edad, func() -> void: EventBus.notificar_tooltip_accion(CatalogoUIAoM.construir_tooltip_edad()))
+	_boton_ocioso.pressed.connect(_al_pulsar_ocioso)
+	CatalogoUIAoM.conectar_tooltip(_boton_ocioso, _mostrar_tooltip_ocioso)
+
+
+func _refrescar_trabajadores() -> void:
+	var c: Dictionary = ContadorTrabajadores.contar_trabajadores(get_tree(), 0)
+	_badge_comida.text = "[%d]" % int(c["comida"])
+	_badge_madera.text = "[%d]" % int(c["madera"])
+	_badge_oro.text = "[%d]" % int(c["oro"])
+	var ociosos: Array[Node3D] = c["ociosos"] as Array[Node3D]
+	_cantidad_ociosos = ociosos.size()
+	_boton_ocioso.text = str(_cantidad_ociosos)
+	_boton_ocioso.disabled = _cantidad_ociosos == 0
+	_boton_ocioso.modulate = Color(1.0, 0.94, 0.72, 1.0) if _cantidad_ociosos > 0 else Color(0.68, 0.66, 0.62, 0.85)
+
+
+func _al_pulsar_ocioso() -> void:
+	_indice_ocioso = ContadorTrabajadores.enfocar_siguiente_ocioso(get_tree(), _indice_ocioso)
+	_refrescar_trabajadores()
+
+
+func _mostrar_tooltip_ocioso() -> void:
+	if EventBus == null: return
+	EventBus.notificar_tooltip_accion({
+		"titulo": "Aldeanos Inactivos (%d)" % _cantidad_ociosos,
+		"descripcion": "Pulsa para seleccionar y centrar la cámara en el siguiente aldeano ocioso.",
+		"costos": {},
+		"aviso": "Todos trabajando." if _cantidad_ociosos == 0 else "",
+	})
 
 
 func _al_cambiar_recurso(tipo_recurso: int, nueva_cantidad: int, equipo_id: int = 0) -> void:
-	if equipo_id != 0 or not _etiquetas_por_tipo.has(tipo_recurso):
-		return
+	if equipo_id != 0 or not _etiquetas_por_tipo.has(tipo_recurso): return
 	var etiqueta: Label = _etiquetas_por_tipo[tipo_recurso] as Label
-	if etiqueta != null:
-		etiqueta.text = str(nueva_cantidad)
+	if etiqueta != null: etiqueta.text = str(nueva_cantidad)
 	_actualizar_estado_boton_edad()
 
 
 func _actualizar_todos(recursos: Dictionary, equipo_id: int = 0) -> void:
-	if equipo_id != 0:
-		return
+	if equipo_id != 0: return
 	for tipo_var: Variant in recursos.keys():
 		_al_cambiar_recurso(int(tipo_var), int(recursos[tipo_var]), 0)
 
@@ -123,24 +158,16 @@ func _refrescar_estandarte() -> void:
 
 func _obtener_avance_jugador() -> ComponenteAvanceEdad:
 	var centro: CentroUrbano = AsistenteEspacialIA.buscar_centro_urbano_equipo(get_tree(), 0)
-	if centro == null:
-		return null
-	for hijo: Node in centro.get_children():
-		if hijo is ComponenteAvanceEdad:
-			return hijo as ComponenteAvanceEdad
-	return null
+	return BuscadorEntornoRTS.buscar_componente_avance_edad(centro) if centro != null else null
 
 
 func _actualizar_estado_boton_edad() -> void:
-	if _boton_edad == null or EdadManager == null or ResourceManager == null:
-		return
+	if _boton_edad == null or EdadManager == null or ResourceManager == null: return
 	if not EdadManager.puede_avanzar_edad():
-		_boton_edad.disabled = true
-		return
+		_boton_edad.disabled = true; return
 	var avance: ComponenteAvanceEdad = _obtener_avance_jugador()
 	if avance == null or avance.esta_avanzando():
-		_boton_edad.disabled = true
-		return
+		_boton_edad.disabled = true; return
 	_boton_edad.disabled = not ResourceManager.tiene_recursos(EdadManager.obtener_costos_siguiente_edad(), 0)
 
 
@@ -149,31 +176,3 @@ func _al_pulsar_avanzar_edad() -> void:
 	if avance != null:
 		avance.iniciar_avance()
 		_actualizar_estado_boton_edad()
-		_mostrar_tooltip_edad()
-
-
-func _mostrar_tooltip_edad() -> void:
-	if EventBus == null or EdadManager == null:
-		return
-	if not EdadManager.puede_avanzar_edad():
-		EventBus.notificar_tooltip_accion({
-			"titulo": "Edad Máxima Alcanzada",
-			"descripcion": "Tu civilización ha alcanzado la Edad Heroica y desbloqueado su máximo poder.",
-			"costos": {},
-			"aviso": "Completado",
-		})
-		return
-	var sig: String = EdadManager.obtener_nombre_edad(EdadManager.edad_actual + 1)
-	var avance: ComponenteAvanceEdad = _obtener_avance_jugador()
-	var aviso: String = "Avance en curso desde el Centro Urbano..." if (avance != null and avance.esta_avanzando()) else ""
-	EventBus.notificar_tooltip_accion({
-		"titulo": "Avanzar a %s" % sig,
-		"descripcion": "Elige un Patrocinador histórico, desbloquea nuevas estructuras, tecnologías y un Decreto Táctico.",
-		"costos": EdadManager.obtener_costos_siguiente_edad(),
-		"aviso": aviso,
-	})
-
-
-func _ocultar_tooltip() -> void:
-	if EventBus != null:
-		EventBus.notificar_tooltip_ocultar()

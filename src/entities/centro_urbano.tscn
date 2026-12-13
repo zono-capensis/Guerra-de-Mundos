@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://src/entities/centro_urbano.gd" id="1_centro"]
 [ext_resource type="PackedScene" path="res://src/components/componente_seleccionable.tscn" id="2_seleccionable"]
@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://src/components/componente_avance_edad.gd" id="6_avance_edad"]
 [ext_resource type="Script" path="res://src/components/componente_investigacion.gd" id="7_investigacion"]
 [ext_resource type="Script" path="res://src/components/componente_punto_entrega.gd" id="8_entrega"]
+[ext_resource type="Script" path="res://src/components/componente_combate.gd" id="9_combate"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_colision"]
 size = Vector3(4.8, 3, 4.8)
@@ -62,8 +63,17 @@ avoidance_enabled = true
 
 [node name="ComponenteSalud" type="Node3D" parent="."]
 script = ExtResource("3_salud")
-salud_maxima = 1000.0
-altura_barra_3d = 3.8
+salud_maxima = 4000.0
+armadura_estructural = 0.6
+altura_barra_3d = 4.2
+
+[node name="ComponenteCombate" type="Node" parent="."]
+script = ExtResource("9_combate")
+dano_ataque = 16.0
+rango_ataque = 14.0
+cadencia_ataque = 1.5
+es_distancia = true
+es_estructura_defensiva = true
 
 [node name="ComponenteEntrenamiento" type="Node" parent="."]
 script = ExtResource("4_entrenamiento")

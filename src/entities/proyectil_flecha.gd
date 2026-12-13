@@ -10,12 +10,13 @@ var _dano: float = 10.0
 var _velocidad: float = 22.0
 var _equipo_atacante: int = 0
 var _es_piedra: bool = false
+var _categoria_atacante: int = -1
 var _duracion: float = 0.5
 var _tiempo: float = 0.0
 var _acum_chispa: float = 0.0
 
 
-func configurar(origen: Vector3, objetivo: Node3D, dano: float, equipo_atacante: int = 0, velocidad: float = 22.0, es_piedra: bool = false) -> void:
+func configurar(origen: Vector3, objetivo: Node3D, dano: float, equipo_atacante: int = 0, velocidad: float = 22.0, es_piedra: bool = false, categoria_atacante: int = -1) -> void:
 	_origen = origen
 	global_position = origen
 	_objetivo = objetivo
@@ -23,6 +24,7 @@ func configurar(origen: Vector3, objetivo: Node3D, dano: float, equipo_atacante:
 	_dano = dano
 	_equipo_atacante = equipo_atacante
 	_es_piedra = es_piedra
+	_categoria_atacante = categoria_atacante
 	_velocidad = 14.0 if es_piedra else velocidad
 	_duracion = maxf(origen.distance_to(_ultimo_destino) / maxf(_velocidad, 1.0), 0.12)
 	_tiempo = 0.0
@@ -61,7 +63,7 @@ func _aplicar_impacto() -> void:
 	var pos_impacto: Vector3 = global_position
 	var salud: ComponenteSalud = BuscadorEntornoRTS.buscar_componente_salud(_objetivo)
 	if salud != null and salud.esta_vivo():
-		salud.recibir_dano(_dano)
+		salud.recibir_dano(_dano, _categoria_atacante)
 		FabricaEfectos.emitir_impacto_combate(get_tree(), pos_impacto, _es_piedra)
 		FabricaEfectos.destellar_dano(_objetivo)
 		if CivilizacionManager != null:

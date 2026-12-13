@@ -38,6 +38,15 @@ static func obtener_clave_icono_entidad(entidad: Node3D) -> String:
 	return "centro_urbano"
 
 
+static func obtener_nombre_recurso_nodo(entidad: Node3D, comp: ComponenteRecurso) -> String:
+	if comp == null: return entidad.name if entidad != null else "Recurso"
+	match comp.tipo_recurso:
+		ResourceManager.TipoRecurso.MADERA: return "Árbol"
+		ResourceManager.TipoRecurso.ORO: return "Mina de Oro"
+		ResourceManager.TipoRecurso.COMIDA: return "Arbusto de Comida"
+		_: return "Recurso"
+
+
 static func obtener_nombre_entidad(entidad: Node3D) -> String:
 	if entidad == null: return ""
 	var tabla: Dictionary = {

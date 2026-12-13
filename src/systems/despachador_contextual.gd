@@ -34,9 +34,16 @@ static func despachar_sobre_objetivo(unidades: Array[Node3D], colisionador: Node
 			CommandBus.emitir_orden_atacar(unidades, colisionador)
 			return true
 		return false
+	if colisionador is AsentamientoNeutral and _hay_con_constructor(unidades):
+		return (colisionador as AsentamientoNeutral).iniciar_expansion_centro(unidades, 0) != null
 	if colisionador is EdificioEnConstruccion and _hay_con_constructor(unidades):
 		CommandBus.emitir_orden_construir(unidades, colisionador)
 		return true
+	if colisionador is StaticBody3D and BuscadorEntornoRTS.obtener_equipo(colisionador) == 0 and _hay_con_constructor(unidades):
+		var salud_ed: ComponenteSalud = BuscadorEntornoRTS.buscar_componente_salud(colisionador)
+		if salud_ed != null and salud_ed.esta_vivo() and salud_ed.salud_actual < salud_ed.salud_maxima:
+			CommandBus.emitir_orden_reparar(unidades, colisionador, 0)
+			return true
 	if BuscadorEntornoRTS.buscar_generador_prestigio(colisionador) != null and _hay_con_venerador(unidades):
 		CommandBus.emitir_orden_asignar_templo(unidades, colisionador)
 		return true

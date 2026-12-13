@@ -39,6 +39,13 @@ func obtener_unidades_seleccionadas() -> Array[Node3D]:
 	_depurar_seleccion_invalida()
 	return _unidades_seleccionadas.duplicate()
 
+func seleccionar_entidad_unica(entidad: Node3D) -> void:
+	if entidad == null or not is_instance_valid(entidad): return
+	var comp: ComponenteSeleccionable = BuscadorEntornoRTS.buscar_componente_seleccionable(entidad)
+	if comp == null: return
+	_limpiar_seleccion()
+	_agregar_a_seleccion(comp)
+
 
 func _unhandled_input(event: InputEvent) -> void:
 	if _bloqueado_por_construccion or _bloqueado_por_decreto:
@@ -128,27 +135,24 @@ func _procesar_toque_corto(posicion_pantalla: Vector2) -> void:
 	_depurar_seleccion_invalida()
 	var resultado: Dictionary = DespachadorContextual.lanzar_rayo(get_viewport(), posicion_pantalla, distancia_raycast)
 	var colisionador: Node3D = resultado.get("collider") as Node3D
-	if colisionador == null or DespachadorContextual.despachar_sobre_objetivo(_unidades_seleccionadas, colisionador):
-		return
+	if colisionador == null or DespachadorContextual.despachar_sobre_objetivo(_unidades_seleccionadas, colisionador): return
 	var comp_sel: ComponenteSeleccionable = BuscadorEntornoRTS.buscar_componente_seleccionable(colisionador)
 	if comp_sel != null and BuscadorEntornoRTS.obtener_equipo(colisionador) == 0:
+		_limpiar_seleccion(); _agregar_a_seleccion(comp_sel)
+	elif BuscadorEntornoRTS.buscar_componente_recurso(colisionador) != null:
 		_limpiar_seleccion()
-		_agregar_a_seleccion(comp_sel)
+		if EventBus != null: EventBus.notificar_unidad_seleccionada(colisionador)
 	elif colisionador is StaticBody3D and not _unidades_seleccionadas.is_empty():
 		CommandBus.emitir_orden_mover(_unidades_seleccionadas, resultado.get("position") as Vector3)
 
-
 func _procesar_accion_contextual(posicion_pantalla: Vector2) -> void:
 	_depurar_seleccion_invalida()
-	if _unidades_seleccionadas.is_empty():
-		return
+	if _unidades_seleccionadas.is_empty(): return
 	var resultado: Dictionary = DespachadorContextual.lanzar_rayo(get_viewport(), posicion_pantalla, distancia_raycast)
 	var colisionador: Node3D = resultado.get("collider") as Node3D
-	if colisionador == null or DespachadorContextual.despachar_sobre_objetivo(_unidades_seleccionadas, colisionador):
-		return
+	if colisionador == null or DespachadorContextual.despachar_sobre_objetivo(_unidades_seleccionadas, colisionador): return
 	if colisionador is StaticBody3D and BuscadorEntornoRTS.buscar_componente_seleccionable(colisionador) == null:
 		CommandBus.emitir_orden_mover(_unidades_seleccionadas, resultado.get("position") as Vector3)
-
 
 func _seleccionar_por_rectangulo(rect: Rect2) -> void:
 	_limpiar_seleccion()
@@ -156,25 +160,18 @@ func _seleccionar_por_rectangulo(rect: Rect2) -> void:
 	for comp: ComponenteSeleccionable in DespachadorContextual.recolectar_en_rectangulo(get_tree(), camara, rect):
 		_agregar_a_seleccion(comp)
 
-
 func _limpiar_seleccion() -> void:
 	_unidades_seleccionadas.clear()
-	if EventBus != null:
-		EventBus.notificar_seleccion_limpiada()
-
+	if EventBus != null: EventBus.notificar_seleccion_limpiada()
 
 func _agregar_a_seleccion(comp: ComponenteSeleccionable) -> void:
 	var entidad: Node3D = comp.obtener_entidad_padre()
-	if entidad == null:
-		return
+	if entidad == null: return
 	comp.seleccionar()
-	if not _unidades_seleccionadas.has(entidad):
-		_unidades_seleccionadas.append(entidad)
-
+	if not _unidades_seleccionadas.has(entidad): _unidades_seleccionadas.append(entidad)
 
 func _depurar_seleccion_invalida() -> void:
 	_unidades_seleccionadas = _unidades_seleccionadas.filter(func(e: Node3D) -> bool: return is_instance_valid(e))
-
 
 func _construir_rectangulo(p1: Vector2, p2: Vector2) -> Rect2:
 	return Rect2(Vector2(minf(p1.x, p2.x), minf(p1.y, p2.y)), Vector2(absf(p2.x - p1.x), absf(p2.y - p1.y)))

@@ -124,7 +124,8 @@ func _intentar_confirmar() -> void:
 		padre.add_child(obra)
 		obra.global_position = _previsualizador.obtener_posicion()
 		obra.configurar(_datos_actuales, 0)
-		InicializadorNavegacion.solicitar_rehorneado_activo(get_tree())
+		if not _datos_actuales.es_granja_cultivable:
+			InicializadorNavegacion.solicitar_rehorneado_activo(get_tree())
 		_despachar_constructores_seleccionados(obra)
 	cancelar_colocacion()
 

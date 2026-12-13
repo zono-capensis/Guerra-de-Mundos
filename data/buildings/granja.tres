@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="DatosEdificio" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://data/buildings/datos_edificio.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://src/entities/granja.tscn" id="2_escena"]
+
+[resource]
+script = ExtResource("1_script")
+id_edificio = "granja"
+nombre_visible = "Granja"
+costo_madera = 60
+costo_oro = 0
+costo_comida = 0
+trabajo_total = 8.0
+salud_maxima = 300.0
+es_granja_cultivable = true
+tamano_huella = Vector3(3.2, 0.35, 3.2)
+escena_final = ExtResource("2_escena")

@@ -1,0 +1,84 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://src/entities/edificio_economico.gd" id="1_edif"]
+[ext_resource type="PackedScene" path="res://src/components/componente_seleccionable.tscn" id="2_sel"]
+[ext_resource type="Script" path="res://src/components/componente_salud.gd" id="3_salud"]
+[ext_resource type="Script" path="res://src/components/componente_punto_entrega.gd" id="4_entrega"]
+[ext_resource type="Script" path="res://src/components/componente_investigacion.gd" id="5_inv"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_granero"]
+size = Vector3(3.4, 3.0, 3.4)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_silo"]
+top_radius = 1.2
+bottom_radius = 1.3
+height = 2.2
+radial_segments = 12
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_adobe"]
+albedo_color = Color(0.84, 0.74, 0.56, 1)
+roughness = 0.88
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_cupula"]
+top_radius = 0.1
+bottom_radius = 1.38
+height = 0.9
+radial_segments = 12
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_paja"]
+albedo_color = Color(0.76, 0.58, 0.24, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_anexo"]
+size = Vector3(1.5, 1.4, 1.5)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_madera"]
+albedo_color = Color(0.54, 0.36, 0.2, 1)
+roughness = 0.9
+
+[node name="Granero" type="StaticBody3D"]
+script = ExtResource("1_edif")
+radio_vision = 10.0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+shape = SubResource("BoxShape3D_granero")
+
+[node name="Silo" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, 1.1, -0.2)
+mesh = SubResource("CylinderMesh_silo")
+surface_material_override/0 = SubResource("StandardMaterial3D_adobe")
+
+[node name="Techo" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, 2.6, -0.2)
+mesh = SubResource("CylinderMesh_cupula")
+surface_material_override/0 = SubResource("StandardMaterial3D_paja")
+
+[node name="Anexo" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 0.7, 0.85)
+mesh = SubResource("BoxMesh_anexo")
+surface_material_override/0 = SubResource("StandardMaterial3D_madera")
+
+[node name="NavigationObstacle3D" type="NavigationObstacle3D" parent="."]
+radius = 2.4
+height = 3.0
+avoidance_enabled = true
+
+[node name="ComponenteSalud" type="Node3D" parent="."]
+script = ExtResource("3_salud")
+salud_maxima = 450.0
+altura_barra_3d = 3.4
+
+[node name="ComponentePuntoEntrega" type="Node" parent="."]
+script = ExtResource("4_entrega")
+acepta_comida = true
+acepta_madera = false
+acepta_oro = false
+radio_entrega = 3.2
+
+[node name="ComponenteInvestigacion" type="Node" parent="."]
+script = ExtResource("5_inv")
+rutas_tecnologias = Array[String](["res://data/technologies/arado_agricola.tres"])
+
+[node name="ComponenteSeleccionable" parent="." instance=ExtResource("2_sel")]
+transform = Transform3D(3.8, 0, 0, 0, 1, 0, 0, 0, 3.8, 0, 0.05, 0)

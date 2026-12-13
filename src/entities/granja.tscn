@@ -1,0 +1,79 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://src/entities/granja.gd" id="1_granja"]
+[ext_resource type="PackedScene" path="res://src/components/componente_seleccionable.tscn" id="2_sel"]
+[ext_resource type="Script" path="res://src/components/componente_salud.gd" id="3_salud"]
+[ext_resource type="Script" path="res://src/components/componente_recurso.gd" id="4_recurso"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_granja"]
+size = Vector3(3.2, 0.25, 3.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_tierra"]
+size = Vector3(3.2, 0.06, 3.2)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tierra"]
+albedo_color = Color(0.42, 0.29, 0.16, 1)
+roughness = 0.96
+
+[sub_resource type="BoxMesh" id="BoxMesh_surco"]
+size = Vector3(2.8, 0.14, 0.34)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_trigo"]
+albedo_color = Color(0.68, 0.72, 0.24, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_brote"]
+albedo_color = Color(0.32, 0.62, 0.24, 1)
+roughness = 0.9
+
+[node name="Granja" type="StaticBody3D"]
+collision_layer = 4
+collision_mask = 0
+script = ExtResource("1_granja")
+radio_vision = 6.0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.125, 0)
+shape = SubResource("BoxShape3D_granja")
+
+[node name="ParcelaTierra" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
+mesh = SubResource("BoxMesh_tierra")
+surface_material_override/0 = SubResource("StandardMaterial3D_tierra")
+
+[node name="Surco1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, -1.05)
+mesh = SubResource("BoxMesh_surco")
+surface_material_override/0 = SubResource("StandardMaterial3D_trigo")
+
+[node name="Surco2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, -0.35)
+mesh = SubResource("BoxMesh_surco")
+surface_material_override/0 = SubResource("StandardMaterial3D_brote")
+
+[node name="Surco3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0.35)
+mesh = SubResource("BoxMesh_surco")
+surface_material_override/0 = SubResource("StandardMaterial3D_trigo")
+
+[node name="Surco4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 1.05)
+mesh = SubResource("BoxMesh_surco")
+surface_material_override/0 = SubResource("StandardMaterial3D_brote")
+
+[node name="ComponenteSalud" type="Node3D" parent="."]
+script = ExtResource("3_salud")
+salud_maxima = 300.0
+altura_barra_3d = 1.6
+
+[node name="ComponenteRecurso" type="Node" parent="."]
+script = ExtResource("4_recurso")
+tipo_recurso = 0
+cantidad_actual = 999999
+recurso_infinito = true
+cantidad_por_ciclo = 2
+tiempo_por_ciclo = 1.5
+radio_interaccion = 1.2
+
+[node name="ComponenteSeleccionable" parent="." instance=ExtResource("2_sel")]
+transform = Transform3D(3.4, 0, 0, 0, 1, 0, 0, 0, 3.4, 0, 0.06, 0)

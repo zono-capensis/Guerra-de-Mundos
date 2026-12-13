@@ -41,6 +41,7 @@ tonemap_mode = 2
 
 [sub_resource type="NavigationMesh" id="NavigationMesh_terreno"]
 geometry_parsed_geometry_type = 1
+geometry_collision_mask = 1
 agent_height = 2.0
 agent_radius = 1.0
 agent_max_climb = 0.25

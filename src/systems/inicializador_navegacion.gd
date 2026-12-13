@@ -17,6 +17,7 @@ func _ready() -> void:
 	if navigation_mesh == null:
 		navigation_mesh = NavigationMesh.new()
 		navigation_mesh.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
+		navigation_mesh.geometry_collision_mask = 1
 		navigation_mesh.agent_height = 2.0
 		navigation_mesh.agent_radius = radio_agente_por_defecto
 		navigation_mesh.agent_max_climb = 0.25
@@ -77,10 +78,12 @@ func _al_terminar_horneado() -> void:
 		solicitar_rehorneado()
 
 
-func _al_completar_edificio(_edificio: Node3D, _datos: DatosEdificio) -> void:
+func _al_completar_edificio(_edificio: Node3D, datos: DatosEdificio) -> void:
+	if datos != null and datos.es_granja_cultivable:
+		return
 	solicitar_rehorneado()
 
 
 func _al_morir_entidad(entidad: Node3D) -> void:
-	if entidad is StaticBody3D:
+	if entidad is StaticBody3D and not (entidad is Granja):
 		solicitar_rehorneado()

@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://src/entities/centro_urbano.gd" id="1_centro"]
 [ext_resource type="PackedScene" path="res://src/components/componente_seleccionable.tscn" id="2_seleccionable"]
@@ -7,6 +7,7 @@
 [ext_resource type="Resource" path="res://data/units/aldeano.tres" id="5_aldeano"]
 [ext_resource type="Script" path="res://src/components/componente_avance_edad.gd" id="6_avance_edad"]
 [ext_resource type="Script" path="res://src/components/componente_investigacion.gd" id="7_investigacion"]
+[ext_resource type="Script" path="res://src/components/componente_punto_entrega.gd" id="8_entrega"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_colision"]
 size = Vector3(4.8, 3, 4.8)
@@ -75,6 +76,13 @@ script = ExtResource("6_avance_edad")
 [node name="ComponenteInvestigacion" type="Node" parent="."]
 script = ExtResource("7_investigacion")
 rutas_tecnologias = Array[String](["res://data/technologies/hachas_picos_hierro.tres", "res://data/technologies/carretillas_reforzadas.tres"])
+
+[node name="ComponentePuntoEntrega" type="Node" parent="."]
+script = ExtResource("8_entrega")
+acepta_comida = true
+acepta_madera = true
+acepta_oro = true
+radio_entrega = 4.0
 
 [node name="ComponenteSeleccionable" parent="." instance=ExtResource("2_seleccionable")]
 transform = Transform3D(5.2, 0, 0, 0, 1, 0, 0, 0, 5.2, 0, 0.05, 0)

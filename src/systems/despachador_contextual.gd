@@ -40,7 +40,7 @@ static func despachar_sobre_objetivo(unidades: Array[Node3D], colisionador: Node
 	if BuscadorEntornoRTS.buscar_generador_prestigio(colisionador) != null and _hay_con_venerador(unidades):
 		CommandBus.emitir_orden_asignar_templo(unidades, colisionador)
 		return true
-	if BuscadorEntornoRTS.buscar_componente_recurso(colisionador) != null:
+	if BuscadorEntornoRTS.buscar_componente_recurso(colisionador) != null and BuscadorEntornoRTS.obtener_equipo(colisionador) <= 0:
 		CommandBus.emitir_orden_recolectar(unidades, colisionador)
 		return true
 	return false

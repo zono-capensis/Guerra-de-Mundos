@@ -9,6 +9,7 @@ signal recurso_agotado()
 
 @export_enum("Comida", "Madera", "Oro", "Prestigio") var tipo_recurso: int = 1
 @export var cantidad_actual: int = 100
+@export var recurso_infinito: bool = false
 @export var cantidad_por_ciclo: int = 2
 @export var tiempo_por_ciclo: float = 1.5
 @export var radio_interaccion: float = 2.2
@@ -21,11 +22,15 @@ func _ready() -> void:
 
 
 func esta_agotado() -> bool:
-	return cantidad_actual <= 0
+	return false if recurso_infinito else cantidad_actual <= 0
 
 
 func extraer(cantidad_solicitada: int) -> int:
-	if cantidad_solicitada <= 0 or cantidad_actual <= 0:
+	if cantidad_solicitada <= 0:
+		return 0
+	if recurso_infinito:
+		return cantidad_solicitada
+	if cantidad_actual <= 0:
 		return 0
 	var extraido: int = mini(cantidad_solicitada, cantidad_actual)
 	cantidad_actual -= extraido

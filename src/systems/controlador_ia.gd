@@ -16,6 +16,8 @@ var _turno_recurso: int = 0
 var _alternar_arquero: bool = false
 var _datos_casa: DatosEdificio = null
 var _datos_cuartel: DatosEdificio = null
+var _datos_granero: DatosEdificio = null
+var _datos_granja: DatosEdificio = null
 var _datos_aldeano: DatosUnidad = null
 var _datos_hoplita: DatosUnidad = null
 var _datos_arquero: DatosUnidad = null
@@ -24,6 +26,8 @@ var _datos_arquero: DatosUnidad = null
 func _ready() -> void:
 	_datos_casa = load("res://data/buildings/casa.tres") as DatosEdificio
 	_datos_cuartel = load("res://data/buildings/cuartel.tres") as DatosEdificio
+	_datos_granero = load("res://data/buildings/granero.tres") as DatosEdificio
+	_datos_granja = load("res://data/buildings/granja.tres") as DatosEdificio
 	_datos_aldeano = load("res://data/units/aldeano.tres") as DatosUnidad
 	_datos_hoplita = load("res://data/units/hoplita.tres") as DatosUnidad
 	_datos_arquero = load("res://data/units/arquero.tres") as DatosUnidad
@@ -53,7 +57,7 @@ func evaluar_ciclo() -> void:
 func _ejecutar_prioridad_economia(centro: CentroUrbano) -> void:
 	var ociosos: Array[Aldeano] = AsistenteEspacialIA.obtener_aldeanos_ociosos(get_tree(), equipo_id)
 	for aldeano: Aldeano in ociosos:
-		var recurso: Node3D = AsistenteEspacialIA.buscar_recurso_prioritario(get_tree(), centro.global_position, equipo_id, _turno_recurso)
+		var recurso: Node3D = AsistenteEspacialIA.buscar_recurso_prioritario(get_tree(), centro.global_position, equipo_id, _turno_recurso, aldeano)
 		_turno_recurso += 1
 		if recurso != null and CommandBus != null:
 			var grupo: Array[Node3D] = [aldeano]
@@ -79,7 +83,12 @@ func _ejecutar_prioridad_construccion(centro: CentroUrbano) -> void:
 				return
 	if AsistenteEspacialIA.buscar_cuartel_equipo(get_tree(), equipo_id) == null:
 		if _datos_cuartel != null and not AsistenteEspacialIA.hay_obra_de_tipo(get_tree(), equipo_id, _datos_cuartel.id_edificio):
-			_intentar_iniciar_obra(centro, _datos_cuartel)
+			if _intentar_iniciar_obra(centro, _datos_cuartel): return
+	if not AsistenteEspacialIA.hay_arbusto_cercano(get_tree(), centro.global_position):
+		if _datos_granero != null and not AsistenteEspacialIA.tiene_granero_equipo(get_tree(), equipo_id) and not AsistenteEspacialIA.hay_obra_de_tipo(get_tree(), equipo_id, _datos_granero.id_edificio):
+			if _intentar_iniciar_obra(centro, _datos_granero): return
+		if _datos_granja != null and AsistenteEspacialIA.contar_granjas_equipo(get_tree(), equipo_id) < 3 and not AsistenteEspacialIA.hay_obra_de_tipo(get_tree(), equipo_id, _datos_granja.id_edificio):
+			_intentar_iniciar_obra(centro, _datos_granja)
 
 
 func _ejecutar_prioridad_ejercito() -> void:
@@ -130,7 +139,8 @@ func _intentar_iniciar_obra(centro: CentroUrbano, datos: DatosEdificio) -> bool:
 	padre.add_child(obra)
 	obra.global_position = ubicacion["posicion"] as Vector3
 	obra.configurar(datos, equipo_id)
-	InicializadorNavegacion.solicitar_rehorneado_activo(get_tree())
+	if not datos.es_granja_cultivable:
+		InicializadorNavegacion.solicitar_rehorneado_activo(get_tree())
 	CommandBus.emitir_orden_construir(constructores, obra, equipo_id)
 	return true
 

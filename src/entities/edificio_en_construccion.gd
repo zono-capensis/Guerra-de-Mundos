@@ -16,6 +16,7 @@ const GRUPO_EN_CONSTRUCCION: StringName = &"edificios_en_construccion"
 
 var progreso_actual: float = 0.0
 var _completado: bool = false
+var ultimo_edificio_creado: Node3D = null
 
 
 func _ready() -> void:
@@ -75,23 +76,27 @@ func _completar_edificio() -> void:
 			edificio_nuevo.set("equipo_id", equipo_id)
 			padre.add_child(edificio_nuevo)
 			edificio_nuevo.global_transform = global_transform
+			ultimo_edificio_creado = edificio_nuevo
 			if EventBus != null:
 				EventBus.notificar_edificio_completado(edificio_nuevo, datos_edificio)
-			InicializadorNavegacion.solicitar_rehorneado_activo(get_tree())
+			if not datos_edificio.es_granja_cultivable:
+				InicializadorNavegacion.solicitar_rehorneado_activo(get_tree())
 	queue_free()
 
 
 func _aplicar_dimensiones() -> void:
 	var huella: Vector3 = datos_edificio.tamano_huella
+	var es_granja: bool = datos_edificio.es_granja_cultivable
+	collision_layer = 4 if es_granja else 1
 	if _colision != null:
 		var caja: BoxShape3D = BoxShape3D.new()
 		caja.size = huella
 		_colision.shape = caja
 		_colision.position = Vector3(0.0, huella.y * 0.5, 0.0)
 	if _obstaculo != null:
-		_obstaculo.radius = maxf(huella.x, huella.z) * 0.65
+		_obstaculo.avoidance_enabled = not es_granja
+		_obstaculo.radius = 0.0 if es_granja else maxf(huella.x, huella.z) * 0.65
 		_obstaculo.height = huella.y
-		_obstaculo.avoidance_enabled = true
 	if _malla_base != null:
 		_malla_base.scale = Vector3(huella.x, 0.25, huella.z)
 		_malla_base.position = Vector3(0.0, 0.125, 0.0)

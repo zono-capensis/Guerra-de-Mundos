@@ -1,7 +1,7 @@
 class_name ComponenteRecolector
 extends Node
 
-## Ciclo automático de recolección: ir al recurso -> extraer -> entregar en CentroUrbano -> repetir.
+## Ciclo automático de recolección: ir al recurso -> extraer -> entregar en punto válido más cercano -> repetir.
 
 enum Estado { INACTIVO, YENDO_A_RECURSO, RECOLECTANDO, YENDO_A_ENTREGAR }
 
@@ -19,7 +19,6 @@ var _indice_grupo: int = 0
 var _punto_entrega: Node3D = null
 var _temporizador_ciclo: float = 0.0
 
-
 func _ready() -> void:
 	_cuerpo = get_parent() as CharacterBody3D
 	if componente_movimiento == null and _cuerpo != null:
@@ -32,149 +31,136 @@ func _ready() -> void:
 		CommandBus.orden_construir_emitida.connect(_al_cancelar_por_otra_orden)
 		CommandBus.orden_asignar_templo_emitida.connect(_al_cancelar_por_otra_orden)
 
-
 func _exit_tree() -> void:
-	if CommandBus == null:
-		return
+	_liberar_granja_actual()
+	if CommandBus == null: return
 	if CommandBus.orden_recolectar_emitida.is_connected(_al_recibir_orden_recolectar):
 		CommandBus.orden_recolectar_emitida.disconnect(_al_recibir_orden_recolectar)
 	for senal: Signal in [CommandBus.orden_mover_emitida, CommandBus.orden_construir_emitida, CommandBus.orden_asignar_templo_emitida]:
 		if senal.is_connected(_al_cancelar_por_otra_orden):
 			senal.disconnect(_al_cancelar_por_otra_orden)
 
-
-func obtener_estado() -> Estado:
-	return _estado
-
+func obtener_estado() -> Estado: return _estado
 
 func _physics_process(delta: float) -> void:
-	if _cuerpo == null or componente_movimiento == null or componente_inventario == null:
-		return
+	if _cuerpo == null or componente_movimiento == null or componente_inventario == null: return
 	match _estado:
 		Estado.YENDO_A_RECURSO: _procesar_yendo_a_recurso()
 		Estado.RECOLECTANDO: _procesar_recolectando(delta)
 		Estado.YENDO_A_ENTREGAR: _procesar_yendo_a_entregar()
 
-
 func _al_recibir_orden_recolectar(orden: OrdenRecolectar) -> void:
-	if orden == null or _cuerpo == null or not is_instance_valid(orden.objetivo_recurso):
-		return
+	if orden == null or _cuerpo == null or not is_instance_valid(orden.objetivo_recurso): return
 	var indice: int = orden.unidades.find(_cuerpo)
-	var comp: ComponenteRecurso = BuscadorEntornoRTS.buscar_componente_recurso(orden.objetivo_recurso)
-	if indice == -1 or comp == null or comp.esta_agotado():
+	if indice == -1: return
+	var objetivo: Node3D = orden.objetivo_recurso
+	if objetivo == _nodo_recurso and (_estado == Estado.YENDO_A_RECURSO or _estado == Estado.RECOLECTANDO):
 		return
-	if orden.objetivo_recurso == _nodo_recurso and (_estado == Estado.YENDO_A_RECURSO or _estado == Estado.RECOLECTANDO):
-		return
+	if objetivo is Granja:
+		var resuelta: Granja = Granja.resolver_para_aldeano(objetivo as Granja, _cuerpo)
+		if resuelta == null: return
+		objetivo = resuelta
+	var comp: ComponenteRecurso = BuscadorEntornoRTS.buscar_componente_recurso(objetivo)
+	if comp == null or comp.esta_agotado(): return
+	if _nodo_recurso != objetivo: _liberar_granja_actual()
 	_indice_grupo = indice
 	_tipo_objetivo = comp.tipo_recurso
 	componente_inventario.preparar_para_tipo(_tipo_objetivo)
-	_nodo_recurso = orden.objetivo_recurso
+	_nodo_recurso = objetivo
 	_comp_recurso = comp
 	if componente_inventario.esta_lleno(): _iniciar_entrega()
 	else: _iniciar_viaje_a_recurso(_nodo_recurso, _comp_recurso)
 
-
 func _al_cancelar_por_otra_orden(orden: Resource) -> void:
 	var unidades: Array = orden.get("unidades") as Array if orden != null else []
 	if _cuerpo != null and unidades.has(_cuerpo):
-		_estado = Estado.INACTIVO
-		_nodo_recurso = null
-		_comp_recurso = null
-		_temporizador_ciclo = 0.0
+		_liberar_granja_actual()
+		_estado = Estado.INACTIVO; _nodo_recurso = null; _comp_recurso = null; _temporizador_ciclo = 0.0
 
 func _procesar_yendo_a_recurso() -> void:
-	if not _es_recurso_valido():
-		_manejar_recurso_perdido()
-		return
+	if not _es_recurso_valido(): _manejar_recurso_perdido(); return
 	if _esta_en_rango(_nodo_recurso.global_position, _comp_recurso.radio_interaccion):
 		componente_movimiento.detener()
 		_estado = Estado.RECOLECTANDO
 		_temporizador_ciclo = 0.0
 
 func _procesar_recolectando(delta: float) -> void:
-	if not _es_recurso_valido():
-		_manejar_recurso_perdido()
-		return
+	if not _es_recurso_valido(): _manejar_recurso_perdido(); return
 	BuscadorEntornoRTS.rotar_hacia_objetivo(_cuerpo, _nodo_recurso.global_position, delta)
 	var eq: int = maxi(BuscadorEntornoRTS.obtener_equipo(_cuerpo), 0)
 	var f_edad: float = EdadManager.multiplicador_recoleccion if (EdadManager != null and eq == 0) else 1.0
 	var f_tec: float = TecnologiaManager.obtener_multiplicador_recoleccion(eq) if TecnologiaManager != null else 1.0
 	_temporizador_ciclo += delta * f_edad * f_tec
-	if _temporizador_ciclo < _comp_recurso.tiempo_por_ciclo:
-		return
+	if _temporizador_ciclo < _comp_recurso.tiempo_por_ciclo: return
 	_temporizador_ciclo -= _comp_recurso.tiempo_por_ciclo
 	var a_extraer: int = mini(_comp_recurso.cantidad_por_ciclo, componente_inventario.espacio_disponible())
 	componente_inventario.agregar(_tipo_objetivo, _comp_recurso.extraer(a_extraer))
-	if componente_inventario.esta_lleno():
-		_iniciar_entrega()
-	elif not _es_recurso_valido():
-		_manejar_recurso_perdido()
+	if componente_inventario.esta_lleno(): _iniciar_entrega()
+	elif not _es_recurso_valido(): _manejar_recurso_perdido()
 
 func _procesar_yendo_a_entregar() -> void:
-	var equipo: int = maxi(BuscadorEntornoRTS.obtener_equipo(_cuerpo), 0)
+	var eq: int = maxi(BuscadorEntornoRTS.obtener_equipo(_cuerpo), 0)
+	var tipo_carga: int = componente_inventario.tipo_recurso_actual if componente_inventario.tipo_recurso_actual >= 0 else _tipo_objetivo
 	if not is_instance_valid(_punto_entrega):
-		_punto_entrega = BuscadorEntornoRTS.buscar_punto_entrega_cercano(get_tree(), _cuerpo.global_position, equipo)
-		if _punto_entrega == null:
-			_estado = Estado.INACTIVO
-			return
+		_punto_entrega = BuscadorEntornoRTS.buscar_punto_entrega_cercano(get_tree(), _cuerpo.global_position, eq, tipo_carga)
+		if _punto_entrega == null: _estado = Estado.INACTIVO; return
 	if _esta_en_rango(_punto_entrega.global_position, _obtener_radio_entrega(_punto_entrega)):
 		componente_movimiento.detener()
 		var tipo: int = componente_inventario.tipo_recurso_actual
 		var cantidad: int = componente_inventario.vaciar()
-		if cantidad > 0 and ResourceManager != null:
-			ResourceManager.agregar_recurso(tipo, cantidad, equipo)
-		if _es_recurso_valido():
-			_iniciar_viaje_a_recurso(_nodo_recurso, _comp_recurso)
-		else:
-			_buscar_siguiente_recurso()
-
+		if cantidad > 0 and ResourceManager != null: ResourceManager.agregar_recurso(tipo, cantidad, eq)
+		if _es_recurso_valido(): _iniciar_viaje_a_recurso(_nodo_recurso, _comp_recurso)
+		else: _buscar_siguiente_recurso()
 
 func _iniciar_viaje_a_recurso(nodo: Node3D, comp: ComponenteRecurso) -> void:
-	_nodo_recurso = nodo
-	_comp_recurso = comp
-	_estado = Estado.YENDO_A_RECURSO
-	_navegar_a_perimetro(nodo.global_position, comp.radio_interaccion)
-
+	_nodo_recurso = nodo; _comp_recurso = comp; _estado = Estado.YENDO_A_RECURSO
+	if nodo is Granja:
+		componente_movimiento.establecer_destino(Vector3(nodo.global_position.x, 0.0, nodo.global_position.z))
+	else:
+		_navegar_a_perimetro(nodo.global_position, comp.radio_interaccion)
 
 func _iniciar_entrega() -> void:
-	var equipo: int = maxi(BuscadorEntornoRTS.obtener_equipo(_cuerpo), 0)
-	_punto_entrega = BuscadorEntornoRTS.buscar_punto_entrega_cercano(get_tree(), _cuerpo.global_position, equipo)
-	if _punto_entrega == null:
-		_estado = Estado.INACTIVO
-		return
+	var eq: int = maxi(BuscadorEntornoRTS.obtener_equipo(_cuerpo), 0)
+	var tipo_carga: int = componente_inventario.tipo_recurso_actual if componente_inventario.tipo_recurso_actual >= 0 else _tipo_objetivo
+	_punto_entrega = BuscadorEntornoRTS.buscar_punto_entrega_cercano(get_tree(), _cuerpo.global_position, eq, tipo_carga)
+	if _punto_entrega == null: _estado = Estado.INACTIVO; return
 	_estado = Estado.YENDO_A_ENTREGAR
 	_navegar_a_perimetro(_punto_entrega.global_position, _obtener_radio_entrega(_punto_entrega))
-
 
 func _navegar_a_perimetro(objetivo: Vector3, radio: float) -> void:
 	var mapa: RID = componente_movimiento.agente_navegacion.get_navigation_map() if componente_movimiento.agente_navegacion != null else RID()
 	var dispersion_id: float = (float(posmod(_cuerpo.get_instance_id(), 9)) - 4.0) * (0.12 if _indice_grupo > 0 else 0.32)
-	var punto: Vector3 = BuscadorEntornoRTS.calcular_punto_perimetro(_cuerpo.global_position, objetivo, radio, _indice_grupo, mapa, dispersion_id)
-	componente_movimiento.establecer_destino(punto)
-
+	componente_movimiento.establecer_destino(BuscadorEntornoRTS.calcular_punto_perimetro(_cuerpo.global_position, objetivo, radio, _indice_grupo, mapa, dispersion_id))
 
 func _manejar_recurso_perdido() -> void:
+	_liberar_granja_actual()
 	if not componente_inventario.esta_vacio(): _iniciar_entrega()
 	else: _buscar_siguiente_recurso()
 
-
 func _buscar_siguiente_recurso() -> void:
-	var solo_explorados: bool = BuscadorEntornoRTS.obtener_equipo(_cuerpo) == 0
-	var siguiente: Node3D = BuscadorEntornoRTS.buscar_recurso_cercano(get_tree(), _cuerpo.global_position, _tipo_objetivo, solo_explorados)
+	var eq: int = maxi(BuscadorEntornoRTS.obtener_equipo(_cuerpo), 0)
+	var siguiente: Node3D = BuscadorEntornoRTS.buscar_recurso_cercano(get_tree(), _cuerpo.global_position, _tipo_objetivo, eq == 0, eq, _cuerpo)
 	var comp: ComponenteRecurso = BuscadorEntornoRTS.buscar_componente_recurso(siguiente)
-	if siguiente != null and comp != null: _iniciar_viaje_a_recurso(siguiente, comp)
-	else: _estado = Estado.INACTIVO
+	if siguiente != null and comp != null:
+		if siguiente is Granja and not (siguiente as Granja).asignar_aldeano(_cuerpo):
+			_estado = Estado.INACTIVO; return
+		_iniciar_viaje_a_recurso(siguiente, comp)
+	else:
+		_estado = Estado.INACTIVO
 
+func _liberar_granja_actual() -> void:
+	if is_instance_valid(_nodo_recurso) and _nodo_recurso is Granja and _cuerpo != null:
+		(_nodo_recurso as Granja).liberar_aldeano(_cuerpo)
 
 func _esta_en_rango(objetivo: Vector3, radio: float) -> bool:
 	var dist: float = BuscadorEntornoRTS.distancia_horizontal(_cuerpo.global_position, objetivo)
 	var rango: float = radio + margen_rango_interaccion
 	return dist <= rango or (not componente_movimiento.esta_en_movimiento() and dist <= rango + 1.2)
 
-
 func _es_recurso_valido() -> bool:
 	return is_instance_valid(_nodo_recurso) and not _nodo_recurso.is_queued_for_deletion() and _comp_recurso != null and not _comp_recurso.esta_agotado()
 
-
 func _obtener_radio_entrega(nodo: Node3D) -> float:
+	var comp: ComponentePuntoEntrega = BuscadorEntornoRTS.buscar_componente_punto_entrega(nodo)
+	if comp != null: return comp.obtener_radio_entrega()
 	return (nodo as CentroUrbano).obtener_radio_entrega() if nodo is CentroUrbano else distancia_entrega_por_defecto

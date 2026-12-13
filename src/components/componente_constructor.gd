@@ -70,7 +70,12 @@ func _physics_process(delta: float) -> void:
 		var eq: int = maxi(BuscadorEntornoRTS.obtener_equipo(_cuerpo), 0)
 		var mult: float = CivilizacionManager.obtener_multiplicador_construccion(eq) if CivilizacionManager != null else 1.0
 		if _obra.avanzar_construccion(velocidad_construccion * mult * delta):
+			var granja_nueva: Granja = _obra.ultimo_edificio_creado as Granja
+			var es_granja: bool = _obra.datos_edificio != null and _obra.datos_edificio.es_granja_cultivable
 			_detener_construccion()
+			if es_granja and granja_nueva != null and granja_nueva.esta_libre_para(_cuerpo) and CommandBus != null:
+				var grupo: Array[Node3D] = [_cuerpo]
+				CommandBus.emitir_orden_recolectar(grupo, granja_nueva, eq)
 
 
 func _al_recibir_orden_construir(orden: OrdenConstruir) -> void:

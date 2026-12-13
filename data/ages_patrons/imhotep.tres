@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="DatosPatrocinador" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/ages_patrons/datos_patrocinador.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id_patrocinador = "imhotep"
+nombre_visible = "Imhotep"
+descripcion_corta = "Gran arquitecto y visir, maestro de monumentos eternos."
+edad_objetivo = 1
+costo_comida = 200
+costo_oro = 150
+costo_prestigio = 30
+tipo_bono_pasivo = 0
+valor_bono_pasivo = 0.2
+nombre_decreto = "Gracia del Nilo"
+descripcion_decreto = "Otorga +150 Comida, +150 Madera y +100 Oro al invocarse en el mapa."
+tipo_decreto = 2
+radio_efecto = 5.0
+valor_efecto = 150.0

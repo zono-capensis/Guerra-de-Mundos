@@ -1,7 +1,7 @@
 class_name ComponenteGeneradorPrestigio
 extends Node
 
-## Genera Prestigio de forma periódica según los aldeanos asignados al Templo/Monumento griego.
+## Genera Prestigio en Templos/Monumentos según el método de la civilización (aldeanos o pasivo).
 
 @export var prestigio_por_ciclo_por_aldeano: int = 1
 @export var tiempo_por_ciclo: float = 2.0
@@ -13,6 +13,13 @@ var _acumulador_tiempo: float = 0.0
 
 
 func _physics_process(delta: float) -> void:
+	var equipo: int = _obtener_equipo()
+	var civ: DatosCivilizacion = CivilizacionManager.obtener_civilizacion(equipo) if CivilizacionManager != null else null
+	if civ != null and civ.metodo_prestigio == DatosCivilizacion.MetodoPrestigio.MONUMENTO_PASIVO:
+		_procesar_pasivo(delta, civ.prestigio_pasivo_ciclo, equipo)
+		return
+	if civ != null and civ.metodo_prestigio == DatosCivilizacion.MetodoPrestigio.COMBATE_DANO:
+		return
 	_depurar_veneradores()
 	if _veneradores_activos.is_empty():
 		_acumulador_tiempo = 0.0
@@ -23,7 +30,16 @@ func _physics_process(delta: float) -> void:
 	_acumulador_tiempo -= tiempo_por_ciclo
 	var generado: int = _veneradores_activos.size() * prestigio_por_ciclo_por_aldeano
 	if generado > 0 and ResourceManager != null:
-		ResourceManager.agregar_recurso(ResourceManager.TipoRecurso.PRESTIGIO, generado)
+		ResourceManager.agregar_recurso(ResourceManager.TipoRecurso.PRESTIGIO, generado, equipo)
+
+
+func _procesar_pasivo(delta: float, cantidad_ciclo: int, equipo: int) -> void:
+	_acumulador_tiempo += delta
+	if _acumulador_tiempo < tiempo_por_ciclo:
+		return
+	_acumulador_tiempo -= tiempo_por_ciclo
+	if cantidad_ciclo > 0 and ResourceManager != null:
+		ResourceManager.agregar_recurso(ResourceManager.TipoRecurso.PRESTIGIO, cantidad_ciclo, equipo)
 
 
 func tiene_espacio(aldeano: Node3D = null) -> bool:
@@ -46,9 +62,8 @@ func registrar_venerador(aldeano: Node3D) -> bool:
 
 
 func desregistrar_venerador(aldeano: Node3D) -> void:
-	if aldeano == null:
-		return
-	_veneradores_activos.erase(aldeano)
+	if aldeano != null:
+		_veneradores_activos.erase(aldeano)
 
 
 func obtener_cantidad_veneradores() -> int:
@@ -58,6 +73,10 @@ func obtener_cantidad_veneradores() -> int:
 
 func obtener_radio_veneracion() -> float:
 	return radio_veneracion
+
+
+func _obtener_equipo() -> int:
+	return maxi(BuscadorEntornoRTS.obtener_equipo(get_parent() as Node3D), 0)
 
 
 func _depurar_veneradores() -> void:

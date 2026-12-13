@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="DatosPatrocinador" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://data/ages_patrons/datos_patrocinador.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://src/entities/hoplita.tscn" id="2_tropa"]
+
+[resource]
+script = ExtResource("1_script")
+id_patrocinador = "ragnar"
+nombre_visible = "Ragnar"
+descripcion_corta = "Caudillo del norte, líder de incursiones imparables."
+edad_objetivo = 1
+costo_comida = 200
+costo_oro = 150
+costo_prestigio = 30
+tipo_bono_pasivo = 1
+valor_bono_pasivo = 0.2
+nombre_decreto = "Furia del Norte"
+descripcion_decreto = "Invoca 3 Hoplitas nórdicos de asalto en el punto tocado del mapa."
+tipo_decreto = 0
+radio_efecto = 4.5
+valor_efecto = 3.0
+escena_refuerzo = ExtResource("2_tropa")

@@ -111,7 +111,8 @@ func _ejecutar_prioridad_ataque(centro: CentroUrbano) -> void:
 
 
 func _intentar_iniciar_obra(centro: CentroUrbano, datos: DatosEdificio) -> bool:
-	if escena_obra == null or not ResourceManager.tiene_recursos(datos.obtener_diccionario_costos(), equipo_id):
+	var costos: Dictionary = CivilizacionManager.obtener_costo_edificio_ajustado(datos, equipo_id) if CivilizacionManager != null else datos.obtener_diccionario_costos()
+	if escena_obra == null or not ResourceManager.tiene_recursos(costos, equipo_id):
 		return false
 	var constructores: Array[Node3D] = _seleccionar_constructores(2)
 	if constructores.is_empty():
@@ -119,7 +120,7 @@ func _intentar_iniciar_obra(centro: CentroUrbano, datos: DatosEdificio) -> bool:
 	var ubicacion: Dictionary = AsistenteEspacialIA.buscar_posicion_construccion_libre(centro.get_world_3d(), centro.global_position, datos.tamano_huella)
 	if not bool(ubicacion.get("valido", false)):
 		return false
-	if not ResourceManager.gastar_recursos(datos.obtener_diccionario_costos(), equipo_id):
+	if not ResourceManager.gastar_recursos(costos, equipo_id):
 		return false
 	var obra: EdificioEnConstruccion = escena_obra.instantiate() as EdificioEnConstruccion
 	var padre: Node = contenedor_edificios if contenedor_edificios != null else centro.get_parent()

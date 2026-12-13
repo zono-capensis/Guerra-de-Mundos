@@ -6,12 +6,14 @@ extends Node3D
 var _objetivo: Node3D = null
 var _dano: float = 10.0
 var _velocidad: float = 22.0
+var _equipo_atacante: int = 0
 
 
-func configurar(origen: Vector3, objetivo: Node3D, dano: float, velocidad: float = 22.0) -> void:
+func configurar(origen: Vector3, objetivo: Node3D, dano: float, equipo_atacante: int = 0, velocidad: float = 22.0) -> void:
 	global_position = origen
 	_objetivo = objetivo
 	_dano = dano
+	_equipo_atacante = equipo_atacante
 	_velocidad = velocidad
 	_crear_malla()
 
@@ -25,12 +27,13 @@ func _physics_process(delta: float) -> void:
 	var paso: float = _velocidad * delta
 	if delta_pos.length() <= paso + 0.25:
 		var salud: ComponenteSalud = BuscadorEntornoRTS.buscar_componente_salud(_objetivo)
-		if salud != null:
+		if salud != null and salud.esta_vivo():
 			salud.recibir_dano(_dano)
+			if CivilizacionManager != null:
+				CivilizacionManager.otorgar_prestigio_combate(_equipo_atacante, not salud.esta_vivo())
 		queue_free()
 		return
-	var dir: Vector3 = delta_pos.normalized()
-	global_position += dir * paso
+	global_position += delta_pos.normalized() * paso
 	look_at(punto_impacto, Vector3.UP)
 
 

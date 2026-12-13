@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="DatosCivilizacion" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/civilizations/datos_civilizacion.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id_civilizacion = "egipcios"
+nombre_visible = "Egipcios"
+descripcion_corta = "Edificios 25% más baratos (construcción 15% más lenta) y Prestigio pasivo en Monumentos."
+metodo_prestigio = 1
+multiplicador_costo_edificios = 0.75
+multiplicador_velocidad_construccion = 0.85
+infanteria_puede_construir = false
+prestigio_por_golpe = 0
+prestigio_por_baja = 0
+prestigio_pasivo_ciclo = 3
+rutas_patrocinadores_clasica = Array[String](["res://data/ages_patrons/ramses.tres", "res://data/ages_patrons/imhotep.tres"])
+rutas_patrocinadores_heroica = Array[String](["res://data/ages_patrons/cleopatra.tres", "res://data/ages_patrons/tutmosis.tres"])

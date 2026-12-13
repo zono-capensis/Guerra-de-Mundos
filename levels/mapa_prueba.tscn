@@ -1,4 +1,4 @@
-[gd_scene load_steps=28 format=3]
+[gd_scene load_steps=29 format=3]
 
 [ext_resource type="Script" path="res://src/systems/inicializador_navegacion.gd" id="1_nav_init"]
 [ext_resource type="Script" path="res://src/systems/camara_rts.gd" id="2_camara_rts"]
@@ -20,6 +20,7 @@
 [ext_resource type="Script" path="res://src/systems/controlador_ia.gd" id="18_ia"]
 [ext_resource type="Script" path="res://src/systems/sistema_niebla_guerra.gd" id="19_niebla"]
 [ext_resource type="PackedScene" path="res://src/ui/modal_fin_partida.tscn" id="20_modal_fin"]
+[ext_resource type="PackedScene" path="res://src/ui/modal_civilizacion.tscn" id="21_modal_civ"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_cielo"]
 sky_top_color = Color(0.28, 0.56, 0.88, 1)
@@ -190,6 +191,8 @@ script = ExtResource("5_rectangulo")
 [node name="ModalPatrocinadores" parent="." instance=ExtResource("15_modal_pat")]
 
 [node name="ModalFinPartida" parent="." instance=ExtResource("20_modal_fin")]
+
+[node name="ModalCivilizacion" parent="." instance=ExtResource("21_modal_civ")]
 
 [node name="Unidades" type="Node3D" parent="." groups=["contenedor_unidades"]]
 

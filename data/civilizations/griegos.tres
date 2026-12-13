@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="DatosCivilizacion" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/civilizations/datos_civilizacion.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id_civilizacion = "griegos"
+nombre_visible = "Griegos"
+descripcion_corta = "Economía equilibrada, tropas clásicas y Prestigio generado por ciudadanos en Templos."
+metodo_prestigio = 0
+multiplicador_costo_edificios = 1.0
+multiplicador_velocidad_construccion = 1.0
+infanteria_puede_construir = false
+prestigio_por_golpe = 0
+prestigio_por_baja = 0
+prestigio_pasivo_ciclo = 0
+rutas_patrocinadores_clasica = Array[String](["res://data/ages_patrons/pericles.tres", "res://data/ages_patrons/arquimedes.tres"])
+rutas_patrocinadores_heroica = Array[String](["res://data/ages_patrons/leonidas.tres", "res://data/ages_patrons/temistocles.tres"])

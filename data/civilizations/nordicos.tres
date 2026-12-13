@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="DatosCivilizacion" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/civilizations/datos_civilizacion.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id_civilizacion = "nordicos"
+nombre_visible = "Nórdicos"
+descripcion_corta = "Infantería constructora (Hoplitas) y Prestigio ganado luchando y eliminando enemigos."
+metodo_prestigio = 2
+multiplicador_costo_edificios = 1.0
+multiplicador_velocidad_construccion = 1.0
+infanteria_puede_construir = true
+prestigio_por_golpe = 2
+prestigio_por_baja = 10
+prestigio_pasivo_ciclo = 0
+rutas_patrocinadores_clasica = Array[String](["res://data/ages_patrons/ragnar.tres", "res://data/ages_patrons/lagertha.tres"])
+rutas_patrocinadores_heroica = Array[String](["res://data/ages_patrons/harald.tres", "res://data/ages_patrons/freydis.tres"])

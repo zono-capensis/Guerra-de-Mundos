@@ -1,10 +1,11 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://src/entities/unidad_militar.gd" id="1_unidad"]
 [ext_resource type="Script" path="res://src/components/componente_movimiento_3d.gd" id="2_movimiento"]
 [ext_resource type="PackedScene" path="res://src/components/componente_seleccionable.tscn" id="3_seleccionable"]
 [ext_resource type="Script" path="res://src/components/componente_salud.gd" id="4_salud"]
 [ext_resource type="Script" path="res://src/components/componente_combate.gd" id="5_combate"]
+[ext_resource type="Script" path="res://src/components/componente_constructor.gd" id="6_constructor"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_col"]
 radius = 0.42
@@ -77,6 +78,11 @@ salud_maxima = 140.0
 
 [node name="ComponenteCombate" type="Node" parent="." node_paths=PackedStringArray("componente_movimiento")]
 script = ExtResource("5_combate")
+componente_movimiento = NodePath("../ComponenteMovimiento3D")
+
+[node name="ComponenteConstructor" type="Node" parent="." node_paths=PackedStringArray("componente_movimiento")]
+script = ExtResource("6_constructor")
+requiere_infanteria_constructora = true
 componente_movimiento = NodePath("../ComponenteMovimiento3D")
 
 [node name="ComponenteSeleccionable" parent="." instance=ExtResource("3_seleccionable")]

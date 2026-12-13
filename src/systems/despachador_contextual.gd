@@ -69,7 +69,10 @@ static func _hay_con_combate(unidades: Array[Node3D]) -> bool:
 
 
 static func _hay_con_constructor(unidades: Array[Node3D]) -> bool:
-	return unidades.any(func(u: Node3D) -> bool: return BuscadorEntornoRTS.buscar_componente_constructor(u) != null)
+	return unidades.any(func(u: Node3D) -> bool:
+		var comp: ComponenteConstructor = BuscadorEntornoRTS.buscar_componente_constructor(u)
+		return comp != null and comp.puede_construir_actualmente()
+	)
 
 
 static func _hay_con_venerador(unidades: Array[Node3D]) -> bool:

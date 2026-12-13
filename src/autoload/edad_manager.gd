@@ -42,6 +42,12 @@ func puede_avanzar_edad() -> bool:
 
 func obtener_candidatos_siguiente_edad() -> Array[DatosPatrocinador]:
 	var siguiente_edad: int = edad_actual + 1
+	if CivilizacionManager != null:
+		var civ: DatosCivilizacion = CivilizacionManager.obtener_civilizacion(0)
+		if civ != null:
+			var candidatos_civ: Array[DatosPatrocinador] = civ.obtener_patrocinadores_para_edad(siguiente_edad)
+			if not candidatos_civ.is_empty():
+				return candidatos_civ
 	var candidatos: Array[DatosPatrocinador] = []
 	for ficha: DatosPatrocinador in _catalogo:
 		if ficha.edad_objetivo == siguiente_edad:

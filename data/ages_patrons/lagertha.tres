@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="DatosPatrocinador" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/ages_patrons/datos_patrocinador.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id_patrocinador = "lagertha"
+nombre_visible = "Lagertha"
+descripcion_corta = "Escudera legendaria, maestra de la resistencia en primera línea."
+edad_objetivo = 1
+costo_comida = 200
+costo_oro = 150
+costo_prestigio = 30
+tipo_bono_pasivo = 2
+valor_bono_pasivo = 0.2
+nombre_decreto = "Muro de Escudos"
+descripcion_decreto = "Ataque táctico de área de 80 de daño sobre enemigos en radio de 6 m."
+tipo_decreto = 1
+radio_efecto = 6.0
+valor_efecto = 80.0

@@ -114,7 +114,8 @@ func _intentar_confirmar() -> void:
 		return
 	if not _previsualizador.evaluar_validez(_tiene_recursos_actuales()):
 		return
-	if ResourceManager == null or not ResourceManager.gastar_recursos(_datos_actuales.obtener_diccionario_costos()):
+	var costos: Dictionary = _obtener_costos_actuales()
+	if ResourceManager == null or not ResourceManager.gastar_recursos(costos, 0):
 		_previsualizador.evaluar_validez(false)
 		return
 	var obra: EdificioEnConstruccion = escena_obra.instantiate() as EdificioEnConstruccion
@@ -122,7 +123,7 @@ func _intentar_confirmar() -> void:
 	if obra != null and padre != null:
 		padre.add_child(obra)
 		obra.global_position = _previsualizador.obtener_posicion()
-		obra.configurar(_datos_actuales)
+		obra.configurar(_datos_actuales, 0)
 		_despachar_constructores_seleccionados(obra)
 	cancelar_colocacion()
 
@@ -132,11 +133,20 @@ func _despachar_constructores_seleccionados(obra: EdificioEnConstruccion) -> voi
 		return
 	var constructores: Array[Node3D] = []
 	for unidad: Node3D in sistema_seleccion.obtener_unidades_seleccionadas():
-		if BuscadorEntornoRTS.buscar_componente_constructor(unidad) != null:
+		var comp: ComponenteConstructor = BuscadorEntornoRTS.buscar_componente_constructor(unidad)
+		if comp != null and comp.puede_construir_actualmente():
 			constructores.append(unidad)
 	if not constructores.is_empty():
 		CommandBus.emitir_orden_construir(constructores, obra)
 
 
+func _obtener_costos_actuales() -> Dictionary:
+	if _datos_actuales == null:
+		return {}
+	if CivilizacionManager != null:
+		return CivilizacionManager.obtener_costo_edificio_ajustado(_datos_actuales, 0)
+	return _datos_actuales.obtener_diccionario_costos()
+
+
 func _tiene_recursos_actuales() -> bool:
-	return _datos_actuales != null and ResourceManager != null and ResourceManager.tiene_recursos(_datos_actuales.obtener_diccionario_costos())
+	return _datos_actuales != null and ResourceManager != null and ResourceManager.tiene_recursos(_obtener_costos_actuales(), 0)

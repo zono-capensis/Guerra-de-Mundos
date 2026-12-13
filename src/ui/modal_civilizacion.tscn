@@ -1,0 +1,80 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/ui/modal_civilizacion.gd" id="1_modal_civ"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_civ"]
+bg_color = Color(0.08, 0.1, 0.14, 0.96)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.86, 0.72, 0.36, 0.92)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[node name="ModalCivilizacion" type="CanvasLayer"]
+process_mode = 3
+layer = 25
+script = ExtResource("1_modal_civ")
+
+[node name="FondoBloqueante" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+color = Color(0.02, 0.03, 0.05, 0.8)
+
+[node name="Centro" type="CenterContainer" parent="FondoBloqueante"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="PanelCiv" type="PanelContainer" parent="FondoBloqueante/Centro"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_civ")
+
+[node name="Margen" type="MarginContainer" parent="FondoBloqueante/Centro/PanelCiv"]
+layout_mode = 2
+theme_override_constants/margin_left = 26
+theme_override_constants/margin_top = 22
+theme_override_constants/margin_right = 26
+theme_override_constants/margin_bottom = 24
+
+[node name="VBox" type="VBoxContainer" parent="FondoBloqueante/Centro/PanelCiv/Margen"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="Titulo" type="Label" parent="FondoBloqueante/Centro/PanelCiv/Margen/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Guerra de Mundos — Elige tu Civilización"
+horizontal_alignment = 1
+
+[node name="ContenedorTarjetas" type="HBoxContainer" parent="FondoBloqueante/Centro/PanelCiv/Margen/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="FilaInferior" type="HBoxContainer" parent="FondoBloqueante/Centro/PanelCiv/Margen/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="BotonRivalIA" type="Button" parent="FondoBloqueante/Centro/PanelCiv/Margen/VBox/FilaInferior"]
+custom_minimum_size = Vector2(280, 56)
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "Rival IA: Aleatoria"
+
+[node name="BotonComenzar" type="Button" parent="FondoBloqueante/Centro/PanelCiv/Margen/VBox/FilaInferior"]
+custom_minimum_size = Vector2(260, 56)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Comenzar Partida"

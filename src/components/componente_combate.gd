@@ -102,17 +102,15 @@ func _asignar_objetivo(objetivo: Node3D) -> void:
 
 
 func _buscar_enemigo_automatico(delta: float) -> void:
-	if rango_agro_automatico <= 0.0 or componente_movimiento.esta_en_movimiento():
+	var comp_con: ComponenteConstructor = BuscadorEntornoRTS.buscar_componente_constructor(_cuerpo)
+	if rango_agro_automatico <= 0.0 or componente_movimiento.esta_en_movimiento() or (comp_con != null and comp_con.obtener_estado() != ComponenteConstructor.Estado.INACTIVO):
 		return
 	_temporizador_agro += delta
-	if _temporizador_agro < 0.35:
-		return
+	if _temporizador_agro < 0.35: return
 	_temporizador_agro = 0.0
 	var mi_equipo: int = BuscadorEntornoRTS.obtener_equipo(_cuerpo)
-	var radio: float = maxf(rango_agro_automatico, rango_ataque)
-	var enemigo: Node3D = BuscadorEntornoRTS.buscar_enemigo_cercano(get_tree(), _cuerpo.global_position, mi_equipo, radio)
-	if enemigo != null:
-		_asignar_objetivo(enemigo)
+	var enemigo: Node3D = BuscadorEntornoRTS.buscar_enemigo_cercano(get_tree(), _cuerpo.global_position, mi_equipo, maxf(rango_agro_automatico, rango_ataque))
+	if enemigo != null: _asignar_objetivo(enemigo)
 
 
 func _procesar_persecucion(delta: float) -> void:
@@ -148,14 +146,17 @@ func _procesar_ataque(delta: float) -> void:
 
 func _ejecutar_golpe() -> void:
 	var dano_efectivo: float = obtener_dano_efectivo()
+	var eq: int = maxi(BuscadorEntornoRTS.obtener_equipo(_cuerpo), 0)
 	if es_distancia:
 		var flecha: ProyectilFlecha = ProyectilFlecha.new()
 		var contenedor: Node = get_tree().current_scene if get_tree().current_scene != null else _cuerpo.get_parent()
 		if contenedor != null:
 			contenedor.add_child(flecha)
-			flecha.configurar(_cuerpo.global_position + Vector3(0.0, 1.35, 0.0), _objetivo, dano_efectivo)
-	elif _salud_objetivo != null:
+			flecha.configurar(_cuerpo.global_position + Vector3(0.0, 1.35, 0.0), _objetivo, dano_efectivo, eq)
+	elif _salud_objetivo != null and _salud_objetivo.esta_vivo():
 		_salud_objetivo.recibir_dano(dano_efectivo)
+		if CivilizacionManager != null:
+			CivilizacionManager.otorgar_prestigio_combate(eq, not _salud_objetivo.esta_vivo())
 
 
 func obtener_dano_efectivo() -> float:

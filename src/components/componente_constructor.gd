@@ -1,12 +1,13 @@
 class_name ComponenteConstructor
 extends Node
 
-## Permite a una unidad desplazarse a una obra y avanzar su construcción progresivamente.
+## Permite a una unidad (Aldeano o infantería nórdica) construir edificios progresivamente.
 
 enum Estado { INACTIVO, YENDO_A_OBRA, CONSTRUYENDO }
 
 @export var velocidad_construccion: float = 1.0
 @export var margen_rango: float = 1.2
+@export var requiere_infanteria_constructora: bool = false
 @export var componente_movimiento: ComponenteMovimiento3D
 
 var _cuerpo: CharacterBody3D = null
@@ -21,9 +22,13 @@ func _ready() -> void:
 		componente_movimiento = _cuerpo.get_node_or_null("ComponenteMovimiento3D") as ComponenteMovimiento3D
 	if CommandBus != null:
 		CommandBus.orden_construir_emitida.connect(_al_recibir_orden_construir)
-		CommandBus.orden_mover_emitida.connect(_al_cancelar_por_otra_orden)
-		CommandBus.orden_recolectar_emitida.connect(_al_cancelar_por_otra_orden)
-		CommandBus.orden_asignar_templo_emitida.connect(_al_cancelar_por_otra_orden)
+		for senal: Signal in [
+			CommandBus.orden_mover_emitida,
+			CommandBus.orden_recolectar_emitida,
+			CommandBus.orden_asignar_templo_emitida,
+			CommandBus.orden_atacar_emitida,
+		]:
+			senal.connect(_al_cancelar_por_otra_orden)
 
 
 func _exit_tree() -> void:
@@ -31,12 +36,21 @@ func _exit_tree() -> void:
 		return
 	if CommandBus.orden_construir_emitida.is_connected(_al_recibir_orden_construir):
 		CommandBus.orden_construir_emitida.disconnect(_al_recibir_orden_construir)
-	if CommandBus.orden_mover_emitida.is_connected(_al_cancelar_por_otra_orden):
-		CommandBus.orden_mover_emitida.disconnect(_al_cancelar_por_otra_orden)
-	if CommandBus.orden_recolectar_emitida.is_connected(_al_cancelar_por_otra_orden):
-		CommandBus.orden_recolectar_emitida.disconnect(_al_cancelar_por_otra_orden)
-	if CommandBus.orden_asignar_templo_emitida.is_connected(_al_cancelar_por_otra_orden):
-		CommandBus.orden_asignar_templo_emitida.disconnect(_al_cancelar_por_otra_orden)
+	for senal: Signal in [
+		CommandBus.orden_mover_emitida,
+		CommandBus.orden_recolectar_emitida,
+		CommandBus.orden_asignar_templo_emitida,
+		CommandBus.orden_atacar_emitida,
+	]:
+		if senal.is_connected(_al_cancelar_por_otra_orden):
+			senal.disconnect(_al_cancelar_por_otra_orden)
+
+
+func puede_construir_actualmente() -> bool:
+	if not requiere_infanteria_constructora:
+		return true
+	var equipo: int = maxi(BuscadorEntornoRTS.obtener_equipo(_cuerpo), 0)
+	return CivilizacionManager != null and CivilizacionManager.puede_construir_infanteria(equipo)
 
 
 func obtener_estado() -> Estado:
@@ -53,12 +67,16 @@ func _physics_process(delta: float) -> void:
 		_procesar_yendo_a_obra()
 	elif _estado == Estado.CONSTRUYENDO:
 		BuscadorEntornoRTS.rotar_hacia_objetivo(_cuerpo, _obra.global_position, delta)
-		if _obra.avanzar_construccion(velocidad_construccion * delta):
+		var eq: int = maxi(BuscadorEntornoRTS.obtener_equipo(_cuerpo), 0)
+		var mult: float = CivilizacionManager.obtener_multiplicador_construccion(eq) if CivilizacionManager != null else 1.0
+		if _obra.avanzar_construccion(velocidad_construccion * mult * delta):
 			_detener_construccion()
 
 
 func _al_recibir_orden_construir(orden: OrdenConstruir) -> void:
 	if orden == null or _cuerpo == null or not is_instance_valid(orden.edificio_obra):
+		return
+	if not puede_construir_actualmente():
 		return
 	var indice: int = orden.unidades.find(_cuerpo)
 	var obra: EdificioEnConstruccion = orden.edificio_obra as EdificioEnConstruccion
@@ -75,12 +93,9 @@ func _al_recibir_orden_construir(orden: OrdenConstruir) -> void:
 
 
 func _al_cancelar_por_otra_orden(orden: Resource) -> void:
-	if orden == null or _cuerpo == null:
-		return
-	var unidades: Array = orden.get("unidades") as Array
-	if unidades != null and unidades.has(_cuerpo):
-		_estado = Estado.INACTIVO
-		_obra = null
+	var unidades: Array = orden.get("unidades") as Array if orden != null else []
+	if _cuerpo != null and unidades.has(_cuerpo):
+		_detener_construccion()
 
 
 func _procesar_yendo_a_obra() -> void:

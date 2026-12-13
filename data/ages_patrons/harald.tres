@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="DatosPatrocinador" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/ages_patrons/datos_patrocinador.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id_patrocinador = "harald"
+nombre_visible = "Harald Hardrada"
+descripcion_corta = "Rey guerrero del norte, temido por su ferocidad en batalla."
+edad_objetivo = 2
+costo_comida = 350
+costo_oro = 300
+costo_prestigio = 60
+tipo_bono_pasivo = 1
+valor_bono_pasivo = 0.2
+nombre_decreto = "Tormenta Nórdica"
+descripcion_decreto = "Descarga táctica de área de 100 de daño sobre enemigos cercanos."
+tipo_decreto = 1
+radio_efecto = 7.0
+valor_efecto = 100.0

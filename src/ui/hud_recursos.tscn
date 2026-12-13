@@ -26,8 +26,8 @@ layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -520.0
-offset_right = 520.0
+offset_left = -590.0
+offset_right = 590.0
 offset_bottom = 48.0
 grow_horizontal = 2
 mouse_filter = 2
@@ -154,3 +154,21 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_font_sizes/font_size = 17
 text = "Edad Arcaica"
+
+[node name="ItemCivilizacion" type="HBoxContainer" parent="RaizSuperior/PanelBarra/Margen/ContenedorRecursos"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="ColorCivilizacion" type="ColorRect" parent="RaizSuperior/PanelBarra/Margen/ContenedorRecursos/ItemCivilizacion"]
+custom_minimum_size = Vector2(14, 14)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+color = Color(0.84, 0.58, 0.24, 1)
+
+[node name="LabelCivilizacion" type="Label" parent="RaizSuperior/PanelBarra/Margen/ContenedorRecursos/ItemCivilizacion"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 17
+text = "Griegos"

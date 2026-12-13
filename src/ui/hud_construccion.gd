@@ -1,7 +1,7 @@
 class_name HudConstruccion
 extends CanvasLayer
 
-## Panel inferior táctil/PC para iniciar o cancelar la colocación de edificios.
+## Panel inferior táctil/PC para iniciar o cancelar la colocación de edificios con costos por civilización.
 
 @export var datos_casa: DatosEdificio
 @export var datos_templo: DatosEdificio
@@ -14,28 +14,29 @@ extends CanvasLayer
 
 
 func _ready() -> void:
-	if _boton_casa != null:
-		_boton_casa.pressed.connect(func() -> void: _solicitar(datos_casa))
-	if _boton_templo != null:
-		_boton_templo.pressed.connect(func() -> void: _solicitar(datos_templo))
-	if _boton_cuartel != null:
-		_boton_cuartel.pressed.connect(func() -> void: _solicitar(datos_cuartel))
+	if _boton_casa != null: _boton_casa.pressed.connect(func() -> void: _solicitar(datos_casa))
+	if _boton_templo != null: _boton_templo.pressed.connect(func() -> void: _solicitar(datos_templo))
+	if _boton_cuartel != null: _boton_cuartel.pressed.connect(func() -> void: _solicitar(datos_cuartel))
 	if _boton_cancelar != null:
 		_boton_cancelar.visible = false
 		_boton_cancelar.pressed.connect(_al_pulsar_cancelar)
 	if EventBus != null:
 		EventBus.recursos_actualizados.connect(_al_actualizar_recursos)
 		EventBus.estado_modo_construccion_cambiado.connect(_al_cambiar_modo_construccion)
+		EventBus.civilizacion_cambiada.connect(_al_cambiar_civilizacion)
 	_actualizar_disponibilidad_botones()
 
 
 func _exit_tree() -> void:
 	if EventBus == null:
 		return
-	if EventBus.recursos_actualizados.is_connected(_al_actualizar_recursos):
-		EventBus.recursos_actualizados.disconnect(_al_actualizar_recursos)
-	if EventBus.estado_modo_construccion_cambiado.is_connected(_al_cambiar_modo_construccion):
-		EventBus.estado_modo_construccion_cambiado.disconnect(_al_cambiar_modo_construccion)
+	for par: Array in [
+		[EventBus.recursos_actualizados, _al_actualizar_recursos],
+		[EventBus.estado_modo_construccion_cambiado, _al_cambiar_modo_construccion],
+		[EventBus.civilizacion_cambiada, _al_cambiar_civilizacion],
+	]:
+		if (par[0] as Signal).is_connected(par[1] as Callable):
+			(par[0] as Signal).disconnect(par[1] as Callable)
 
 
 func _solicitar(datos: DatosEdificio) -> void:
@@ -53,6 +54,11 @@ func _al_actualizar_recursos(_recursos: Dictionary, equipo_id: int = 0) -> void:
 		_actualizar_disponibilidad_botones()
 
 
+func _al_cambiar_civilizacion(_datos: DatosCivilizacion, equipo_id: int = 0) -> void:
+	if equipo_id == 0:
+		_actualizar_disponibilidad_botones()
+
+
 func _al_cambiar_modo_construccion(activo: bool) -> void:
 	if _boton_cancelar != null:
 		_boton_cancelar.visible = activo
@@ -61,11 +67,33 @@ func _al_cambiar_modo_construccion(activo: bool) -> void:
 func _actualizar_disponibilidad_botones() -> void:
 	if ResourceManager == null:
 		return
-	_actualizar_boton(_boton_casa, datos_casa)
-	_actualizar_boton(_boton_templo, datos_templo)
-	_actualizar_boton(_boton_cuartel, datos_cuartel)
+	_actualizar_boton(_boton_casa, datos_casa, "Casa")
+	_actualizar_boton(_boton_cuartel, datos_cuartel, "Cuartel")
+	var civ: DatosCivilizacion = CivilizacionManager.obtener_civilizacion(0) if CivilizacionManager != null else null
+	if _boton_templo != null and civ != null and civ.metodo_prestigio == DatosCivilizacion.MetodoPrestigio.COMBATE_DANO:
+		_boton_templo.text = "Templo (Prestigio por combate)"
+		_boton_templo.disabled = true
+	else:
+		_actualizar_boton(_boton_templo, datos_templo, "Templo")
 
 
-func _actualizar_boton(boton: Button, datos: DatosEdificio) -> void:
-	if boton != null and datos != null:
-		boton.disabled = not ResourceManager.tiene_recursos(datos.obtener_diccionario_costos())
+func _actualizar_boton(boton: Button, datos: DatosEdificio, etiqueta: String) -> void:
+	if boton == null or datos == null:
+		return
+	var costos: Dictionary = _obtener_costos(datos)
+	boton.text = "%s (%s)" % [etiqueta, _formatear_costos(costos)]
+	boton.disabled = not ResourceManager.tiene_recursos(costos, 0)
+
+
+func _obtener_costos(datos: DatosEdificio) -> Dictionary:
+	if CivilizacionManager != null:
+		return CivilizacionManager.obtener_costo_edificio_ajustado(datos, 0)
+	return datos.obtener_diccionario_costos()
+
+
+func _formatear_costos(costos: Dictionary) -> String:
+	var p: Array[String] = []
+	if costos.has(ResourceManager.TipoRecurso.MADERA): p.append("%d Mad" % int(costos[ResourceManager.TipoRecurso.MADERA]))
+	if costos.has(ResourceManager.TipoRecurso.ORO): p.append("%d Oro" % int(costos[ResourceManager.TipoRecurso.ORO]))
+	if costos.has(ResourceManager.TipoRecurso.COMIDA): p.append("%d Com" % int(costos[ResourceManager.TipoRecurso.COMIDA]))
+	return " / ".join(p)

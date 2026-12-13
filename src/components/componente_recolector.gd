@@ -18,6 +18,7 @@ var _tipo_objetivo: int = -1
 var _indice_grupo: int = 0
 var _punto_entrega: Node3D = null
 var _temporizador_ciclo: float = 0.0
+var _temporizador_caza: float = 0.0
 
 func _ready() -> void:
 	_cuerpo = get_parent() as CharacterBody3D
@@ -79,10 +80,26 @@ func _al_cancelar_por_otra_orden(orden: Resource) -> void:
 
 func _procesar_yendo_a_recurso() -> void:
 	if not _es_recurso_valido(): _manejar_recurso_perdido(); return
+	if _nodo_recurso is AnimalCazable and not (_nodo_recurso as AnimalCazable).abatido:
+		_procesar_caza_animal(); return
 	if _esta_en_rango(_nodo_recurso.global_position, _comp_recurso.radio_interaccion):
 		componente_movimiento.detener()
 		_estado = Estado.RECOLECTANDO
 		_temporizador_ciclo = 0.0
+
+func _procesar_caza_animal() -> void:
+	var animal: AnimalCazable = _nodo_recurso as AnimalCazable
+	var dist: float = BuscadorEntornoRTS.distancia_horizontal(_cuerpo.global_position, animal.global_position)
+	var delta: float = get_physics_process_delta_time()
+	if dist > 5.2:
+		_temporizador_caza -= delta
+		if _temporizador_caza <= 0.0: _temporizador_caza = 0.3; componente_movimiento.establecer_destino(animal.global_position)
+		return
+	componente_movimiento.detener(); BuscadorEntornoRTS.rotar_hacia_objetivo(_cuerpo, animal.global_position, delta)
+	_temporizador_caza -= delta
+	if _temporizador_caza <= 0.0:
+		_temporizador_caza = 0.65
+		if animal.recibir_dano_caza(18.0, _cuerpo.global_position): _iniciar_viaje_a_recurso(animal, _comp_recurso)
 
 func _procesar_recolectando(delta: float) -> void:
 	if not _es_recurso_valido(): _manejar_recurso_perdido(); return
@@ -131,8 +148,8 @@ func _iniciar_entrega() -> void:
 
 func _navegar_a_perimetro(objetivo: Vector3, radio: float) -> void:
 	var mapa: RID = componente_movimiento.agente_navegacion.get_navigation_map() if componente_movimiento.agente_navegacion != null else RID()
-	var dispersion_id: float = (float(posmod(_cuerpo.get_instance_id(), 9)) - 4.0) * (0.12 if _indice_grupo > 0 else 0.32)
-	componente_movimiento.establecer_destino(BuscadorEntornoRTS.calcular_punto_perimetro(_cuerpo.global_position, objetivo, radio, _indice_grupo, mapa, dispersion_id))
+	var disp: float = (float(posmod(_cuerpo.get_instance_id(), 9)) - 4.0) * (0.12 if _indice_grupo > 0 else 0.32)
+	componente_movimiento.establecer_destino(BuscadorEntornoRTS.calcular_punto_perimetro(_cuerpo.global_position, objetivo, radio, _indice_grupo, mapa, disp))
 
 func _manejar_recurso_perdido() -> void:
 	_liberar_granja_actual()
@@ -141,27 +158,20 @@ func _manejar_recurso_perdido() -> void:
 
 func _buscar_siguiente_recurso() -> void:
 	var eq: int = maxi(BuscadorEntornoRTS.obtener_equipo(_cuerpo), 0)
-	var siguiente: Node3D = BuscadorEntornoRTS.buscar_recurso_cercano(get_tree(), _cuerpo.global_position, _tipo_objetivo, eq == 0, eq, _cuerpo)
-	var comp: ComponenteRecurso = BuscadorEntornoRTS.buscar_componente_recurso(siguiente)
-	if siguiente != null and comp != null:
-		if siguiente is Granja and not (siguiente as Granja).asignar_aldeano(_cuerpo):
-			_estado = Estado.INACTIVO; return
-		_iniciar_viaje_a_recurso(siguiente, comp)
-	else:
-		_estado = Estado.INACTIVO
+	var sig: Node3D = BuscadorEntornoRTS.buscar_recurso_cercano(get_tree(), _cuerpo.global_position, _tipo_objetivo, eq == 0, eq, _cuerpo)
+	var comp: ComponenteRecurso = BuscadorEntornoRTS.buscar_componente_recurso(sig)
+	if sig != null and comp != null:
+		if sig is Granja and not (sig as Granja).asignar_aldeano(_cuerpo): _estado = Estado.INACTIVO; return
+		_iniciar_viaje_a_recurso(sig, comp)
+	else: _estado = Estado.INACTIVO
 
 func _liberar_granja_actual() -> void:
-	if is_instance_valid(_nodo_recurso) and _nodo_recurso is Granja and _cuerpo != null:
-		(_nodo_recurso as Granja).liberar_aldeano(_cuerpo)
-
+	if is_instance_valid(_nodo_recurso) and _nodo_recurso is Granja and _cuerpo != null: (_nodo_recurso as Granja).liberar_aldeano(_cuerpo)
 func _esta_en_rango(objetivo: Vector3, radio: float) -> bool:
 	var dist: float = BuscadorEntornoRTS.distancia_horizontal(_cuerpo.global_position, objetivo)
-	var rango: float = radio + margen_rango_interaccion
-	return dist <= rango or (not componente_movimiento.esta_en_movimiento() and dist <= rango + 1.2)
-
+	return dist <= radio + margen_rango_interaccion or (not componente_movimiento.esta_en_movimiento() and dist <= radio + margen_rango_interaccion + 1.2)
 func _es_recurso_valido() -> bool:
 	return is_instance_valid(_nodo_recurso) and not _nodo_recurso.is_queued_for_deletion() and _comp_recurso != null and not _comp_recurso.esta_agotado()
-
 func _obtener_radio_entrega(nodo: Node3D) -> float:
 	var comp: ComponentePuntoEntrega = BuscadorEntornoRTS.buscar_componente_punto_entrega(nodo)
 	if comp != null: return comp.obtener_radio_entrega()

@@ -12,7 +12,6 @@ extends CanvasLayer
 @export var datos_establo: DatosEdificio
 @export var datos_taller: DatosEdificio
 @export var datos_muralla: DatosEdificio
-@export var datos_puerta: DatosEdificio
 @export var datos_torre: DatosEdificio
 
 @onready var _panel_barra: PanelContainer = $RaizInferior/PanelBarra as PanelContainer
@@ -26,7 +25,6 @@ extends CanvasLayer
 @onready var _boton_establo: Button = $RaizInferior/PanelBarra/Margen/MatrizEdificios/BotonEstablo as Button
 @onready var _boton_taller: Button = $RaizInferior/PanelBarra/Margen/MatrizEdificios/BotonTaller as Button
 @onready var _boton_muralla: Button = $RaizInferior/PanelBarra/Margen/MatrizEdificios/BotonMuralla as Button
-@onready var _boton_puerta: Button = $RaizInferior/PanelBarra/Margen/MatrizEdificios/BotonPuerta as Button
 @onready var _boton_torre: Button = $RaizInferior/PanelBarra/Margen/MatrizEdificios/BotonTorre as Button
 @onready var _boton_rotar: Button = $RaizInferior/PanelBarra/Margen/MatrizEdificios/BotonRotar as Button
 @onready var _boton_cancelar: Button = $RaizInferior/PanelCancelar/MargenCancelar/BotonCancelar as Button
@@ -70,8 +68,7 @@ func _registrar_casillas() -> void:
 		{"btn": _boton_cuartel, "datos": datos_cuartel, "icono": "cuartel", "desc": "Entrena Hoplitas y Arqueros e investiga armas y escudos."},
 		{"btn": _boton_establo, "datos": datos_establo, "icono": "establo", "desc": "Entrena Caballería rápida, fuerte contra Arqueros y Asedio."},
 		{"btn": _boton_taller, "datos": datos_taller, "icono": "taller_asedio", "desc": "Construye Catapultas de largo alcance para derribar murallas."},
-		{"btn": _boton_muralla, "datos": datos_muralla, "icono": "muralla", "desc": "Tramo fortificado que bloquea el paso enemigo. Convertible en Puerta."},
-		{"btn": _boton_puerta, "datos": datos_puerta, "icono": "puerta", "desc": "Puerta inteligente: se abre automáticamente solo a aliados."},
+		{"btn": _boton_muralla, "datos": datos_muralla, "icono": "muralla", "desc": "Traza una muralla continua (inicio -> fin). Selecciona un tramo central para convertirlo en Puerta."},
 		{"btn": _boton_torre, "datos": datos_torre, "icono": "torre", "desc": "Torre defensiva con gran visión y disparo automático de flechas."},
 	]
 	for e: Dictionary in _entradas:

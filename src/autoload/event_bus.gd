@@ -29,6 +29,7 @@ signal civilizacion_cambiada(datos: DatosCivilizacion, equipo_id: int)
 signal modo_prueba_cambiado(activo: bool)
 signal tooltip_accion_solicitado(info: Dictionary)
 signal tooltip_accion_ocultado()
+signal navegacion_actualizar_solicitada()
 
 
 func notificar_unidad_seleccionada(entidad: Node3D) -> void:
@@ -147,3 +148,7 @@ func notificar_tooltip_accion(info: Dictionary) -> void:
 
 func notificar_tooltip_ocultar() -> void:
 	tooltip_accion_ocultado.emit()
+
+
+func notificar_navegacion_actualizar() -> void:
+	navegacion_actualizar_solicitada.emit()

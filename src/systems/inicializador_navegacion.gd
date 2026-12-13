@@ -1,14 +1,15 @@
 class_name InicializadorNavegacion
 extends NavigationRegion3D
 
-## Hornea el NavigationMesh al inicio y gestiona re-horneados asíncronos sin solapamientos.
+## Hornea el NavigationMesh al inicio y gestiona re-horneados asíncronos con debounce de 0.15 s.
 
 const GRUPO_NAVEGACION: StringName = &"region_navegacion_activa"
+const DEBOUNCE_REHORNEADO: float = 0.15
 
 @export var radio_agente_por_defecto: float = 1.0
 
 var _rehorneado_pendiente: bool = false
-var _frames_espera: int = 0
+var _temporizador_debounce: float = 0.0
 
 
 func _ready() -> void:
@@ -25,6 +26,7 @@ func _ready() -> void:
 	if EventBus != null:
 		EventBus.edificio_completado.connect(_al_completar_edificio)
 		EventBus.entidad_muerta.connect(_al_morir_entidad)
+		EventBus.navegacion_actualizar_solicitada.connect(solicitar_rehorneado)
 	if navigation_mesh.get_polygon_count() == 0:
 		bake_navigation_mesh(false)
 
@@ -37,11 +39,13 @@ func _exit_tree() -> void:
 			EventBus.edificio_completado.disconnect(_al_completar_edificio)
 		if EventBus.entidad_muerta.is_connected(_al_morir_entidad):
 			EventBus.entidad_muerta.disconnect(_al_morir_entidad)
+		if EventBus.navegacion_actualizar_solicitada.is_connected(solicitar_rehorneado):
+			EventBus.navegacion_actualizar_solicitada.disconnect(solicitar_rehorneado)
 
 
-func _physics_process(_delta: float) -> void:
-	if _frames_espera > 0:
-		_frames_espera -= 1
+func _physics_process(delta: float) -> void:
+	if _temporizador_debounce > 0.0:
+		_temporizador_debounce = maxf(_temporizador_debounce - delta, 0.0)
 		return
 	set_physics_process(false)
 	_intentar_hornear_asincrono()
@@ -51,11 +55,14 @@ func solicitar_rehorneado() -> void:
 	if is_baking():
 		_rehorneado_pendiente = true
 		return
-	_frames_espera = 1
+	_temporizador_debounce = DEBOUNCE_REHORNEADO
 	set_physics_process(true)
 
 
 static func solicitar_rehorneado_activo(arbol: SceneTree) -> void:
+	if EventBus != null:
+		EventBus.notificar_navegacion_actualizar()
+		return
 	if arbol == null:
 		return
 	for nodo: Node in arbol.get_nodes_in_group(GRUPO_NAVEGACION):

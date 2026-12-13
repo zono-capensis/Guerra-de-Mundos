@@ -51,8 +51,14 @@ surface_material_override/0 = SubResource("StandardMaterial3D_borde")
 
 [node name="ComponenteSalud" type="Node3D" parent="."]
 script = ExtResource("3_salud")
-salud_maxima = 600.0
+salud_maxima = 900.0
 altura_barra_3d = 3.1
+
+[node name="NavigationObstacle3D" type="NavigationObstacle3D" parent="."]
+height = 2.6
+vertices = PackedVector3Array(-1.75, 0, -0.5, 1.75, 0, -0.5, 1.75, 0, 0.5, -1.75, 0, 0.5)
+affect_navigation_mesh = true
+avoidance_enabled = true
 
 [node name="ComponenteSeleccionable" parent="." instance=ExtResource("2_sel")]
 transform = Transform3D(3.8, 0, 0, 0, 1, 0, 0, 0, 1.8, 0, 0.05, 0)

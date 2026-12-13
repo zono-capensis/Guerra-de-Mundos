@@ -39,6 +39,7 @@ static func obtener_clave_icono_entidad(entidad: Node3D) -> String:
 
 
 static func obtener_nombre_recurso_nodo(entidad: Node3D, comp: ComponenteRecurso) -> String:
+	if entidad is AnimalCazable: return (entidad as AnimalCazable).obtener_nombre_especie()
 	if comp == null: return entidad.name if entidad != null else "Recurso"
 	match comp.tipo_recurso:
 		ResourceManager.TipoRecurso.MADERA: return "Árbol"

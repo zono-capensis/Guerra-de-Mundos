@@ -115,7 +115,7 @@ surface_material_override/0 = SubResource("StandardMaterial3D_terreno")
 
 [node name="Rio" type="Node3D" parent="NavigationRegion3D"]
 
-[node name="AguaVisual" type="MeshInstance3D" parent="NavigationRegion3D/Rio"]
+[node name="AguaVisual" type="MeshInstance3D" parent="NavigationRegion3D/Rio" groups=["rio"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 0)
 mesh = SubResource("PlaneMesh_agua")
 surface_material_override/0 = SubResource("StandardMaterial3D_agua")
@@ -152,7 +152,7 @@ shape = SubResource("BoxShape3D_agua_extremo")
 radius = 3.6
 height = 3.0
 
-[node name="PuenteOeste" type="MeshInstance3D" parent="NavigationRegion3D/Rio"]
+[node name="PuenteOeste" type="MeshInstance3D" parent="NavigationRegion3D/Rio" groups=["puente"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, 0.02, 0)
 mesh = SubResource("BoxMesh_puente")
 surface_material_override/0 = SubResource("StandardMaterial3D_puente")
@@ -167,7 +167,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.6, 0.28, 0)
 mesh = SubResource("BoxMesh_baranda")
 surface_material_override/0 = SubResource("StandardMaterial3D_puente")
 
-[node name="PuenteEste" type="MeshInstance3D" parent="NavigationRegion3D/Rio"]
+[node name="PuenteEste" type="MeshInstance3D" parent="NavigationRegion3D/Rio" groups=["puente"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 0.02, 0)
 mesh = SubResource("BoxMesh_puente")
 surface_material_override/0 = SubResource("StandardMaterial3D_puente")

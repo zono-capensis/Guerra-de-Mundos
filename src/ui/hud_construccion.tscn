@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://src/ui/hud_construccion.gd" id="1_hud_const"]
 [ext_resource type="Resource" path="res://data/buildings/casa.tres" id="2_casa"]
@@ -8,7 +8,6 @@
 [ext_resource type="Resource" path="res://data/buildings/almacen.tres" id="6_almacen"]
 [ext_resource type="Resource" path="res://data/buildings/granja.tres" id="7_granja"]
 [ext_resource type="Resource" path="res://data/buildings/muralla.tres" id="8_muralla"]
-[ext_resource type="Resource" path="res://data/buildings/puerta_muralla.tres" id="9_puerta"]
 [ext_resource type="Resource" path="res://data/buildings/torre_vigilancia.tres" id="10_torre"]
 [ext_resource type="Resource" path="res://data/buildings/establo.tres" id="11_establo"]
 [ext_resource type="Resource" path="res://data/buildings/taller_asedio.tres" id="12_taller"]
@@ -25,7 +24,6 @@ datos_cuartel = ExtResource("4_cuartel")
 datos_establo = ExtResource("11_establo")
 datos_taller = ExtResource("12_taller")
 datos_muralla = ExtResource("8_muralla")
-datos_puerta = ExtResource("9_puerta")
 datos_torre = ExtResource("10_torre")
 
 [node name="RaizInferior" type="Control" parent="."]
@@ -140,12 +138,6 @@ focus_mode = 0
 text = ""
 
 [node name="BotonMuralla" type="Button" parent="RaizInferior/PanelBarra/Margen/MatrizEdificios"]
-custom_minimum_size = Vector2(54, 54)
-layout_mode = 2
-focus_mode = 0
-text = ""
-
-[node name="BotonPuerta" type="Button" parent="RaizInferior/PanelBarra/Margen/MatrizEdificios"]
 custom_minimum_size = Vector2(54, 54)
 layout_mode = 2
 focus_mode = 0

@@ -108,6 +108,22 @@ static func evaluar_aliados_frontales(cuerpo: CharacterBody3D, mov: ComponenteMo
 		return (lateral * 0.75 + dir_avance * 0.55).normalized()
 	return Vector3.ZERO
 
+static func calcular_separacion_lateral(cuerpo: CharacterBody3D, mov: ComponenteMovimiento3D) -> Vector3:
+	if cuerpo == null or cuerpo.get_tree() == null: return Vector3.ZERO
+	var mi_equipo: int = BuscadorEntornoRTS.obtener_equipo(cuerpo)
+	var empuje: Vector3 = Vector3.ZERO
+	for nodo: Node in cuerpo.get_tree().get_nodes_in_group(GRUPO_MOVILES):
+		var otro_mov: ComponenteMovimiento3D = nodo as ComponenteMovimiento3D
+		if otro_mov == null or otro_mov == mov or not is_instance_valid(otro_mov) or not otro_mov.esta_en_movimiento_activo(): continue
+		var otro: CharacterBody3D = otro_mov.get_parent() as CharacterBody3D
+		if otro == null or otro == cuerpo or BuscadorEntornoRTS.obtener_equipo(otro) != mi_equipo: continue
+		var delta: Vector3 = Vector3(cuerpo.global_position.x - otro.global_position.x, 0.0, cuerpo.global_position.z - otro.global_position.z)
+		var dist: float = delta.length()
+		if dist > 0.01 and dist < 1.15:
+			empuje += (delta / dist) * (1.15 - dist)
+	return empuje.normalized() if empuje.length_squared() > 0.001 else Vector3.ZERO
+
+
 static func _signo_preferido(cuerpo: CharacterBody3D, lateral: Vector3, pos_bloqueador: Vector3) -> float:
 	if pos_bloqueador.is_finite():
 		var proy: float = Vector3(cuerpo.global_position.x - pos_bloqueador.x, 0.0, cuerpo.global_position.z - pos_bloqueador.z).dot(lateral)

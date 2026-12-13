@@ -70,8 +70,22 @@ surface_material_override/0 = SubResource("StandardMaterial3D_madera")
 
 [node name="ComponenteSalud" type="Node3D" parent="."]
 script = ExtResource("3_salud")
-salud_maxima = 750.0
+salud_maxima = 1100.0
 altura_barra_3d = 3.4
+
+[node name="ObstaculoPilarIzq" type="NavigationObstacle3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.925, 0, 0)
+radius = 0.65
+height = 2.8
+affect_navigation_mesh = true
+avoidance_enabled = true
+
+[node name="ObstaculoPilarDer" type="NavigationObstacle3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.925, 0, 0)
+radius = 0.65
+height = 2.8
+affect_navigation_mesh = true
+avoidance_enabled = true
 
 [node name="ComponenteSeleccionable" parent="." instance=ExtResource("2_sel")]
 transform = Transform3D(4.8, 0, 0, 0, 1, 0, 0, 0, 1.8, 0, 0.05, 0)

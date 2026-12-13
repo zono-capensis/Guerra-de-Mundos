@@ -6,6 +6,7 @@ extends Node3D
 const RUTA_ARBOL: String = "res://src/entities/arbol.tscn"
 const RUTA_MINA: String = "res://src/entities/mina_oro.tscn"
 const RUTA_ARBUSTO: String = "res://src/entities/arbusto_comida.tscn"
+const RUTA_ANIMAL: String = "res://src/entities/animal_cazable.tscn"
 
 @export_enum("Llanura", "PasoMontana", "ValleRio") var bioma: int = 0
 @export var semilla: int = 2026
@@ -15,6 +16,7 @@ const RUTA_ARBUSTO: String = "res://src/entities/arbusto_comida.tscn"
 var _ps_arbol: PackedScene = null
 var _ps_mina: PackedScene = null
 var _ps_arbusto: PackedScene = null
+var _ps_animal: PackedScene = null
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _ocupadas: Array[Vector3] = []
 var _evitar_edificios: Array[Vector3] = []
@@ -25,12 +27,14 @@ func _ready() -> void:
 	_ps_arbol = load(RUTA_ARBOL) as PackedScene
 	_ps_mina = load(RUTA_MINA) as PackedScene
 	_ps_arbusto = load(RUTA_ARBUSTO) as PackedScene
+	_ps_animal = load(RUTA_ANIMAL) as PackedScene
 	_rng.seed = semilla + bioma * 97
 	_recolectar_zonas_prohibidas()
 	_poblar_anillo_1_base(self, base_jugador, Vector3(-1.0, 0.0, 1.0))
 	_poblar_anillo_1_base(self, base_ia, Vector3(1.0, 0.0, -1.0))
 	_poblar_anillo_2_intermedio(self)
 	_poblar_anillo_3_centro(self)
+	_poblar_manadas_fauna(self)
 
 
 func _recolectar_zonas_prohibidas() -> void:
@@ -93,6 +97,30 @@ func _poblar_anillo_3_centro(padre: Node3D) -> void:
 		_instanciar_recurso(padre, _ps_mina, m, 2500, 1.24, "MinaRicaCentro")
 	for bc: Vector3 in bosques_centro:
 		_crear_bosque(padre, bc, 10, 5.6, "ArbolCentro")
+
+
+func _poblar_manadas_fauna(padre: Node3D) -> void:
+	if _ps_animal == null: return
+	var centros: Array[Vector3] = [
+		base_jugador + Vector3(16.0, 0.0, -14.0),
+		base_ia + Vector3(-16.0, 0.0, 14.0),
+		Vector3(-34.0, 0.0, -24.0),
+		Vector3(34.0, 0.0, 24.0),
+		Vector3(0.0, 0.0, 38.0),
+	]
+	for i: int in range(centros.size()):
+		for k: int in range(3):
+			var off: Vector3 = Vector3(cos(float(k) * 2.1) * 2.6, 0.0, sin(float(k) * 2.1) * 2.6)
+			var pos: Vector3 = centros[i] + off
+			if not _es_posicion_valida(pos): continue
+			var animal: AnimalCazable = _ps_animal.instantiate() as AnimalCazable
+			if animal == null: continue
+			_contador_id += 1
+			animal.name = "Fauna_%d" % _contador_id
+			animal.especie = i % 2
+			animal.position = Vector3(pos.x, 0.0, pos.z)
+			padre.add_child(animal)
+			_ocupadas.append(animal.position)
 
 
 func _crear_bosque(padre: Node3D, centro: Vector3, cantidad: int, radio: float, prefijo: String) -> void:

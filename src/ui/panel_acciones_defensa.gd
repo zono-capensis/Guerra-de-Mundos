@@ -47,7 +47,7 @@ func ocultar() -> void:
 
 func refrescar() -> void:
 	if _boton_convertir != null:
-		_boton_convertir.visible = is_instance_valid(_muralla_actual)
+		_boton_convertir.visible = is_instance_valid(_muralla_actual) and _muralla_actual.tiene_vecinos_para_puerta()
 		if _boton_convertir.visible:
 			var c: Dictionary = _muralla_actual.obtener_costo_conversion_puerta()
 			_boton_convertir.disabled = ResourceManager == null or not ResourceManager.tiene_recursos(c, 0)

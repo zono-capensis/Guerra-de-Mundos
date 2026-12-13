@@ -9,7 +9,7 @@ signal destino_alcanzado()
 @export var velocidad_rotacion: float = 10.0
 @export var gravedad: float = 20.0
 @export var separacion_formacion: float = 1.65
-@export var intervalo_chequeo_atasco: float = 0.6
+@export var intervalo_chequeo_atasco: float = 0.45
 @export var distancia_minima_avance: float = 0.15
 @export var agente_navegacion: NavigationAgent3D
 
@@ -138,6 +138,9 @@ func _procesar_navegacion(delta: float) -> void:
 	var esquiva: Vector3 = CooperacionMovimiento3D.evaluar_aliados_frontales(_cuerpo, self, _direccion_deseada) if not _cediendo_paso else Vector3.ZERO
 	if esquiva != Vector3.ZERO:
 		_direccion_deseada = esquiva
+	var sep: Vector3 = CooperacionMovimiento3D.calcular_separacion_lateral(_cuerpo, self)
+	if sep != Vector3.ZERO:
+		_direccion_deseada = (_direccion_deseada + sep * 0.45).normalized()
 	var deseada: Vector3 = _direccion_deseada * velocidad_movimiento
 	if agente_navegacion.avoidance_enabled:
 		agente_navegacion.max_speed = velocidad_movimiento
@@ -157,7 +160,7 @@ func _verificar_atasco(delta: float) -> void:
 	var avance: float = BuscadorEntornoRTS.distancia_horizontal(_cuerpo.global_position, _pos_referencia)
 	_pos_referencia = _cuerpo.global_position
 	if avance >= distancia_minima_avance: return
-	if _cediendo_paso or BuscadorEntornoRTS.distancia_horizontal(_cuerpo.global_position, _destino_original) <= 0.55:
+	if _cediendo_paso or BuscadorEntornoRTS.distancia_horizontal(_cuerpo.global_position, _destino_original) <= 1.35:
 		var era_cesion: bool = _cediendo_paso
 		detener()
 		if not era_cesion: destino_alcanzado.emit()

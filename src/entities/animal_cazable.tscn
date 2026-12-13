@@ -1,0 +1,25 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://src/entities/animal_cazable.gd" id="1_animal"]
+[ext_resource type="Script" path="res://src/components/componente_recurso.gd" id="2_recurso"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_animal"]
+size = Vector3(0.95, 1.15, 1.35)
+
+[node name="AnimalCazable" type="CharacterBody3D" groups=["fauna_cazable", "recurso_recolectable"]]
+collision_layer = 4
+collision_mask = 1
+script = ExtResource("1_animal")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.58, 0)
+shape = SubResource("BoxShape3D_animal")
+
+[node name="ComponenteRecurso" type="Node" parent="."]
+script = ExtResource("2_recurso")
+tipo_recurso = 0
+cantidad_actual = 450
+cantidad_por_ciclo = 4
+tiempo_por_ciclo = 1.2
+radio_interaccion = 2.1
+altura_barra_3d = 1.9

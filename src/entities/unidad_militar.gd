@@ -20,16 +20,15 @@ func _ready() -> void:
 	if datos_unidad == null and not ruta_datos_unidad.is_empty():
 		datos_unidad = load(ruta_datos_unidad) as DatosUnidad
 	_aplicar_datos_unidad()
-	if equipo_id != 0:
-		_aplicar_tinte_enemigo()
-	elif not _poblacion_registrada and ResourceManager != null:
-		ResourceManager.agregar_poblacion(_costo_poblacion_aplicado)
+	BuscadorEntornoRTS.aplicar_tinte_equipo(self, equipo_id)
+	if equipo_id >= 0 and not _poblacion_registrada and ResourceManager != null:
+		ResourceManager.agregar_poblacion(_costo_poblacion_aplicado, equipo_id)
 		_poblacion_registrada = true
 
 
 func _exit_tree() -> void:
-	if _poblacion_registrada and equipo_id == 0 and ResourceManager != null:
-		ResourceManager.liberar_poblacion(_costo_poblacion_aplicado)
+	if _poblacion_registrada and equipo_id >= 0 and ResourceManager != null:
+		ResourceManager.liberar_poblacion(_costo_poblacion_aplicado, equipo_id)
 		_poblacion_registrada = false
 
 
@@ -70,13 +69,3 @@ func _aplicar_datos_unidad() -> void:
 		_salud.configurar_salud_maxima(datos_unidad.salud_maxima)
 	if _combate != null:
 		_combate.configurar_desde_datos(datos_unidad)
-
-
-func _aplicar_tinte_enemigo() -> void:
-	var cuerpo_mesh: MeshInstance3D = get_node_or_null("Cuerpo") as MeshInstance3D
-	if cuerpo_mesh == null:
-		return
-	var mat: StandardMaterial3D = StandardMaterial3D.new()
-	mat.albedo_color = Color(0.82, 0.2, 0.2, 1.0)
-	mat.roughness = 0.78
-	cuerpo_mesh.set_surface_override_material(0, mat)

@@ -48,8 +48,9 @@ func _al_pulsar_cancelar() -> void:
 		EventBus.notificar_modo_construccion_cancelado()
 
 
-func _al_actualizar_recursos(_recursos: Dictionary) -> void:
-	_actualizar_disponibilidad_botones()
+func _al_actualizar_recursos(_recursos: Dictionary, equipo_id: int = 0) -> void:
+	if equipo_id == 0:
+		_actualizar_disponibilidad_botones()
 
 
 func _al_cambiar_modo_construccion(activo: bool) -> void:

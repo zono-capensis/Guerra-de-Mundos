@@ -110,8 +110,9 @@ func _procesar_recolectando(delta: float) -> void:
 
 
 func _procesar_yendo_a_entregar() -> void:
+	var equipo: int = maxi(BuscadorEntornoRTS.obtener_equipo(_cuerpo), 0)
 	if not is_instance_valid(_punto_entrega):
-		_punto_entrega = BuscadorEntornoRTS.buscar_punto_entrega_cercano(get_tree(), _cuerpo.global_position)
+		_punto_entrega = BuscadorEntornoRTS.buscar_punto_entrega_cercano(get_tree(), _cuerpo.global_position, equipo)
 		if _punto_entrega == null:
 			_estado = Estado.INACTIVO
 			return
@@ -120,7 +121,7 @@ func _procesar_yendo_a_entregar() -> void:
 		var tipo: int = componente_inventario.tipo_recurso_actual
 		var cantidad: int = componente_inventario.vaciar()
 		if cantidad > 0 and ResourceManager != null:
-			ResourceManager.agregar_recurso(tipo, cantidad)
+			ResourceManager.agregar_recurso(tipo, cantidad, equipo)
 		if _es_recurso_valido():
 			_iniciar_viaje_a_recurso(_nodo_recurso, _comp_recurso)
 		else:
@@ -135,7 +136,8 @@ func _iniciar_viaje_a_recurso(nodo: Node3D, comp: ComponenteRecurso) -> void:
 
 
 func _iniciar_entrega() -> void:
-	_punto_entrega = BuscadorEntornoRTS.buscar_punto_entrega_cercano(get_tree(), _cuerpo.global_position)
+	var equipo: int = maxi(BuscadorEntornoRTS.obtener_equipo(_cuerpo), 0)
+	_punto_entrega = BuscadorEntornoRTS.buscar_punto_entrega_cercano(get_tree(), _cuerpo.global_position, equipo)
 	if _punto_entrega == null:
 		_estado = Estado.INACTIVO
 		return
@@ -145,15 +147,12 @@ func _iniciar_entrega() -> void:
 
 func _navegar_a_perimetro(objetivo: Vector3, radio: float) -> void:
 	var mapa: RID = componente_movimiento.agente_navegacion.get_navigation_map() if componente_movimiento.agente_navegacion != null else RID()
-	var destino: Vector3 = BuscadorEntornoRTS.calcular_punto_perimetro(_cuerpo.global_position, objetivo, radio, _indice_grupo, mapa)
-	componente_movimiento.establecer_destino(destino)
+	componente_movimiento.establecer_destino(BuscadorEntornoRTS.calcular_punto_perimetro(_cuerpo.global_position, objetivo, radio, _indice_grupo, mapa))
 
 
 func _manejar_recurso_perdido() -> void:
-	if not componente_inventario.esta_vacio():
-		_iniciar_entrega()
-	else:
-		_buscar_siguiente_recurso()
+	if not componente_inventario.esta_vacio(): _iniciar_entrega()
+	else: _buscar_siguiente_recurso()
 
 
 func _buscar_siguiente_recurso() -> void:

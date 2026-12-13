@@ -55,7 +55,7 @@ surface_material_override/0 = SubResource("StandardMaterial3D_terracota")
 
 [node name="ComponenteSalud" type="Node3D" parent="."]
 script = ExtResource("3_salud")
-salud_maxima = 800.0
+salud_maxima = 1000.0
 altura_barra_3d = 3.8
 
 [node name="ComponenteEntrenamiento" type="Node" parent="."]

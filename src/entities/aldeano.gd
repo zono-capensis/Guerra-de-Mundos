@@ -29,14 +29,15 @@ func _ready() -> void:
 			_componente_salud.configurar_salud_maxima(datos_unidad.salud_maxima)
 		if _componente_movimiento != null:
 			_componente_movimiento.velocidad_movimiento = datos_unidad.velocidad_movimiento
-	if equipo_id == 0 and not _poblacion_registrada and ResourceManager != null:
-		ResourceManager.agregar_poblacion(_costo_poblacion_aplicado)
+	BuscadorEntornoRTS.aplicar_tinte_equipo(self, equipo_id)
+	if equipo_id >= 0 and not _poblacion_registrada and ResourceManager != null:
+		ResourceManager.agregar_poblacion(_costo_poblacion_aplicado, equipo_id)
 		_poblacion_registrada = true
 
 
 func _exit_tree() -> void:
-	if _poblacion_registrada and equipo_id == 0 and ResourceManager != null:
-		ResourceManager.liberar_poblacion(_costo_poblacion_aplicado)
+	if _poblacion_registrada and equipo_id >= 0 and ResourceManager != null:
+		ResourceManager.liberar_poblacion(_costo_poblacion_aplicado, equipo_id)
 		_poblacion_registrada = false
 
 

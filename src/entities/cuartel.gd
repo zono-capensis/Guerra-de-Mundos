@@ -10,6 +10,10 @@ extends StaticBody3D
 @onready var _entrenamiento: ComponenteEntrenamiento = $ComponenteEntrenamiento as ComponenteEntrenamiento
 
 
+func _ready() -> void:
+	BuscadorEntornoRTS.aplicar_tinte_equipo(self, equipo_id)
+
+
 func obtener_componente_seleccionable() -> ComponenteSeleccionable:
 	return _seleccionable
 

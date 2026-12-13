@@ -1,7 +1,7 @@
 class_name ComponenteEntrenamiento
 extends Node
 
-## Gestiona la cola de entrenamiento (máx. 5), recursos, población y aparición de unidades.
+## Gestiona la cola de entrenamiento (máx. 5), recursos, población por equipo y aparición de unidades.
 
 const MAX_COLA: int = 5
 
@@ -26,10 +26,11 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	if CommandBus != null and CommandBus.orden_entrenar_emitida.is_connected(_al_recibir_orden_entrenar):
 		CommandBus.orden_entrenar_emitida.disconnect(_al_recibir_orden_entrenar)
-	if ResourceManager != null and BuscadorEntornoRTS.obtener_equipo(_edificio) == 0:
+	var equipo: int = _obtener_equipo()
+	if ResourceManager != null and equipo >= 0:
 		for datos: DatosUnidad in cola:
 			if datos != null:
-				ResourceManager.liberar_poblacion(datos.costo_poblacion)
+				ResourceManager.liberar_poblacion(datos.costo_poblacion, equipo)
 	cola.clear()
 
 
@@ -38,9 +39,8 @@ func _physics_process(delta: float) -> void:
 		progreso_actual = 0.0
 		return
 	var actual: DatosUnidad = cola[0]
-	var duracion: float = maxf(actual.tiempo_entrenamiento, 0.1)
 	progreso_actual += delta
-	if progreso_actual >= duracion:
+	if progreso_actual >= maxf(actual.tiempo_entrenamiento, 0.1):
 		progreso_actual = 0.0
 		cola.pop_front()
 		_generar_unidad(actual)
@@ -50,19 +50,29 @@ func _physics_process(delta: float) -> void:
 func encolar_unidad(datos: DatosUnidad) -> bool:
 	if datos == null or datos.escena_unidad == null or cola.size() >= MAX_COLA:
 		return false
-	if not unidades_entrenables.has(datos):
+	if not unidades_entrenables.has(datos) or ResourceManager == null:
 		return false
-	if ResourceManager == null:
-		return false
+	var equipo: int = _obtener_equipo()
 	var costos: Dictionary = datos.obtener_diccionario_costos()
-	if not ResourceManager.hay_espacio_poblacion(datos.costo_poblacion):
+	if not ResourceManager.hay_espacio_poblacion(datos.costo_poblacion, equipo):
 		return false
-	if not ResourceManager.tiene_recursos(costos):
+	if not ResourceManager.gastar_recursos(costos, equipo):
 		return false
-	if not ResourceManager.gastar_recursos(costos):
-		return false
-	ResourceManager.agregar_poblacion(datos.costo_poblacion)
+	ResourceManager.agregar_poblacion(datos.costo_poblacion, equipo)
 	cola.append(datos)
+	cola_actualizada.emit(cola.duplicate(), obtener_progreso_normalizado())
+	return true
+
+
+func cancelar_ultimo() -> bool:
+	if cola.is_empty() or ResourceManager == null:
+		return false
+	var datos: DatosUnidad = cola.pop_back() as DatosUnidad
+	var equipo: int = _obtener_equipo()
+	ResourceManager.liberar_poblacion(datos.costo_poblacion, equipo)
+	var costos: Dictionary = datos.obtener_diccionario_costos()
+	for tipo_var: Variant in costos.keys():
+		ResourceManager.agregar_recurso(int(tipo_var), int(costos[tipo_var]), equipo)
 	cola_actualizada.emit(cola.duplicate(), obtener_progreso_normalizado())
 	return true
 
@@ -74,9 +84,8 @@ func obtener_progreso_normalizado() -> float:
 
 
 func _al_recibir_orden_entrenar(orden: OrdenEntrenar) -> void:
-	if orden == null or orden.edificio != _edificio:
-		return
-	encolar_unidad(orden.datos_unidad)
+	if orden != null and orden.edificio == _edificio:
+		encolar_unidad(orden.datos_unidad)
 
 
 func _generar_unidad(datos: DatosUnidad) -> void:
@@ -85,20 +94,25 @@ func _generar_unidad(datos: DatosUnidad) -> void:
 	var unidad: Node3D = datos.escena_unidad.instantiate() as Node3D
 	if unidad == null:
 		return
-	var equipo: int = maxi(BuscadorEntornoRTS.obtener_equipo(_edificio), 0)
+	var equipo: int = _obtener_equipo()
 	unidad.set("equipo_id", equipo)
 	if unidad.has_method("configurar_datos"):
 		unidad.call("configurar_datos", datos)
-	if equipo == 0 and unidad.has_method("marcar_poblacion_ya_registrada"):
+	if unidad.has_method("marcar_poblacion_ya_registrada"):
 		unidad.call("marcar_poblacion_ya_registrada", datos.costo_poblacion)
-	var contenedor: Node = _obtener_contenedor_unidades()
+	var contenedor: Node = _obtener_contenedor_unidades(equipo)
 	if contenedor != null:
 		contenedor.add_child(unidad)
 		unidad.global_position = _calcular_punto_aparicion()
 
 
-func _obtener_contenedor_unidades() -> Node:
-	var contenedor_grupo: Node = get_tree().get_first_node_in_group("contenedor_unidades")
+func _obtener_equipo() -> int:
+	return maxi(BuscadorEntornoRTS.obtener_equipo(_edificio), 0)
+
+
+func _obtener_contenedor_unidades(equipo: int) -> Node:
+	var grupo: StringName = &"contenedor_unidades" if equipo == 0 else &"contenedor_enemigos"
+	var contenedor_grupo: Node = get_tree().get_first_node_in_group(grupo)
 	if contenedor_grupo != null:
 		return contenedor_grupo
 	if get_tree().current_scene != null:

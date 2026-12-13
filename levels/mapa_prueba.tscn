@@ -1,4 +1,4 @@
-[gd_scene load_steps=27 format=3]
+[gd_scene load_steps=26 format=3]
 
 [ext_resource type="Script" path="res://src/systems/inicializador_navegacion.gd" id="1_nav_init"]
 [ext_resource type="Script" path="res://src/systems/camara_rts.gd" id="2_camara_rts"]
@@ -14,11 +14,10 @@
 [ext_resource type="PackedScene" path="res://src/entities/edificio_en_construccion.tscn" id="12_obra"]
 [ext_resource type="PackedScene" path="res://src/ui/hud_construccion.tscn" id="13_hud_const"]
 [ext_resource type="PackedScene" path="res://src/ui/hud_produccion.tscn" id="14_hud_prod"]
-[ext_resource type="PackedScene" path="res://src/entities/hoplita.tscn" id="15_hoplita"]
-[ext_resource type="PackedScene" path="res://src/entities/arquero.tscn" id="16_arquero"]
-[ext_resource type="PackedScene" path="res://src/ui/modal_patrocinadores.tscn" id="17_modal_pat"]
-[ext_resource type="PackedScene" path="res://src/ui/hud_decreto.tscn" id="18_hud_dec"]
-[ext_resource type="Script" path="res://src/systems/sistema_decreto_tactico.gd" id="19_sis_dec"]
+[ext_resource type="PackedScene" path="res://src/ui/modal_patrocinadores.tscn" id="15_modal_pat"]
+[ext_resource type="PackedScene" path="res://src/ui/hud_decreto.tscn" id="16_hud_dec"]
+[ext_resource type="Script" path="res://src/systems/sistema_decreto_tactico.gd" id="17_sis_dec"]
+[ext_resource type="Script" path="res://src/systems/controlador_ia.gd" id="18_ia"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_cielo"]
 sky_top_color = Color(0.28, 0.56, 0.88, 1)
@@ -80,35 +79,64 @@ surface_material_override/0 = SubResource("StandardMaterial3D_terreno")
 [node name="Edificios" type="Node3D" parent="NavigationRegion3D"]
 
 [node name="CentroUrbano" parent="NavigationRegion3D/Edificios" instance=ExtResource("7_centro_urbano")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0, 18)
+
+[node name="CentroUrbanoEnemigo" parent="NavigationRegion3D/Edificios" instance=ExtResource("7_centro_urbano")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0, -22)
+equipo_id = 1
 
 [node name="Recursos" type="Node3D" parent="NavigationRegion3D"]
 
 [node name="Arbol1" parent="NavigationRegion3D/Recursos" instance=ExtResource("8_arbol")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, -3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33, 0, 19)
 
 [node name="Arbol2" parent="NavigationRegion3D/Recursos" instance=ExtResource("8_arbol")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.5, 0, -6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35.5, 0, 16)
 
 [node name="Arbol3" parent="NavigationRegion3D/Recursos" instance=ExtResource("8_arbol")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 0, -7.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.5, 0, 14.5)
 
 [node name="MinaOro1" parent="NavigationRegion3D/Recursos" instance=ExtResource("9_mina_oro")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, -4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 0, 18)
 
 [node name="MinaOro2" parent="NavigationRegion3D/Recursos" instance=ExtResource("9_mina_oro")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 0, -7.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 0, 14.5)
 
 [node name="ArbustoComida1" parent="NavigationRegion3D/Recursos" instance=ExtResource("10_arbusto")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, 5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31, 0, 27)
 
 [node name="ArbustoComida2" parent="NavigationRegion3D/Recursos" instance=ExtResource("10_arbusto")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0, 7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.5, 0, 29)
 
 [node name="ArbustoComida3" parent="NavigationRegion3D/Recursos" instance=ExtResource("10_arbusto")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, 4.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0, 26.5)
+
+[node name="ArbolIA1" parent="NavigationRegion3D/Recursos" instance=ExtResource("8_arbol")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33, 0, -21)
+
+[node name="ArbolIA2" parent="NavigationRegion3D/Recursos" instance=ExtResource("8_arbol")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.5, 0, -24)
+
+[node name="ArbolIA3" parent="NavigationRegion3D/Recursos" instance=ExtResource("8_arbol")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.5, 0, -25.5)
+
+[node name="MinaOroIA1" parent="NavigationRegion3D/Recursos" instance=ExtResource("9_mina_oro")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0, -22)
+
+[node name="MinaOroIA2" parent="NavigationRegion3D/Recursos" instance=ExtResource("9_mina_oro")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 0, -25.5)
+
+[node name="ArbustoComidaIA1" parent="NavigationRegion3D/Recursos" instance=ExtResource("10_arbusto")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 0, -13)
+
+[node name="ArbustoComidaIA2" parent="NavigationRegion3D/Recursos" instance=ExtResource("10_arbusto")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.5, 0, -11)
+
+[node name="ArbustoComidaIA3" parent="NavigationRegion3D/Recursos" instance=ExtResource("10_arbusto")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, -13.5)
 
 [node name="CamaraRTS" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0, 22)
 script = ExtResource("2_camara_rts")
 
 [node name="Camera3D" type="Camera3D" parent="CamaraRTS"]
@@ -127,7 +155,12 @@ contenedor_edificios = NodePath("../NavigationRegion3D/Edificios")
 sistema_seleccion = NodePath("../SistemaSeleccion")
 
 [node name="SistemaDecretoTactico" type="Node" parent="."]
-script = ExtResource("19_sis_dec")
+script = ExtResource("17_sis_dec")
+
+[node name="ControladorIA" type="Node" parent="." node_paths=PackedStringArray("contenedor_edificios")]
+script = ExtResource("18_ia")
+escena_obra = ExtResource("12_obra")
+contenedor_edificios = NodePath("../NavigationRegion3D/Edificios")
 
 [node name="CapaSeleccionUI" type="CanvasLayer" parent="."]
 
@@ -147,27 +180,31 @@ script = ExtResource("5_rectangulo")
 
 [node name="HudProduccion" parent="." instance=ExtResource("14_hud_prod")]
 
-[node name="HudDecreto" parent="." instance=ExtResource("18_hud_dec")]
+[node name="HudDecreto" parent="." instance=ExtResource("16_hud_dec")]
 
-[node name="ModalPatrocinadores" parent="." instance=ExtResource("17_modal_pat")]
+[node name="ModalPatrocinadores" parent="." instance=ExtResource("15_modal_pat")]
 
 [node name="Unidades" type="Node3D" parent="." groups=["contenedor_unidades"]]
 
 [node name="Aldeano1" parent="Unidades" instance=ExtResource("3_aldeano")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, 2.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27, 0, 24)
 
 [node name="Aldeano2" parent="Unidades" instance=ExtResource("3_aldeano")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0, 24.5)
 
 [node name="Aldeano3" parent="Unidades" instance=ExtResource("3_aldeano")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 2.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, 0, 24)
 
-[node name="Enemigos" type="Node3D" parent="."]
+[node name="Enemigos" type="Node3D" parent="." groups=["contenedor_enemigos"]]
 
-[node name="HoplitaEnemigo" parent="Enemigos" instance=ExtResource("15_hoplita")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, -14)
+[node name="AldeanoEnemigo1" parent="Enemigos" instance=ExtResource("3_aldeano")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 0, -16)
 equipo_id = 1
 
-[node name="ArqueroEnemigo" parent="Enemigos" instance=ExtResource("16_arquero")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 0, -15)
+[node name="AldeanoEnemigo2" parent="Enemigos" instance=ExtResource("3_aldeano")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0, -15.5)
+equipo_id = 1
+
+[node name="AldeanoEnemigo3" parent="Enemigos" instance=ExtResource("3_aldeano")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, 0, -16)
 equipo_id = 1

@@ -56,8 +56,8 @@ func _inicializar_tablas() -> void:
 	}
 
 
-func _al_cambiar_recurso(tipo_recurso: int, nueva_cantidad: int) -> void:
-	if not _etiquetas_por_tipo.has(tipo_recurso):
+func _al_cambiar_recurso(tipo_recurso: int, nueva_cantidad: int, equipo_id: int = 0) -> void:
+	if equipo_id != 0 or not _etiquetas_por_tipo.has(tipo_recurso):
 		return
 	var etiqueta: Label = _etiquetas_por_tipo[tipo_recurso] as Label
 	var nombre: String = String(_nombres_por_tipo.get(tipo_recurso, "Recurso"))
@@ -65,13 +65,15 @@ func _al_cambiar_recurso(tipo_recurso: int, nueva_cantidad: int) -> void:
 		etiqueta.text = "%s: %d" % [nombre, nueva_cantidad]
 
 
-func _actualizar_todos(recursos: Dictionary) -> void:
+func _actualizar_todos(recursos: Dictionary, equipo_id: int = 0) -> void:
+	if equipo_id != 0:
+		return
 	for tipo_var: Variant in recursos.keys():
-		_al_cambiar_recurso(int(tipo_var), int(recursos[tipo_var]))
+		_al_cambiar_recurso(int(tipo_var), int(recursos[tipo_var]), 0)
 
 
-func _al_actualizar_poblacion(actual: int, maxima: int) -> void:
-	if _label_poblacion != null:
+func _al_actualizar_poblacion(actual: int, maxima: int, equipo_id: int = 0) -> void:
+	if equipo_id == 0 and _label_poblacion != null:
 		_label_poblacion.text = "Pob: %d / %d" % [actual, maxima]
 
 

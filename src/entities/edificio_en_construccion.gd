@@ -3,7 +3,10 @@ extends StaticBody3D
 
 ## Representa una obra en progreso que escala visualmente y se reemplaza por escena_final al completarse.
 
+const GRUPO_EN_CONSTRUCCION: StringName = &"edificios_en_construccion"
+
 @export var datos_edificio: DatosEdificio
+@export var equipo_id: int = 0
 
 @onready var _colision: CollisionShape3D = $CollisionShape3D as CollisionShape3D
 @onready var _obstaculo: NavigationObstacle3D = $NavigationObstacle3D as NavigationObstacle3D
@@ -16,16 +19,21 @@ var _completado: bool = false
 
 
 func _ready() -> void:
+	add_to_group(GRUPO_EN_CONSTRUCCION)
+	BuscadorEntornoRTS.aplicar_tinte_equipo(self, equipo_id)
 	if datos_edificio != null:
 		_aplicar_dimensiones()
 		_actualizar_visual_progreso()
 
 
-func configurar(datos: DatosEdificio) -> void:
+func configurar(datos: DatosEdificio, p_equipo_id: int = -1) -> void:
 	datos_edificio = datos
+	if p_equipo_id >= 0:
+		equipo_id = p_equipo_id
 	progreso_actual = 0.0
 	_completado = false
 	if is_node_ready():
+		BuscadorEntornoRTS.aplicar_tinte_equipo(self, equipo_id)
 		_aplicar_dimensiones()
 		_actualizar_visual_progreso()
 
@@ -64,6 +72,7 @@ func _completar_edificio() -> void:
 	if padre != null and datos_edificio.escena_final != null:
 		var edificio_nuevo: Node3D = datos_edificio.escena_final.instantiate() as Node3D
 		if edificio_nuevo != null:
+			edificio_nuevo.set("equipo_id", equipo_id)
 			padre.add_child(edificio_nuevo)
 			edificio_nuevo.global_transform = global_transform
 			if EventBus != null:

@@ -5,9 +5,9 @@ extends Node
 signal unidad_seleccionada(entidad: Node3D)
 signal unidad_deseleccionada(entidad: Node3D)
 signal seleccion_limpiada()
-signal recurso_cambiado(tipo_recurso: int, nueva_cantidad: int)
-signal recursos_actualizados(recursos: Dictionary)
-signal poblacion_actualizada(actual: int, maxima: int)
+signal recurso_cambiado(tipo_recurso: int, nueva_cantidad: int, equipo_id: int)
+signal recursos_actualizados(recursos: Dictionary, equipo_id: int)
+signal poblacion_actualizada(actual: int, maxima: int, equipo_id: int)
 signal modo_construccion_solicitado(datos: DatosEdificio)
 signal modo_construccion_cancelado()
 signal estado_modo_construccion_cambiado(activo: bool)
@@ -36,16 +36,16 @@ func notificar_seleccion_limpiada() -> void:
 	seleccion_limpiada.emit()
 
 
-func notificar_recurso_cambiado(tipo_recurso: int, nueva_cantidad: int) -> void:
-	recurso_cambiado.emit(tipo_recurso, nueva_cantidad)
+func notificar_recurso_cambiado(tipo_recurso: int, nueva_cantidad: int, equipo_id: int = 0) -> void:
+	recurso_cambiado.emit(tipo_recurso, nueva_cantidad, equipo_id)
 
 
-func notificar_recursos_actualizados(recursos: Dictionary) -> void:
-	recursos_actualizados.emit(recursos)
+func notificar_recursos_actualizados(recursos: Dictionary, equipo_id: int = 0) -> void:
+	recursos_actualizados.emit(recursos, equipo_id)
 
 
-func notificar_poblacion_actualizada(actual: int, maxima: int) -> void:
-	poblacion_actualizada.emit(actual, maxima)
+func notificar_poblacion_actualizada(actual: int, maxima: int, equipo_id: int = 0) -> void:
+	poblacion_actualizada.emit(actual, maxima, equipo_id)
 
 
 func notificar_modo_construccion_solicitado(datos: DatosEdificio) -> void:

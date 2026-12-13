@@ -124,13 +124,16 @@ func _al_cambiar_progreso_edad(avanzando: bool, progreso_norm: float) -> void:
 	_actualizar_boton_edad()
 
 
-func _refrescar_economia(_recursos: Dictionary) -> void:
+func _refrescar_economia(_recursos: Dictionary, equipo_id: int = 0) -> void:
+	if equipo_id != 0:
+		return
 	_actualizar_disponibilidad()
 	_actualizar_boton_edad()
 
 
-func _refrescar_poblacion(_actual: int, _maxima: int) -> void:
-	_actualizar_disponibilidad()
+func _refrescar_poblacion(_actual: int, _maxima: int, equipo_id: int = 0) -> void:
+	if equipo_id == 0:
+		_actualizar_disponibilidad()
 
 
 func _refrescar_edad(_edad: int, _nombre: String) -> void:
@@ -170,11 +173,8 @@ func _actualizar_boton_edad() -> void:
 
 
 func _formatear_texto_boton(datos: DatosUnidad) -> String:
-	var partes: Array[String] = []
-	if datos.costo_comida > 0:
-		partes.append("%d Com" % datos.costo_comida)
-	if datos.costo_madera > 0:
-		partes.append("%d Mad" % datos.costo_madera)
-	if datos.costo_oro > 0:
-		partes.append("%d Oro" % datos.costo_oro)
-	return "%s (%s)" % [datos.nombre_visible, " / ".join(partes)]
+	var p: Array[String] = []
+	if datos.costo_comida > 0: p.append("%d Com" % datos.costo_comida)
+	if datos.costo_madera > 0: p.append("%d Mad" % datos.costo_madera)
+	if datos.costo_oro > 0: p.append("%d Oro" % datos.costo_oro)
+	return "%s (%s)" % [datos.nombre_visible, " / ".join(p)]

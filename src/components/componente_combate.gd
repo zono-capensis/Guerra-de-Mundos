@@ -159,8 +159,10 @@ func _ejecutar_golpe() -> void:
 
 
 func obtener_dano_efectivo() -> float:
-	var factor: float = EdadManager.multiplicador_dano_tropas if (EdadManager != null and BuscadorEntornoRTS.obtener_equipo(_cuerpo) == 0) else 1.0
-	return dano_ataque * factor
+	var eq: int = maxi(BuscadorEntornoRTS.obtener_equipo(_cuerpo), 0)
+	var f_edad: float = EdadManager.multiplicador_dano_tropas if (EdadManager != null and eq == 0) else 1.0
+	var f_tec: float = TecnologiaManager.obtener_multiplicador_dano(eq) if TecnologiaManager != null else 1.0
+	return dano_ataque * f_edad * f_tec
 
 
 func _rango_efectivo() -> float:

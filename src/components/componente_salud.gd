@@ -29,13 +29,18 @@ func _ready() -> void:
 		padre.add_to_group(GRUPO_CON_SALUD)
 	if EventBus != null:
 		EventBus.patrocinador_seleccionado.connect(_al_aplicar_patrocinador)
+		EventBus.tecnologia_completada.connect(_al_completar_tecnologia)
 	if mostrar_barra_3d:
 		_crear_barra_3d()
 
 
 func _exit_tree() -> void:
-	if EventBus != null and EventBus.patrocinador_seleccionado.is_connected(_al_aplicar_patrocinador):
+	if EventBus == null:
+		return
+	if EventBus.patrocinador_seleccionado.is_connected(_al_aplicar_patrocinador):
 		EventBus.patrocinador_seleccionado.disconnect(_al_aplicar_patrocinador)
+	if EventBus.tecnologia_completada.is_connected(_al_completar_tecnologia):
+		EventBus.tecnologia_completada.disconnect(_al_completar_tecnologia)
 
 
 func configurar_salud_maxima(nueva_maxima: float) -> void:
@@ -66,6 +71,18 @@ func obtener_porcentaje() -> float:
 func _al_aplicar_patrocinador(patrocinador: DatosPatrocinador) -> void:
 	if _muerto or patrocinador == null or patrocinador.tipo_bono_pasivo != DatosPatrocinador.TipoBono.SALUD_TROPAS:
 		return
+	_recalcular_salud_por_mejora()
+
+
+func _al_completar_tecnologia(datos: DatosTecnologia, equipo_id: int) -> void:
+	if _muerto or datos == null or datos.tipo_mejora != DatosTecnologia.TipoMejora.SALUD_TROPAS:
+		return
+	var padre: Node3D = get_parent() as Node3D
+	if padre is CharacterBody3D and BuscadorEntornoRTS.obtener_equipo(padre) == equipo_id:
+		_recalcular_salud_por_mejora()
+
+
+func _recalcular_salud_por_mejora() -> void:
 	var nueva_maxima: float = _salud_base * _obtener_factor_salud()
 	var incremento: float = maxf(nueva_maxima - salud_maxima, 0.0)
 	salud_maxima = nueva_maxima
@@ -76,9 +93,14 @@ func _al_aplicar_patrocinador(patrocinador: DatosPatrocinador) -> void:
 
 func _obtener_factor_salud() -> float:
 	var padre: Node3D = get_parent() as Node3D
-	if EdadManager != null and padre is CharacterBody3D and BuscadorEntornoRTS.obtener_equipo(padre) == 0:
-		return EdadManager.multiplicador_salud_tropas
-	return 1.0
+	if not (padre is CharacterBody3D):
+		return 1.0
+	var eq: int = BuscadorEntornoRTS.obtener_equipo(padre)
+	if eq < 0:
+		return 1.0
+	var f_edad: float = EdadManager.multiplicador_salud_tropas if (EdadManager != null and eq == 0) else 1.0
+	var f_tec: float = TecnologiaManager.obtener_multiplicador_salud(eq) if TecnologiaManager != null else 1.0
+	return f_edad * f_tec
 
 
 func _morir() -> void:

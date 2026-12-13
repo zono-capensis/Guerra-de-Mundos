@@ -49,6 +49,10 @@ static func buscar_componente_avance_edad(entidad: Node3D) -> ComponenteAvanceEd
 	return _buscar_hijo_tipo(entidad, ComponenteAvanceEdad) as ComponenteAvanceEdad
 
 
+static func buscar_componente_investigacion(entidad: Node3D) -> ComponenteInvestigacion:
+	return _buscar_hijo_tipo(entidad, ComponenteInvestigacion) as ComponenteInvestigacion
+
+
 static func buscar_recurso_cercano(arbol: SceneTree, origen: Vector3, tipo_recurso: int) -> Node3D:
 	if arbol == null:
 		return null

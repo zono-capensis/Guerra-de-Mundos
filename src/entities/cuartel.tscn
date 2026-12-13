@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://src/entities/cuartel.gd" id="1_cuartel"]
 [ext_resource type="PackedScene" path="res://src/components/componente_seleccionable.tscn" id="2_seleccionable"]
@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://src/components/componente_entrenamiento.gd" id="4_entrenamiento"]
 [ext_resource type="Resource" path="res://data/units/hoplita.tres" id="5_hoplita"]
 [ext_resource type="Resource" path="res://data/units/arquero.tres" id="6_arquero"]
+[ext_resource type="Script" path="res://src/components/componente_investigacion.gd" id="7_investigacion"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_cuartel"]
 size = Vector3(4.6, 3.2, 4.6)
@@ -67,6 +68,10 @@ altura_barra_3d = 3.8
 script = ExtResource("4_entrenamiento")
 unidades_entrenables = Array[Resource]([ExtResource("5_hoplita"), ExtResource("6_arquero")])
 distancia_aparicion = 4.0
+
+[node name="ComponenteInvestigacion" type="Node" parent="."]
+script = ExtResource("7_investigacion")
+rutas_tecnologias = Array[String](["res://data/technologies/forja_bronce.tres", "res://data/technologies/escudos_reforzados.tres"])
 
 [node name="ComponenteSeleccionable" parent="." instance=ExtResource("2_seleccionable")]
 transform = Transform3D(5.0, 0, 0, 0, 1, 0, 0, 0, 5.0, 0, 0.05, 0)

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="DatosTecnologia" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/technologies/datos_tecnologia.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id_tecnologia = "hachas_picos_hierro"
+nombre_visible = "Hachas y Picos de Hierro"
+descripcion_corta = "Aumenta +25% la velocidad de recolección de los Aldeanos."
+costo_comida = 75
+costo_madera = 50
+costo_oro = 0
+costo_prestigio = 0
+tiempo_investigacion = 8.0
+edad_minima = 0
+tipo_mejora = 0
+valor_mejora = 0.25

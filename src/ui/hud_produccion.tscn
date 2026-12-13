@@ -1,9 +1,10 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://src/ui/hud_produccion.gd" id="1_hud_prod"]
+[ext_resource type="Script" path="res://src/ui/panel_tecnologias_edificio.gd" id="2_panel_tec"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_prod"]
-bg_color = Color(0.08, 0.11, 0.14, 0.86)
+bg_color = Color(0.08, 0.11, 0.14, 0.88)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
@@ -24,7 +25,7 @@ anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -280.0
+offset_top = -350.0
 offset_bottom = -86.0
 grow_horizontal = 2
 grow_vertical = 0
@@ -38,9 +39,9 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -260.0
-offset_top = -184.0
-offset_right = 260.0
+offset_left = -280.0
+offset_top = -256.0
+offset_right = 280.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
@@ -71,6 +72,46 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 12
 alignment = 1
+
+[node name="SeccionTecnologias" type="VBoxContainer" parent="RaizProduccion/PanelProduccion/Margen/VBox"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+script = ExtResource("2_panel_tec")
+
+[node name="ContenedorTecnologias" type="HBoxContainer" parent="RaizProduccion/PanelProduccion/Margen/VBox/SeccionTecnologias"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="FilaInvestigacion" type="HBoxContainer" parent="RaizProduccion/PanelProduccion/Margen/VBox/SeccionTecnologias"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="LabelInvestigacion" type="Label" parent="RaizProduccion/PanelProduccion/Margen/VBox/SeccionTecnologias/FilaInvestigacion"]
+custom_minimum_size = Vector2(180, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 13
+text = "Investigando..."
+
+[node name="BarraInvestigacion" type="ProgressBar" parent="RaizProduccion/PanelProduccion/Margen/VBox/SeccionTecnologias/FilaInvestigacion"]
+custom_minimum_size = Vector2(0, 18)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+show_percentage = false
+
+[node name="BotonCancelarInv" type="Button" parent="RaizProduccion/PanelProduccion/Margen/VBox/SeccionTecnologias/FilaInvestigacion"]
+custom_minimum_size = Vector2(92, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "Cancelar"
 
 [node name="BotonAvanzarEdad" type="Button" parent="RaizProduccion/PanelProduccion/Margen/VBox"]
 visible = false

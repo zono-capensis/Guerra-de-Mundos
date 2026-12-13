@@ -22,6 +22,8 @@ signal modo_decreto_cancelado()
 signal estado_modo_decreto_cambiado(activo: bool)
 signal centro_urbano_destruido(equipo_id: int)
 signal partida_finalizada(victoria_jugador: bool)
+signal tecnologia_completada(datos: DatosTecnologia, equipo_id: int)
+signal tecnologia_progreso_actualizado(edificio: Node3D, datos: DatosTecnologia, progreso: float)
 
 
 func notificar_unidad_seleccionada(entidad: Node3D) -> void:
@@ -108,3 +110,13 @@ func notificar_centro_urbano_destruido(equipo_id: int) -> void:
 
 func notificar_partida_finalizada(victoria_jugador: bool) -> void:
 	partida_finalizada.emit(victoria_jugador)
+
+
+func notificar_tecnologia_completada(datos: DatosTecnologia, equipo_id: int = 0) -> void:
+	if datos != null:
+		tecnologia_completada.emit(datos, equipo_id)
+
+
+func notificar_tecnologia_progreso(edificio: Node3D, datos: DatosTecnologia, progreso: float) -> void:
+	if edificio != null:
+		tecnologia_progreso_actualizado.emit(edificio, datos, progreso)

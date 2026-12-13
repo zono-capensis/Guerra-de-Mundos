@@ -96,8 +96,10 @@ func _procesar_recolectando(delta: float) -> void:
 		_manejar_recurso_perdido()
 		return
 	BuscadorEntornoRTS.rotar_hacia_objetivo(_cuerpo, _nodo_recurso.global_position, delta)
-	var factor_vel: float = EdadManager.multiplicador_recoleccion if (EdadManager != null and BuscadorEntornoRTS.obtener_equipo(_cuerpo) == 0) else 1.0
-	_temporizador_ciclo += delta * factor_vel
+	var eq: int = maxi(BuscadorEntornoRTS.obtener_equipo(_cuerpo), 0)
+	var f_edad: float = EdadManager.multiplicador_recoleccion if (EdadManager != null and eq == 0) else 1.0
+	var f_tec: float = TecnologiaManager.obtener_multiplicador_recoleccion(eq) if TecnologiaManager != null else 1.0
+	_temporizador_ciclo += delta * f_edad * f_tec
 	if _temporizador_ciclo < _comp_recurso.tiempo_por_ciclo:
 		return
 	_temporizador_ciclo -= _comp_recurso.tiempo_por_ciclo

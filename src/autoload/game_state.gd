@@ -25,6 +25,8 @@ func reiniciar_partida() -> void:
 		ResourceManager.reiniciar()
 	if EdadManager != null:
 		EdadManager.reiniciar()
+	if TecnologiaManager != null:
+		TecnologiaManager.reiniciar()
 	get_tree().reload_current_scene()
 
 

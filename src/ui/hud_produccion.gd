@@ -1,11 +1,12 @@
 class_name HudProduccion
 extends CanvasLayer
 
-## Panel contextual táctil/PC para entrenamiento de unidades y avance de edad en CentroUrbano.
+## Panel contextual táctil/PC para entrenamiento de unidades, tecnologías y avance de edad.
 
 @onready var _panel: PanelContainer = $RaizProduccion/PanelProduccion as PanelContainer
 @onready var _titulo: Label = $RaizProduccion/PanelProduccion/Margen/VBox/TituloEdificio as Label
 @onready var _contenedor_botones: HBoxContainer = $RaizProduccion/PanelProduccion/Margen/VBox/ContenedorUnidades as HBoxContainer
+@onready var _panel_tecnologias: PanelTecnologiasEdificio = $RaizProduccion/PanelProduccion/Margen/VBox/SeccionTecnologias as PanelTecnologiasEdificio
 @onready var _boton_avanzar_edad: Button = $RaizProduccion/PanelProduccion/Margen/VBox/BotonAvanzarEdad as Button
 @onready var _label_cola: Label = $RaizProduccion/PanelProduccion/Margen/VBox/FilaProgreso/LabelCola as Label
 @onready var _barra_progreso: ProgressBar = $RaizProduccion/PanelProduccion/Margen/VBox/FilaProgreso/BarraProgreso as ProgressBar
@@ -31,8 +32,7 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	_desconectar_componentes()
-	if EventBus == null:
-		return
+	if EventBus == null: return
 	for par: Array in [[EventBus.unidad_seleccionada, _al_seleccionar_entidad], [EventBus.seleccion_limpiada, _ocultar_panel], [EventBus.recursos_actualizados, _refrescar_economia], [EventBus.poblacion_actualizada, _refrescar_poblacion], [EventBus.edad_avanzada, _refrescar_edad]]:
 		if (par[0] as Signal).is_connected(par[1] as Callable):
 			(par[0] as Signal).disconnect(par[1] as Callable)
@@ -41,30 +41,30 @@ func _exit_tree() -> void:
 func _al_seleccionar_entidad(entidad: Node3D) -> void:
 	var entrenador: ComponenteEntrenamiento = BuscadorEntornoRTS.buscar_componente_entrenamiento(entidad)
 	var avance: ComponenteAvanceEdad = BuscadorEntornoRTS.buscar_componente_avance_edad(entidad)
-	if (entrenador == null and avance == null) or BuscadorEntornoRTS.obtener_equipo(entidad) != 0:
+	var investigacion: ComponenteInvestigacion = BuscadorEntornoRTS.buscar_componente_investigacion(entidad)
+	if (entrenador == null and avance == null and investigacion == null) or BuscadorEntornoRTS.obtener_equipo(entidad) != 0:
 		_ocultar_panel()
 		return
 	_desconectar_componentes()
 	_edificio_actual = entidad
 	_entrenador_actual = entrenador
 	_avance_actual = avance
-	if _entrenador_actual != null:
-		_entrenador_actual.cola_actualizada.connect(_al_actualizar_cola)
-	if _avance_actual != null:
-		_avance_actual.progreso_avance_cambiado.connect(_al_cambiar_progreso_edad)
-	if _titulo != null:
-		_titulo.text = "Producción: %s" % entidad.name
+	if _entrenador_actual != null: _entrenador_actual.cola_actualizada.connect(_al_actualizar_cola)
+	if _avance_actual != null: _avance_actual.progreso_avance_cambiado.connect(_al_cambiar_progreso_edad)
+	if _titulo != null: _titulo.text = "Producción: %s" % entidad.name
 	_construir_botones()
 	if _entrenador_actual != null:
 		_al_actualizar_cola(_entrenador_actual.cola, _entrenador_actual.obtener_progreso_normalizado())
+	if _panel_tecnologias != null: _panel_tecnologias.mostrar_para_edificio(entidad, investigacion)
 	_actualizar_boton_edad()
-	if _panel != null:
-		_panel.visible = true
+	if _panel != null: _panel.visible = true
 
 
 func _ocultar_panel() -> void:
 	_desconectar_componentes()
 	_edificio_actual = null
+	if _panel_tecnologias != null:
+		_panel_tecnologias.ocultar()
 	if _panel != null:
 		_panel.visible = false
 
@@ -87,8 +87,7 @@ func _construir_botones() -> void:
 	if _entrenador_actual == null:
 		return
 	for datos: DatosUnidad in _entrenador_actual.unidades_entrenables:
-		if datos == null:
-			continue
+		if datos == null: continue
 		var boton: Button = Button.new()
 		boton.custom_minimum_size = Vector2(185.0, 52.0)
 		boton.add_theme_font_size_override("font_size", 14)
@@ -111,29 +110,25 @@ func _al_pulsar_avanzar_edad() -> void:
 
 
 func _al_actualizar_cola(cola: Array[DatosUnidad], progreso_norm: float) -> void:
-	if _label_cola != null:
-		_label_cola.text = "Cola: %d / %d" % [cola.size(), ComponenteEntrenamiento.MAX_COLA]
+	if _label_cola != null: _label_cola.text = "Cola: %d / %d" % [cola.size(), ComponenteEntrenamiento.MAX_COLA]
 	if _barra_progreso != null and (_avance_actual == null or not _avance_actual.esta_avanzando()):
 		_barra_progreso.value = progreso_norm * 100.0
 	_actualizar_disponibilidad()
 
 
 func _al_cambiar_progreso_edad(avanzando: bool, progreso_norm: float) -> void:
-	if _barra_progreso != null and avanzando:
-		_barra_progreso.value = progreso_norm * 100.0
+	if _barra_progreso != null and avanzando: _barra_progreso.value = progreso_norm * 100.0
 	_actualizar_boton_edad()
 
 
 func _refrescar_economia(_recursos: Dictionary, equipo_id: int = 0) -> void:
-	if equipo_id != 0:
-		return
-	_actualizar_disponibilidad()
-	_actualizar_boton_edad()
+	if equipo_id == 0:
+		_actualizar_disponibilidad()
+		_actualizar_boton_edad()
 
 
 func _refrescar_poblacion(_actual: int, _maxima: int, equipo_id: int = 0) -> void:
-	if equipo_id == 0:
-		_actualizar_disponibilidad()
+	if equipo_id == 0: _actualizar_disponibilidad()
 
 
 func _refrescar_edad(_edad: int, _nombre: String) -> void:

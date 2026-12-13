@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="DatosTecnologia" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/technologies/datos_tecnologia.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id_tecnologia = "escudos_reforzados"
+nombre_visible = "Escudos Reforzados"
+descripcion_corta = "Aumenta +20% la salud máxima de todas las tropas."
+costo_comida = 0
+costo_madera = 100
+costo_oro = 80
+costo_prestigio = 0
+tiempo_investigacion = 10.0
+edad_minima = 1
+tipo_mejora = 2
+valor_mejora = 0.2

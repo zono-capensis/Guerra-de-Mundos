@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="DatosTecnologia" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/technologies/datos_tecnologia.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id_tecnologia = "carretillas_reforzadas"
+nombre_visible = "Carretillas Reforzadas"
+descripcion_corta = "Aumenta +20% adicional la velocidad de recolección económica."
+costo_comida = 120
+costo_madera = 80
+costo_oro = 0
+costo_prestigio = 0
+tiempo_investigacion = 10.0
+edad_minima = 1
+tipo_mejora = 0
+valor_mejora = 0.2

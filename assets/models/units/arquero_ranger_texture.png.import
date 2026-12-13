@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://coirlovoey2k2"
 path.s3tc="res://.godot/imported/arquero_ranger_texture.png-1eda44eccde9fa08854fd37e91605eed.s3tc.ctex"
+path.etc2="res://.godot/imported/arquero_ranger_texture.png-1eda44eccde9fa08854fd37e91605eed.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/units/arquero_ranger_texture.png"
-dest_files=["res://.godot/imported/arquero_ranger_texture.png-1eda44eccde9fa08854fd37e91605eed.s3tc.ctex"]
+dest_files=["res://.godot/imported/arquero_ranger_texture.png-1eda44eccde9fa08854fd37e91605eed.s3tc.ctex", "res://.godot/imported/arquero_ranger_texture.png-1eda44eccde9fa08854fd37e91605eed.etc2.ctex"]
 
 [params]
 

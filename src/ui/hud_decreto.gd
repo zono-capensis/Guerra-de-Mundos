@@ -1,7 +1,7 @@
 class_name HudDecreto
 extends CanvasLayer
 
-## Botón táctil del Decreto Táctico de un solo uso (visible solo cuando hay uno disponible).
+## Botón táctil estilo AoM del Decreto Táctico de un solo uso (visible cuando hay uno disponible).
 
 @onready var _boton_decreto: Button = $RaizDecreto/BotonDecreto as Button
 
@@ -12,7 +12,12 @@ var _en_punteria: bool = false
 func _ready() -> void:
 	if _boton_decreto != null:
 		_boton_decreto.visible = false
+		TemaMitologico.aplicar_estilo_casilla(_boton_decreto, GeneradorIconosAoM.obtener_icono("decreto"), Vector2(236.0, 54.0))
+		_boton_decreto.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		_boton_decreto.pressed.connect(_al_pulsar_boton)
+		_boton_decreto.mouse_entered.connect(_mostrar_tooltip)
+		_boton_decreto.button_down.connect(_mostrar_tooltip)
+		_boton_decreto.mouse_exited.connect(_ocultar_tooltip)
 	if EventBus != null:
 		EventBus.decreto_disponible_cambiado.connect(_al_cambiar_decreto)
 		EventBus.estado_modo_decreto_cambiado.connect(_al_cambiar_modo_punteria)
@@ -57,7 +62,20 @@ func _actualizar_boton() -> void:
 		_boton_decreto.visible = false
 		return
 	_boton_decreto.visible = true
-	if _en_punteria:
-		_boton_decreto.text = "Toca el mapa (Cancelar)"
-	else:
-		_boton_decreto.text = "Decreto: %s" % _patrocinador_actual.nombre_decreto
+	_boton_decreto.text = "Toca el mapa (Cancelar)" if _en_punteria else "Decreto: %s" % _patrocinador_actual.nombre_decreto
+
+
+func _mostrar_tooltip() -> void:
+	if EventBus == null or _patrocinador_actual == null:
+		return
+	EventBus.notificar_tooltip_accion({
+		"titulo": "Decreto: %s" % _patrocinador_actual.nombre_decreto,
+		"descripcion": _patrocinador_actual.descripcion_corta,
+		"costos": {},
+		"aviso": "Toca una zona del mapa para lanzarlo." if _en_punteria else "Poder único del Patrocinador",
+	})
+
+
+func _ocultar_tooltip() -> void:
+	if EventBus != null:
+		EventBus.notificar_tooltip_ocultar()

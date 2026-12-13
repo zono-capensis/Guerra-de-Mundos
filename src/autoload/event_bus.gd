@@ -27,6 +27,8 @@ signal tecnologia_completada(datos: DatosTecnologia, equipo_id: int)
 signal tecnologia_progreso_actualizado(edificio: Node3D, datos: DatosTecnologia, progreso: float)
 signal civilizacion_cambiada(datos: DatosCivilizacion, equipo_id: int)
 signal modo_prueba_cambiado(activo: bool)
+signal tooltip_accion_solicitado(info: Dictionary)
+signal tooltip_accion_ocultado()
 
 
 func notificar_unidad_seleccionada(entidad: Node3D) -> void:
@@ -136,3 +138,12 @@ func notificar_civilizacion_cambiada(datos: DatosCivilizacion, equipo_id: int = 
 
 func notificar_modo_prueba_cambiado(activo: bool) -> void:
 	modo_prueba_cambiado.emit(activo)
+
+
+func notificar_tooltip_accion(info: Dictionary) -> void:
+	if not info.is_empty():
+		tooltip_accion_solicitado.emit(info)
+
+
+func notificar_tooltip_ocultar() -> void:
+	tooltip_accion_ocultado.emit()

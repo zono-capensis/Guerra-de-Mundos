@@ -1,0 +1,72 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/ui/tooltip_accion_aom.gd" id="1_tooltip"]
+
+[node name="TooltipAccionAoM" type="CanvasLayer"]
+layer = 16
+script = ExtResource("1_tooltip")
+
+[node name="RaizTooltip" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 216.0
+offset_top = -346.0
+offset_right = -14.0
+offset_bottom = -220.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="PanelPergamino" type="PanelContainer" parent="RaizTooltip"]
+visible = false
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -124.0
+offset_right = 410.0
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="Margen" type="MarginContainer" parent="RaizTooltip/PanelPergamino"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 8
+
+[node name="VBox" type="VBoxContainer" parent="RaizTooltip/PanelPergamino/Margen"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 5
+
+[node name="LabelTitulo" type="Label" parent="RaizTooltip/PanelPergamino/Margen/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.96, 0.8, 0.38, 1)
+theme_override_font_sizes/font_size = 16
+text = "Acción"
+
+[node name="LabelDescripcion" type="Label" parent="RaizTooltip/PanelPergamino/Margen/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.92, 0.89, 0.82, 1)
+theme_override_font_sizes/font_size = 13
+text = "Descripción táctica."
+autowrap_mode = 3
+
+[node name="FilaCostos" type="HBoxContainer" parent="RaizTooltip/PanelPergamino/Margen/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="LabelAviso" type="Label" parent="RaizTooltip/PanelPergamino/Margen/VBox"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 12
+text = "Requiere Edad Clásica"

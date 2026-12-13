@@ -1,13 +1,6 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=2 format=3]
 
 [ext_resource type="Script" path="res://src/ui/hud_recursos.gd" id="1_hud"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_barra"]
-bg_color = Color(0.08, 0.1, 0.12, 0.72)
-border_width_bottom = 2
-border_color = Color(0.76, 0.65, 0.36, 0.65)
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
 
 [node name="HudRecursos" type="CanvasLayer"]
 layer = 10
@@ -26,25 +19,25 @@ layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -590.0
-offset_right = 590.0
-offset_bottom = 48.0
+offset_left = -626.0
+offset_top = 2.0
+offset_right = 626.0
+offset_bottom = 54.0
 grow_horizontal = 2
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_barra")
+mouse_filter = 0
 
 [node name="Margen" type="MarginContainer" parent="RaizSuperior/PanelBarra"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/margin_left = 18
-theme_override_constants/margin_top = 8
-theme_override_constants/margin_right = 18
-theme_override_constants/margin_bottom = 8
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 0
 
 [node name="ContenedorRecursos" type="HBoxContainer" parent="RaizSuperior/PanelBarra/Margen"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 20
+theme_override_constants/separation = 16
 alignment = 1
 
 [node name="ItemComida" type="HBoxContainer" parent="RaizSuperior/PanelBarra/Margen/ContenedorRecursos"]
@@ -52,123 +45,124 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 6
 
-[node name="ColorComida" type="ColorRect" parent="RaizSuperior/PanelBarra/Margen/ContenedorRecursos/ItemComida"]
-custom_minimum_size = Vector2(14, 14)
+[node name="IconoComida" type="TextureRect" parent="RaizSuperior/PanelBarra/Margen/ContenedorRecursos/ItemComida"]
+custom_minimum_size = Vector2(24, 24)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
-color = Color(0.88, 0.28, 0.25, 1)
+expand_mode = 1
+stretch_mode = 5
 
 [node name="LabelComida" type="Label" parent="RaizSuperior/PanelBarra/Margen/ContenedorRecursos/ItemComida"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_font_sizes/font_size = 17
-text = "Comida: 200"
+theme_override_font_sizes/font_size = 18
+text = "200"
 
 [node name="ItemMadera" type="HBoxContainer" parent="RaizSuperior/PanelBarra/Margen/ContenedorRecursos"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 6
 
-[node name="ColorMadera" type="ColorRect" parent="RaizSuperior/PanelBarra/Margen/ContenedorRecursos/ItemMadera"]
-custom_minimum_size = Vector2(14, 14)
+[node name="IconoMadera" type="TextureRect" parent="RaizSuperior/PanelBarra/Margen/ContenedorRecursos/ItemMadera"]
+custom_minimum_size = Vector2(24, 24)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
-color = Color(0.58, 0.37, 0.18, 1)
+expand_mode = 1
+stretch_mode = 5
 
 [node name="LabelMadera" type="Label" parent="RaizSuperior/PanelBarra/Margen/ContenedorRecursos/ItemMadera"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_font_sizes/font_size = 17
-text = "Madera: 200"
+theme_override_font_sizes/font_size = 18
+text = "200"
 
 [node name="ItemOro" type="HBoxContainer" parent="RaizSuperior/PanelBarra/Margen/ContenedorRecursos"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 6
 
-[node name="ColorOro" type="ColorRect" parent="RaizSuperior/PanelBarra/Margen/ContenedorRecursos/ItemOro"]
-custom_minimum_size = Vector2(14, 14)
+[node name="IconoOro" type="TextureRect" parent="RaizSuperior/PanelBarra/Margen/ContenedorRecursos/ItemOro"]
+custom_minimum_size = Vector2(24, 24)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
-color = Color(0.95, 0.78, 0.18, 1)
+expand_mode = 1
+stretch_mode = 5
 
 [node name="LabelOro" type="Label" parent="RaizSuperior/PanelBarra/Margen/ContenedorRecursos/ItemOro"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_font_sizes/font_size = 17
-text = "Oro: 100"
+theme_override_font_sizes/font_size = 18
+text = "100"
 
 [node name="ItemPrestigio" type="HBoxContainer" parent="RaizSuperior/PanelBarra/Margen/ContenedorRecursos"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 6
 
-[node name="ColorPrestigio" type="ColorRect" parent="RaizSuperior/PanelBarra/Margen/ContenedorRecursos/ItemPrestigio"]
-custom_minimum_size = Vector2(14, 14)
+[node name="IconoPrestigio" type="TextureRect" parent="RaizSuperior/PanelBarra/Margen/ContenedorRecursos/ItemPrestigio"]
+custom_minimum_size = Vector2(24, 24)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
-color = Color(0.62, 0.38, 0.92, 1)
+expand_mode = 1
+stretch_mode = 5
 
 [node name="LabelPrestigio" type="Label" parent="RaizSuperior/PanelBarra/Margen/ContenedorRecursos/ItemPrestigio"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_font_sizes/font_size = 17
-text = "Prestigio: 0"
+theme_override_font_sizes/font_size = 18
+text = "0"
 
 [node name="ItemPoblacion" type="HBoxContainer" parent="RaizSuperior/PanelBarra/Margen/ContenedorRecursos"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 6
 
-[node name="ColorPoblacion" type="ColorRect" parent="RaizSuperior/PanelBarra/Margen/ContenedorRecursos/ItemPoblacion"]
-custom_minimum_size = Vector2(14, 14)
+[node name="IconoPoblacion" type="TextureRect" parent="RaizSuperior/PanelBarra/Margen/ContenedorRecursos/ItemPoblacion"]
+custom_minimum_size = Vector2(24, 24)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
-color = Color(0.32, 0.78, 0.94, 1)
+expand_mode = 1
+stretch_mode = 5
 
 [node name="LabelPoblacion" type="Label" parent="RaizSuperior/PanelBarra/Margen/ContenedorRecursos/ItemPoblacion"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_font_sizes/font_size = 17
-text = "Pob: 0 / 0"
+theme_override_font_sizes/font_size = 18
+text = "0 / 0"
 
-[node name="ItemEdad" type="HBoxContainer" parent="RaizSuperior/PanelBarra/Margen/ContenedorRecursos"]
+[node name="SeparadorCentral" type="Control" parent="RaizSuperior/PanelBarra/Margen/ContenedorRecursos"]
+custom_minimum_size = Vector2(18, 1)
 layout_mode = 2
+size_flags_horizontal = 3
 mouse_filter = 2
-theme_override_constants/separation = 6
 
-[node name="ColorEdad" type="ColorRect" parent="RaizSuperior/PanelBarra/Margen/ContenedorRecursos/ItemEdad"]
-custom_minimum_size = Vector2(14, 14)
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-color = Color(0.92, 0.78, 0.44, 1)
-
-[node name="LabelEdad" type="Label" parent="RaizSuperior/PanelBarra/Margen/ContenedorRecursos/ItemEdad"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_font_sizes/font_size = 17
-text = "Edad Arcaica"
-
-[node name="ItemCivilizacion" type="HBoxContainer" parent="RaizSuperior/PanelBarra/Margen/ContenedorRecursos"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 6
-
-[node name="ColorCivilizacion" type="ColorRect" parent="RaizSuperior/PanelBarra/Margen/ContenedorRecursos/ItemCivilizacion"]
-custom_minimum_size = Vector2(14, 14)
+[node name="EstandarteEdad" type="PanelContainer" parent="RaizSuperior/PanelBarra/Margen/ContenedorRecursos"]
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
-color = Color(0.84, 0.58, 0.24, 1)
 
-[node name="LabelCivilizacion" type="Label" parent="RaizSuperior/PanelBarra/Margen/ContenedorRecursos/ItemCivilizacion"]
+[node name="MargenEstandarte" type="MarginContainer" parent="RaizSuperior/PanelBarra/Margen/ContenedorRecursos/EstandarteEdad"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_font_sizes/font_size = 17
-text = "Griegos"
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 4
+
+[node name="LabelEstandarte" type="Label" parent="RaizSuperior/PanelBarra/Margen/ContenedorRecursos/EstandarteEdad/MargenEstandarte"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 15
+text = "GRIEGOS • EDAD ARCAICA"
+
+[node name="BotonAvanzarEdadTop" type="Button" parent="RaizSuperior/PanelBarra/Margen/ContenedorRecursos"]
+custom_minimum_size = Vector2(52, 48)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+text = ""

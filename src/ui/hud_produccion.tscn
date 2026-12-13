@@ -1,20 +1,8 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://src/ui/hud_produccion.gd" id="1_hud_prod"]
 [ext_resource type="Script" path="res://src/ui/panel_tecnologias_edificio.gd" id="2_panel_tec"]
 [ext_resource type="Script" path="res://src/ui/panel_acciones_defensa.gd" id="3_panel_def"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_prod"]
-bg_color = Color(0.08, 0.11, 0.14, 0.88)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.38, 0.68, 0.88, 0.75)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
 
 [node name="HudProduccion" type="CanvasLayer"]
 layer = 11
@@ -22,143 +10,207 @@ script = ExtResource("1_hud_prod")
 
 [node name="RaizProduccion" type="Control" parent="."]
 layout_mode = 3
-anchors_preset = 12
-anchor_top = 1.0
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -388.0
-offset_bottom = -124.0
 grow_horizontal = 2
-grow_vertical = 0
+grow_vertical = 2
 mouse_filter = 2
 
 [node name="PanelProduccion" type="PanelContainer" parent="RaizProduccion"]
 visible = false
 layout_mode = 1
-anchors_preset = 7
-anchor_left = 0.5
+anchors_preset = 3
+anchor_left = 1.0
 anchor_top = 1.0
-anchor_right = 0.5
+anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -280.0
-offset_top = -256.0
-offset_right = 280.0
-grow_horizontal = 2
+offset_left = -674.0
+offset_top = -176.0
+offset_right = -12.0
+offset_bottom = -10.0
+grow_horizontal = 0
 grow_vertical = 0
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_prod")
+mouse_filter = 0
 
 [node name="Margen" type="MarginContainer" parent="RaizProduccion/PanelProduccion"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/margin_left = 14
-theme_override_constants/margin_top = 10
-theme_override_constants/margin_right = 14
-theme_override_constants/margin_bottom = 10
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 8
 
-[node name="VBox" type="VBoxContainer" parent="RaizProduccion/PanelProduccion/Margen"]
+[node name="HBoxPrincipal" type="HBoxContainer" parent="RaizProduccion/PanelProduccion/Margen"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="ColumnaInfo" type="VBoxContainer" parent="RaizProduccion/PanelProduccion/Margen/HBoxPrincipal"]
+custom_minimum_size = Vector2(194, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="FilaRetrato" type="HBoxContainer" parent="RaizProduccion/PanelProduccion/Margen/HBoxPrincipal/ColumnaInfo"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 8
 
-[node name="TituloEdificio" type="Label" parent="RaizProduccion/PanelProduccion/Margen/VBox"]
+[node name="MarcoRetrato" type="PanelContainer" parent="RaizProduccion/PanelProduccion/Margen/HBoxPrincipal/ColumnaInfo/FilaRetrato"]
+custom_minimum_size = Vector2(58, 58)
 layout_mode = 2
 mouse_filter = 2
-theme_override_font_sizes/font_size = 16
-text = "Producción"
-horizontal_alignment = 1
 
-[node name="ContenedorUnidades" type="HBoxContainer" parent="RaizProduccion/PanelProduccion/Margen/VBox"]
+[node name="MargenRetrato" type="MarginContainer" parent="RaizProduccion/PanelProduccion/Margen/HBoxPrincipal/ColumnaInfo/FilaRetrato/MarcoRetrato"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 12
-alignment = 1
+theme_override_constants/margin_left = 4
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 4
+theme_override_constants/margin_bottom = 4
 
-[node name="SeccionDefensa" type="HBoxContainer" parent="RaizProduccion/PanelProduccion/Margen/VBox"]
-visible = false
+[node name="IconoRetrato" type="TextureRect" parent="RaizProduccion/PanelProduccion/Margen/HBoxPrincipal/ColumnaInfo/FilaRetrato/MarcoRetrato/MargenRetrato"]
+custom_minimum_size = Vector2(46, 46)
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 10
-alignment = 1
-script = ExtResource("3_panel_def")
+expand_mode = 1
+stretch_mode = 5
 
-[node name="BotonConvertirPuerta" type="Button" parent="RaizProduccion/PanelProduccion/Margen/VBox/SeccionDefensa"]
-visible = false
-custom_minimum_size = Vector2(260, 50)
+[node name="VBoxTexto" type="VBoxContainer" parent="RaizProduccion/PanelProduccion/Margen/HBoxPrincipal/ColumnaInfo/FilaRetrato"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 14
-text = "Convertir en Puerta (20 Mad / 15 Oro)"
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 3
 
-[node name="BotonBloquearPuerta" type="Button" parent="RaizProduccion/PanelProduccion/Margen/VBox/SeccionDefensa"]
-visible = false
-custom_minimum_size = Vector2(220, 50)
+[node name="TituloEdificio" type="Label" parent="RaizProduccion/PanelProduccion/Margen/HBoxPrincipal/ColumnaInfo/FilaRetrato/VBoxTexto"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 14
-text = "Bloquear / Cerrar Puerta"
+mouse_filter = 2
+theme_override_font_sizes/font_size = 15
+text = "Centro Urbano"
+autowrap_mode = 2
 
-[node name="SeccionTecnologias" type="VBoxContainer" parent="RaizProduccion/PanelProduccion/Margen/VBox"]
+[node name="LabelSalud" type="Label" parent="RaizProduccion/PanelProduccion/Margen/HBoxPrincipal/ColumnaInfo/FilaRetrato/VBoxTexto"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 12
+text = "HP: 100 / 100"
+
+[node name="BarraSalud" type="ProgressBar" parent="RaizProduccion/PanelProduccion/Margen/HBoxPrincipal/ColumnaInfo"]
+custom_minimum_size = Vector2(0, 14)
+layout_mode = 2
+mouse_filter = 2
+value = 100.0
+show_percentage = false
+
+[node name="FilaProgreso" type="HBoxContainer" parent="RaizProduccion/PanelProduccion/Margen/HBoxPrincipal/ColumnaInfo"]
 visible = false
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 6
+
+[node name="LabelCola" type="Label" parent="RaizProduccion/PanelProduccion/Margen/HBoxPrincipal/ColumnaInfo/FilaProgreso"]
+custom_minimum_size = Vector2(68, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 12
+text = "Cola: 0/5"
+
+[node name="BarraProgreso" type="ProgressBar" parent="RaizProduccion/PanelProduccion/Margen/HBoxPrincipal/ColumnaInfo/FilaProgreso"]
+custom_minimum_size = Vector2(0, 14)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+show_percentage = false
+
+[node name="ColumnaAcciones" type="VBoxContainer" parent="RaizProduccion/PanelProduccion/Margen/HBoxPrincipal"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="FilaCasillas" type="HBoxContainer" parent="RaizProduccion/PanelProduccion/Margen/HBoxPrincipal/ColumnaAcciones"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="ContenedorUnidades" type="HBoxContainer" parent="RaizProduccion/PanelProduccion/Margen/HBoxPrincipal/ColumnaAcciones/FilaCasillas"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="SeccionDefensa" type="HBoxContainer" parent="RaizProduccion/PanelProduccion/Margen/HBoxPrincipal/ColumnaAcciones/FilaCasillas"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+script = ExtResource("3_panel_def")
+
+[node name="BotonConvertirPuerta" type="Button" parent="RaizProduccion/PanelProduccion/Margen/HBoxPrincipal/ColumnaAcciones/FilaCasillas/SeccionDefensa"]
+visible = false
+custom_minimum_size = Vector2(54, 54)
+layout_mode = 2
+focus_mode = 0
+text = ""
+
+[node name="BotonBloquearPuerta" type="Button" parent="RaizProduccion/PanelProduccion/Margen/HBoxPrincipal/ColumnaAcciones/FilaCasillas/SeccionDefensa"]
+visible = false
+custom_minimum_size = Vector2(54, 54)
+layout_mode = 2
+focus_mode = 0
+text = ""
+
+[node name="BotonAvanzarEdad" type="Button" parent="RaizProduccion/PanelProduccion/Margen/HBoxPrincipal/ColumnaAcciones/FilaCasillas"]
+visible = false
+custom_minimum_size = Vector2(54, 54)
+layout_mode = 2
+focus_mode = 0
+text = ""
+
+[node name="BotonDecretoPanel" type="Button" parent="RaizProduccion/PanelProduccion/Margen/HBoxPrincipal/ColumnaAcciones/FilaCasillas"]
+visible = false
+custom_minimum_size = Vector2(54, 54)
+layout_mode = 2
+focus_mode = 0
+text = ""
+
+[node name="SeccionTecnologias" type="VBoxContainer" parent="RaizProduccion/PanelProduccion/Margen/HBoxPrincipal/ColumnaAcciones"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
 script = ExtResource("2_panel_tec")
 
-[node name="ContenedorTecnologias" type="HBoxContainer" parent="RaizProduccion/PanelProduccion/Margen/VBox/SeccionTecnologias"]
+[node name="ContenedorTecnologias" type="HBoxContainer" parent="RaizProduccion/PanelProduccion/Margen/HBoxPrincipal/ColumnaAcciones/SeccionTecnologias"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 10
-alignment = 1
+theme_override_constants/separation = 6
 
-[node name="FilaInvestigacion" type="HBoxContainer" parent="RaizProduccion/PanelProduccion/Margen/VBox/SeccionTecnologias"]
+[node name="FilaInvestigacion" type="HBoxContainer" parent="RaizProduccion/PanelProduccion/Margen/HBoxPrincipal/ColumnaAcciones/SeccionTecnologias"]
 visible = false
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 6
 
-[node name="LabelInvestigacion" type="Label" parent="RaizProduccion/PanelProduccion/Margen/VBox/SeccionTecnologias/FilaInvestigacion"]
-custom_minimum_size = Vector2(180, 0)
+[node name="LabelInvestigacion" type="Label" parent="RaizProduccion/PanelProduccion/Margen/HBoxPrincipal/ColumnaAcciones/SeccionTecnologias/FilaInvestigacion"]
+custom_minimum_size = Vector2(140, 0)
 layout_mode = 2
 mouse_filter = 2
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 12
 text = "Investigando..."
 
-[node name="BarraInvestigacion" type="ProgressBar" parent="RaizProduccion/PanelProduccion/Margen/VBox/SeccionTecnologias/FilaInvestigacion"]
-custom_minimum_size = Vector2(0, 18)
+[node name="BarraInvestigacion" type="ProgressBar" parent="RaizProduccion/PanelProduccion/Margen/HBoxPrincipal/ColumnaAcciones/SeccionTecnologias/FilaInvestigacion"]
+custom_minimum_size = Vector2(0, 14)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
 mouse_filter = 2
 show_percentage = false
 
-[node name="BotonCancelarInv" type="Button" parent="RaizProduccion/PanelProduccion/Margen/VBox/SeccionTecnologias/FilaInvestigacion"]
-custom_minimum_size = Vector2(92, 48)
+[node name="BotonCancelarInv" type="Button" parent="RaizProduccion/PanelProduccion/Margen/HBoxPrincipal/ColumnaAcciones/SeccionTecnologias/FilaInvestigacion"]
+custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
-theme_override_font_sizes/font_size = 13
-text = "Cancelar"
-
-[node name="BotonAvanzarEdad" type="Button" parent="RaizProduccion/PanelProduccion/Margen/VBox"]
-visible = false
-custom_minimum_size = Vector2(360, 50)
-layout_mode = 2
-theme_override_font_sizes/font_size = 14
-text = "Avanzar Edad"
-
-[node name="FilaProgreso" type="HBoxContainer" parent="RaizProduccion/PanelProduccion/Margen/VBox"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 12
-
-[node name="LabelCola" type="Label" parent="RaizProduccion/PanelProduccion/Margen/VBox/FilaProgreso"]
-custom_minimum_size = Vector2(96, 0)
-layout_mode = 2
-mouse_filter = 2
-theme_override_font_sizes/font_size = 14
-text = "Cola: 0 / 5"
-
-[node name="BarraProgreso" type="ProgressBar" parent="RaizProduccion/PanelProduccion/Margen/VBox/FilaProgreso"]
-custom_minimum_size = Vector2(0, 18)
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 4
-mouse_filter = 2
-show_percentage = false
+focus_mode = 0
+text = ""

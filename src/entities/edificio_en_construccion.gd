@@ -98,17 +98,16 @@ func _aplicar_dimensiones() -> void:
 		_obstaculo.radius = 0.0 if es_granja else maxf(huella.x, huella.z) * 0.65
 		_obstaculo.height = huella.y
 	if _malla_base != null:
-		_malla_base.scale = Vector3(huella.x, 0.25, huella.z)
-		_malla_base.position = Vector3(0.0, 0.125, 0.0)
+		_malla_base.scale = Vector3(huella.x, 0.22, huella.z)
+		_malla_base.position = Vector3(0.0, 0.11, 0.0)
+	if _malla_estructura != null:
+		_malla_estructura.visible = false
 	if _seleccionable != null:
 		_seleccionable.scale = Vector3(huella.x * 1.05, 1.0, huella.z * 1.05)
+	ConstructorVisualEdificios.crear_andamios_obra(self, huella, datos_edificio, equipo_id)
 
 
 func _actualizar_visual_progreso() -> void:
-	if _malla_estructura == null or datos_edificio == null:
+	if datos_edificio == null:
 		return
-	var huella: Vector3 = datos_edificio.tamano_huella
-	var fraccion: float = lerpf(0.15, 0.95, obtener_progreso_normalizado())
-	var altura: float = huella.y * fraccion
-	_malla_estructura.scale = Vector3(huella.x * 0.86, altura, huella.z * 0.86)
-	_malla_estructura.position = Vector3(0.0, altura * 0.5, 0.0)
+	ConstructorVisualEdificios.actualizar_progreso_obra(self, obtener_progreso_normalizado())

@@ -140,15 +140,12 @@ static func rotar_hacia_objetivo(cuerpo: Node3D, objetivo: Vector3, delta: float
 		cuerpo.rotation.y = lerp_angle(cuerpo.rotation.y, atan2(dir.x, dir.z), clampf(10.0 * delta, 0.0, 1.0))
 
 static func aplicar_tinte_equipo(entidad: Node3D, equipo_id: int) -> void:
-	if entidad == null or equipo_id != 1: return
-	var mat_rojo: StandardMaterial3D = StandardMaterial3D.new()
-	mat_rojo.albedo_color = Color(0.78, 0.18, 0.18, 1.0)
-	mat_rojo.roughness = 0.8
-	for hijo: Node in entidad.get_children():
-		if hijo is MeshInstance3D:
-			var malla: MeshInstance3D = hijo as MeshInstance3D
-			if malla.name.to_lower() in ["cuerpo", "mallaprovisional", "techo", "estandarte", "estructuraprogreso", "fronton"]:
-				malla.set_surface_override_material(0, mat_rojo)
+	if entidad == null or entidad is EdificioEnConstruccion:
+		return
+	if entidad is CharacterBody3D:
+		ConstructorVisualUnidades.vestir_unidad(entidad, equipo_id)
+	elif entidad is StaticBody3D:
+		ConstructorVisualEdificios.vestir_edificio(entidad, equipo_id)
 
 static func _buscar_hijo_tipo(entidad: Node3D, tipo_clase: Variant) -> Node:
 	if entidad == null: return null

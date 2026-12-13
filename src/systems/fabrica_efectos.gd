@@ -39,10 +39,7 @@ static func destellar_dano(objetivo: Node3D) -> void:
 	if arbol == null:
 		return
 	var mallas: Array[MeshInstance3D] = []
-	for hijo: Node in objetivo.get_children():
-		var m: MeshInstance3D = hijo as MeshInstance3D
-		if m != null and not m.name.contains("Aro") and not m.name.contains("Barra"):
-			mallas.append(m)
+	_recolectar_mallas(objetivo, mallas)
 	if mallas.is_empty():
 		return
 	var mat: StandardMaterial3D = _obtener_material_destello()
@@ -54,6 +51,16 @@ static func destellar_dano(objetivo: Node3D) -> void:
 			if is_instance_valid(m) and m.material_overlay == mat:
 				m.material_overlay = null
 	)
+
+
+static func _recolectar_mallas(nodo: Node, salida: Array[MeshInstance3D]) -> void:
+	for hijo: Node in nodo.get_children():
+		if hijo.name.contains("Aro") or hijo.name.contains("Barra") or hijo.name.contains("Andamio"):
+			continue
+		if hijo is MeshInstance3D and (hijo as MeshInstance3D).visible:
+			salida.append(hijo as MeshInstance3D)
+		elif hijo is Node3D and (hijo.name == "VisualUnidad" or hijo.name == "VisualCultural"):
+			_recolectar_mallas(hijo, salida)
 
 
 static func _emitir_rafaga(

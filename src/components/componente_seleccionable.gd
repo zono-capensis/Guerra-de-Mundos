@@ -1,7 +1,7 @@
 class_name ComponenteSeleccionable
 extends Node3D
 
-## Gestiona el estado de selección y el indicador visual en el suelo para su entidad padre.
+## Gestiona la selección y el aro táctico luminoso al ras del suelo (y = 0.04) por bando.
 
 const GRUPO_SELECCIONABLES: StringName = &"componentes_seleccionables"
 
@@ -16,6 +16,7 @@ var _entidad_padre: Node3D = null
 func _ready() -> void:
 	_entidad_padre = get_parent() as Node3D
 	add_to_group(GRUPO_SELECCIONABLES)
+	_estilizar_aro_tactico()
 	_actualizar_visual()
 	if EventBus != null:
 		EventBus.seleccion_limpiada.connect(_al_limpiar_seleccion)
@@ -40,6 +41,7 @@ func seleccionar() -> void:
 	if _esta_seleccionado:
 		return
 	_esta_seleccionado = true
+	_estilizar_aro_tactico()
 	_actualizar_visual()
 	if _entidad_padre != null and EventBus != null:
 		EventBus.notificar_unidad_seleccionada(_entidad_padre)
@@ -66,6 +68,18 @@ func _al_limpiar_seleccion() -> void:
 		return
 	_esta_seleccionado = false
 	_actualizar_visual()
+
+
+func _estilizar_aro_tactico() -> void:
+	if _aro_seleccion == null:
+		return
+	_aro_seleccion.position.y = 0.04
+	var eq: int = BuscadorEntornoRTS.obtener_equipo(_entidad_padre)
+	var mat: StandardMaterial3D = StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_color = Color(0.96, 0.24, 0.22, 0.94) if eq == 1 else Color(0.32, 0.92, 0.96, 0.94)
+	_aro_seleccion.material_override = mat
 
 
 func _actualizar_visual() -> void:

@@ -18,6 +18,20 @@ func _ready() -> void:
 		_mejorar_rio_y_puentes()
 	elif bioma == Bioma.PASO_MONTANA:
 		_estilizar_montanas()
+	if EventBus != null and not EventBus.civilizacion_cambiada.is_connected(_al_cambiar_civilizacion):
+		EventBus.civilizacion_cambiada.connect(_al_cambiar_civilizacion)
+
+
+func _exit_tree() -> void:
+	if EventBus != null and EventBus.civilizacion_cambiada.is_connected(_al_cambiar_civilizacion):
+		EventBus.civilizacion_cambiada.disconnect(_al_cambiar_civilizacion)
+
+
+func _al_cambiar_civilizacion(_datos: DatosCivilizacion, equipo_id: int) -> void:
+	for nodo: Node in get_tree().get_nodes_in_group(ComponenteSalud.GRUPO_CON_SALUD):
+		var ent: Node3D = nodo as Node3D
+		if ent != null and is_instance_valid(ent) and BuscadorEntornoRTS.obtener_equipo(ent) == equipo_id:
+			BuscadorEntornoRTS.aplicar_tinte_equipo(ent, equipo_id)
 
 
 func _configurar_atmosfera() -> void:

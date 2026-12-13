@@ -18,6 +18,8 @@ static func ocultar_tooltip() -> void:
 
 static func obtener_clave_icono_entidad(entidad: Node3D) -> String:
 	if entidad == null: return "centro_urbano"
+	var datos_u: DatosUnidad = entidad.get("datos_unidad") as DatosUnidad
+	if datos_u != null: return obtener_clave_icono_unidad(datos_u)
 	if entidad is CentroUrbano: return "centro_urbano"
 	if entidad is Aldeano: return "aldeano"
 	if entidad is Muralla: return "muralla"
@@ -32,15 +34,7 @@ static func obtener_clave_icono_entidad(entidad: Node3D) -> String:
 		if nombre.contains(clave):
 			return "unidad_mitica" if clave in ["minotauro", "anubita", "valquiria"] else clave
 	if nombre.contains("taller"): return "taller_asedio"
-	if entidad is UnidadMilitar:
-		var comb: ComponenteCombate = BuscadorEntornoRTS.buscar_componente_combate(entidad)
-		if comb != null:
-			match comb.categoria_unidad:
-				DatosUnidad.CategoriaUnidad.ARQUERO: return "arquero"
-				DatosUnidad.CategoriaUnidad.CABALLERIA: return "caballeria"
-				DatosUnidad.CategoriaUnidad.ASEDIO: return "catapulta"
-				DatosUnidad.CategoriaUnidad.MITICA: return "unidad_mitica"
-				_: return "hoplita"
+	if entidad is UnidadMilitar: return "hoplita"
 	return "centro_urbano"
 
 

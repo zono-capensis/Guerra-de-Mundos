@@ -34,8 +34,6 @@ static func despachar_sobre_objetivo(unidades: Array[Node3D], colisionador: Node
 			CommandBus.emitir_orden_atacar(unidades, colisionador)
 			return true
 		return false
-	if colisionador is AsentamientoNeutral and _hay_con_constructor(unidades):
-		return (colisionador as AsentamientoNeutral).iniciar_expansion_centro(unidades, 0) != null
 	if colisionador is EdificioEnConstruccion and _hay_con_constructor(unidades):
 		CommandBus.emitir_orden_construir(unidades, colisionador)
 		return true

@@ -25,15 +25,12 @@ func _ready() -> void:
 	if EventBus != null:
 		EventBus.estado_modo_construccion_cambiado.connect(_al_cambiar_modo_construccion)
 		EventBus.estado_modo_decreto_cambiado.connect(_al_cambiar_modo_decreto)
+		EventBus.unidad_deseleccionada.connect(_al_deseleccionar_externo)
 
 func _exit_tree() -> void:
-	if EventBus == null:
-		return
-	if EventBus.estado_modo_construccion_cambiado.is_connected(_al_cambiar_modo_construccion):
-		EventBus.estado_modo_construccion_cambiado.disconnect(_al_cambiar_modo_construccion)
-	if EventBus.estado_modo_decreto_cambiado.is_connected(_al_cambiar_modo_decreto):
-		EventBus.estado_modo_decreto_cambiado.disconnect(_al_cambiar_modo_decreto)
-
+	if EventBus == null: return
+	for par: Array in [[EventBus.estado_modo_construccion_cambiado, _al_cambiar_modo_construccion], [EventBus.estado_modo_decreto_cambiado, _al_cambiar_modo_decreto], [EventBus.unidad_deseleccionada, _al_deseleccionar_externo]]:
+		if (par[0] as Signal).is_connected(par[1] as Callable): (par[0] as Signal).disconnect(par[1] as Callable)
 
 func obtener_unidades_seleccionadas() -> Array[Node3D]:
 	_depurar_seleccion_invalida()
@@ -43,41 +40,27 @@ func seleccionar_entidad_unica(entidad: Node3D) -> void:
 	if entidad == null or not is_instance_valid(entidad): return
 	var comp: ComponenteSeleccionable = BuscadorEntornoRTS.buscar_componente_seleccionable(entidad)
 	if comp == null: return
-	_limpiar_seleccion()
-	_agregar_a_seleccion(comp)
-
+	_limpiar_seleccion(); _agregar_a_seleccion(comp)
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _bloqueado_por_construccion or _bloqueado_por_decreto:
-		return
-	if event is InputEventScreenTouch:
-		_manejar_toque(event as InputEventScreenTouch)
-	elif event is InputEventScreenDrag:
-		_manejar_arrastre(event as InputEventScreenDrag)
+	if _bloqueado_por_construccion or _bloqueado_por_decreto: return
+	if event is InputEventScreenTouch: _manejar_toque(event as InputEventScreenTouch)
+	elif event is InputEventScreenDrag: _manejar_arrastre(event as InputEventScreenDrag)
 	elif event is InputEventMouseButton:
 		var boton: InputEventMouseButton = event as InputEventMouseButton
-		if boton.button_index == MOUSE_BUTTON_RIGHT and boton.pressed:
-			_procesar_accion_contextual(boton.position)
-
+		if boton.button_index == MOUSE_BUTTON_RIGHT and boton.pressed: _procesar_accion_contextual(boton.position)
 
 func _al_cambiar_modo_construccion(activo: bool) -> void:
 	_bloqueado_por_construccion = activo
-	if activo:
-		_reiniciar_gesto_seleccion()
-
+	if activo: _reiniciar_gesto_seleccion()
 
 func _al_cambiar_modo_decreto(activo: bool) -> void:
 	_bloqueado_por_decreto = activo
-	if activo:
-		_reiniciar_gesto_seleccion()
-
+	if activo: _reiniciar_gesto_seleccion()
 
 func _reiniciar_gesto_seleccion() -> void:
-	_toque_primario_activo = false
-	_arrastrando_rectangulo = false
-	_toques_activos.clear()
-	if vista_rectangulo != null:
-		vista_rectangulo.ocultar_rectangulo()
+	_toque_primario_activo = false; _arrastrando_rectangulo = false; _toques_activos.clear()
+	if vista_rectangulo != null: vista_rectangulo.ocultar_rectangulo()
 
 
 func _manejar_toque(evento: InputEventScreenTouch) -> void:
@@ -170,8 +153,21 @@ func _agregar_a_seleccion(comp: ComponenteSeleccionable) -> void:
 	comp.seleccionar()
 	if not _unidades_seleccionadas.has(entidad): _unidades_seleccionadas.append(entidad)
 
+func _al_deseleccionar_externo(entidad: Node3D) -> void:
+	var validos: Array[Node3D] = []
+	for item: Variant in _unidades_seleccionadas:
+		if is_instance_valid(item) and item != entidad:
+			var nodo: Node3D = item as Node3D
+			if nodo != null and not nodo.is_queued_for_deletion(): validos.append(nodo)
+	_unidades_seleccionadas = validos
+
 func _depurar_seleccion_invalida() -> void:
-	_unidades_seleccionadas = _unidades_seleccionadas.filter(func(e: Node3D) -> bool: return is_instance_valid(e))
+	var validos: Array[Node3D] = []
+	for item: Variant in _unidades_seleccionadas:
+		if is_instance_valid(item):
+			var nodo: Node3D = item as Node3D
+			if nodo != null and not nodo.is_queued_for_deletion(): validos.append(nodo)
+	_unidades_seleccionadas = validos
 
 func _construir_rectangulo(p1: Vector2, p2: Vector2) -> Rect2:
 	return Rect2(Vector2(minf(p1.x, p2.x), minf(p1.y, p2.y)), Vector2(absf(p2.x - p1.x), absf(p2.y - p1.y)))

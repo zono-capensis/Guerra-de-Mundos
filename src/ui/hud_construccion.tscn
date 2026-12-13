@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://src/ui/hud_construccion.gd" id="1_hud_const"]
 [ext_resource type="Resource" path="res://data/buildings/casa.tres" id="2_casa"]
@@ -11,6 +11,7 @@
 [ext_resource type="Resource" path="res://data/buildings/torre_vigilancia.tres" id="10_torre"]
 [ext_resource type="Resource" path="res://data/buildings/establo.tres" id="11_establo"]
 [ext_resource type="Resource" path="res://data/buildings/taller_asedio.tres" id="12_taller"]
+[ext_resource type="Resource" path="res://data/buildings/centro_urbano.tres" id="13_centro"]
 
 [node name="HudConstruccion" type="CanvasLayer"]
 layer = 10
@@ -25,6 +26,7 @@ datos_establo = ExtResource("11_establo")
 datos_taller = ExtResource("12_taller")
 datos_muralla = ExtResource("8_muralla")
 datos_torre = ExtResource("10_torre")
+datos_centro_urbano = ExtResource("13_centro")
 
 [node name="RaizInferior" type="Control" parent="."]
 layout_mode = 3
@@ -144,6 +146,12 @@ focus_mode = 0
 text = ""
 
 [node name="BotonTorre" type="Button" parent="RaizInferior/PanelBarra/Margen/MatrizEdificios"]
+custom_minimum_size = Vector2(54, 54)
+layout_mode = 2
+focus_mode = 0
+text = ""
+
+[node name="BotonCentroUrbano" type="Button" parent="RaizInferior/PanelBarra/Margen/MatrizEdificios"]
 custom_minimum_size = Vector2(54, 54)
 layout_mode = 2
 focus_mode = 0

@@ -5,6 +5,7 @@ extends RefCounted
 
 const COLOR_VALIDO: Color = Color(0.2, 0.95, 0.35, 0.45)
 const COLOR_INVALIDO: Color = Color(0.95, 0.22, 0.22, 0.45)
+const RADIO_SNAP_ASENTAMIENTO: float = 9.5
 
 var _fantasma: Node3D = null
 var _area: Area3D = null
@@ -14,6 +15,8 @@ var _huella: Vector3 = Vector3.ZERO
 var _posicion: Vector3 = Vector3.ZERO
 var _rotacion_y_grados: float = 0.0
 var _es_valido: bool = false
+var _requiere_asentamiento: bool = false
+var _asentamiento_objetivo: AsentamientoNeutral = null
 
 
 func crear(padre: Node, datos: DatosEdificio) -> void:
@@ -22,6 +25,8 @@ func crear(padre: Node, datos: DatosEdificio) -> void:
 		return
 	_huella = datos.tamano_huella
 	_rotacion_y_grados = 0.0
+	_requiere_asentamiento = datos.id_edificio == "centro_urbano"
+	_asentamiento_objetivo = null
 	_fantasma = Node3D.new()
 	_material = StandardMaterial3D.new()
 	_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -58,6 +63,10 @@ func actualizar_posicion(posicion_suelo: Vector3, tiene_recursos: bool) -> bool:
 		_es_valido = false
 		return false
 	_posicion = Vector3(posicion_suelo.x, 0.0, posicion_suelo.z)
+	if _requiere_asentamiento:
+		_asentamiento_objetivo = _buscar_asentamiento_cercano(_posicion)
+		if _asentamiento_objetivo != null:
+			_posicion = Vector3(_asentamiento_objetivo.global_position.x, 0.0, _asentamiento_objetivo.global_position.z)
 	_fantasma.global_position = _posicion
 	return evaluar_validez(tiene_recursos)
 
@@ -65,11 +74,17 @@ func actualizar_posicion(posicion_suelo: Vector3, tiene_recursos: bool) -> bool:
 func evaluar_validez(tiene_recursos: bool) -> bool:
 	_es_valido = false
 	if is_instance_valid(_fantasma) and _forma_validacion != null:
-		if tiene_recursos and _hay_terreno_debajo() and not _hay_solapamiento():
+		if _requiere_asentamiento:
+			_es_valido = tiene_recursos and is_instance_valid(_asentamiento_objetivo) and _asentamiento_objetivo.esta_libre()
+		elif tiene_recursos and _hay_terreno_debajo() and not _hay_solapamiento():
 			_es_valido = true
 	if _material != null:
 		_material.albedo_color = COLOR_VALIDO if _es_valido else COLOR_INVALIDO
 	return _es_valido
+
+
+func obtener_asentamiento_objetivo() -> AsentamientoNeutral:
+	return _asentamiento_objetivo if is_instance_valid(_asentamiento_objetivo) else null
 
 
 func obtener_posicion() -> Vector3:
@@ -99,6 +114,23 @@ func limpiar() -> void:
 	_forma_validacion = null
 	_material = null
 	_es_valido = false
+	_requiere_asentamiento = false
+	_asentamiento_objetivo = null
+
+
+func _buscar_asentamiento_cercano(pos: Vector3) -> AsentamientoNeutral:
+	var arbol: SceneTree = _fantasma.get_tree() if is_instance_valid(_fantasma) else null
+	if arbol == null: return null
+	var mejor: AsentamientoNeutral = null
+	var menor_d: float = RADIO_SNAP_ASENTAMIENTO
+	for nodo: Node in arbol.get_nodes_in_group(AsentamientoNeutral.GRUPO_ASENTAMIENTOS):
+		var a: AsentamientoNeutral = nodo as AsentamientoNeutral
+		if a == null or not a.esta_libre(): continue
+		var d: float = BuscadorEntornoRTS.distancia_horizontal(pos, a.global_position)
+		if d <= menor_d:
+			menor_d = d
+			mejor = a
+	return mejor
 
 
 func _hay_terreno_debajo() -> bool:

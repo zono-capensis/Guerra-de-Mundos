@@ -61,5 +61,13 @@ func iniciar_expansion_centro(unidades: Array[Node3D], equipo_id: int = 0) -> Ed
 	InicializadorNavegacion.solicitar_rehorneado_activo(get_tree())
 	if CommandBus != null:
 		CommandBus.emitir_orden_construir(unidades, obra, equipo_id)
-	queue_free()
+	liberar_asentamiento()
 	return obra
+
+
+func liberar_asentamiento() -> void:
+	ocupado = true
+	if EventBus != null:
+		EventBus.notificar_unidad_deseleccionada(self)
+	if not is_queued_for_deletion():
+		queue_free()

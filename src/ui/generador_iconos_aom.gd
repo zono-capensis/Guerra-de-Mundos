@@ -93,9 +93,11 @@ static func _dibujar_por_clave(img: Image, id: String) -> void:
 			_rect(img, 12, 10, 24, 7, Color(0.56, 0.54, 0.50))
 			_tri(img, 12, 10, 24, 3, 36, 10, rojo)
 		"centro_urbano":
-			_rect(img, 8, 22, 32, 18, Color(0.90, 0.87, 0.80))
-			_rect(img, 6, 16, 36, 7, rojo)
-			_rect(img, 20, 29, 8, 11, oro)
+			_rect(img, 6, 37, 36, 5, piedra)
+			for x: int in [10, 17, 26, 33]: _rect(img, x, 21, 5, 16, Color(0.94, 0.91, 0.84))
+			_rect(img, 8, 19, 32, 3, bronce)
+			_tri(img, 6, 19, 24, 6, 42, 19, oro)
+			_rect(img, 21, 27, 6, 10, rojo)
 		"aldeano":
 			_circ(img, 24, 14, 6, Color(0.92, 0.78, 0.62))
 			_rect(img, 17, 21, 14, 18, azul)

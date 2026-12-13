@@ -1,4 +1,4 @@
-[gd_scene load_steps=32 format=3]
+[gd_scene load_steps=33 format=3]
 
 [ext_resource type="Script" path="res://src/systems/inicializador_navegacion.gd" id="1_nav_init"]
 [ext_resource type="Script" path="res://src/systems/camara_rts.gd" id="2_camara_rts"]
@@ -24,6 +24,7 @@
 [ext_resource type="PackedScene" path="res://src/ui/hud_minimapa.tscn" id="22_hud_min"]
 [ext_resource type="PackedScene" path="res://src/ui/hud_modo_prueba.tscn" id="23_hud_qa"]
 [ext_resource type="PackedScene" path="res://src/ui/tooltip_accion_aom.tscn" id="24_tooltip"]
+[ext_resource type="Script" path="res://src/systems/ambientacion_mapa.gd" id="25_amb"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_cielo"]
 sky_top_color = Color(0.28, 0.56, 0.88, 1)
@@ -62,6 +63,10 @@ roughness = 0.92
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_entorno")
+
+[node name="AmbientacionMapa" type="Node" parent="."]
+script = ExtResource("25_amb")
+bioma = 0
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
 transform = Transform3D(0.819152, -0.439385, 0.368688, 0, 0.642788, 0.766044, -0.573576, -0.627507, 0.526541, 0, 20, 0)

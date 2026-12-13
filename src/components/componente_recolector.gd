@@ -94,6 +94,7 @@ func _procesar_recolectando(delta: float) -> void:
 	if _temporizador_ciclo < _comp_recurso.tiempo_por_ciclo: return
 	_temporizador_ciclo -= _comp_recurso.tiempo_por_ciclo
 	var a_extraer: int = mini(_comp_recurso.cantidad_por_ciclo, componente_inventario.espacio_disponible())
+	FabricaEfectos.emitir_recoleccion(get_tree(), _nodo_recurso.global_position + Vector3(0.0, 1.0, 0.0), _tipo_objetivo)
 	componente_inventario.agregar(_tipo_objetivo, _comp_recurso.extraer(a_extraer))
 	if componente_inventario.esta_lleno(): _iniciar_entrega()
 	elif not _es_recurso_valido(): _manejar_recurso_perdido()

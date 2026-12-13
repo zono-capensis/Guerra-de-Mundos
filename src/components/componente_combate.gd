@@ -129,6 +129,8 @@ func _ejecutar_golpe() -> void:
 			flecha.configurar(_cuerpo.global_position + Vector3(0.0, altura, 0.0), _objetivo, dano_efectivo, eq, 22.0, es_piedra)
 	elif _salud_objetivo != null and _salud_objetivo.esta_vivo():
 		_salud_objetivo.recibir_dano(dano_efectivo)
+		FabricaEfectos.emitir_impacto_combate(get_tree(), _objetivo.global_position + Vector3(0.0, 1.1, 0.0), false)
+		FabricaEfectos.destellar_dano(_objetivo)
 		if CivilizacionManager != null: CivilizacionManager.otorgar_prestigio_combate(eq, not _salud_objetivo.esta_vivo())
 
 func obtener_dano_efectivo(objetivo: Node3D = null) -> float:

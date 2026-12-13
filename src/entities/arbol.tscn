@@ -1,30 +1,57 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://src/components/componente_recurso.gd" id="1_recurso"]
+[ext_resource type="Script" path="res://src/components/animador_recurso_visual.gd" id="2_anim"]
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_tronco"]
 height = 3.0
 radius = 0.65
 
+[sub_resource type="CylinderMesh" id="CylinderMesh_raices"]
+top_radius = 0.34
+bottom_radius = 0.56
+height = 0.45
+radial_segments = 7
+
 [sub_resource type="CylinderMesh" id="CylinderMesh_tronco"]
-top_radius = 0.22
-bottom_radius = 0.32
-height = 1.6
-radial_segments = 8
+top_radius = 0.18
+bottom_radius = 0.36
+height = 1.85
+radial_segments = 7
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tronco"]
-albedo_color = Color(0.45, 0.28, 0.14, 1)
-roughness = 0.92
+albedo_color = Color(0.39, 0.25, 0.13, 1)
+roughness = 0.94
 
-[sub_resource type="CylinderMesh" id="CylinderMesh_copa"]
-top_radius = 0.05
-bottom_radius = 1.1
-height = 2.2
-radial_segments = 8
+[sub_resource type="SphereMesh" id="SphereMesh_copa_baja"]
+radius = 1.15
+height = 1.35
+radial_segments = 7
+rings = 3
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_copa"]
-albedo_color = Color(0.18, 0.48, 0.2, 1)
+[sub_resource type="SphereMesh" id="SphereMesh_copa_media"]
+radius = 0.92
+height = 1.2
+radial_segments = 7
+rings = 3
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_copa_alta"]
+top_radius = 0.08
+bottom_radius = 0.78
+height = 1.25
+radial_segments = 6
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_verde_oscuro"]
+albedo_color = Color(0.15, 0.42, 0.17, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_verde_oliva"]
+albedo_color = Color(0.24, 0.50, 0.19, 1)
 roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_verde_claro"]
+albedo_color = Color(0.32, 0.58, 0.22, 1)
+roughness = 0.86
 
 [node name="Arbol" type="StaticBody3D" groups=["recurso_recolectable"]]
 
@@ -32,15 +59,43 @@ roughness = 0.88
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
 shape = SubResource("CylinderShape3D_tronco")
 
+[node name="Raices" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, 0)
+mesh = SubResource("CylinderMesh_raices")
+surface_material_override/0 = SubResource("StandardMaterial3D_tronco")
+
 [node name="Tronco" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.92, 0)
 mesh = SubResource("CylinderMesh_tronco")
 surface_material_override/0 = SubResource("StandardMaterial3D_tronco")
 
-[node name="Copa" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3, 0)
-mesh = SubResource("CylinderMesh_copa")
-surface_material_override/0 = SubResource("StandardMaterial3D_copa")
+[node name="CopaGrupo" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.72, 0)
+
+[node name="CopaBase" type="MeshInstance3D" parent="CopaGrupo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, 0)
+mesh = SubResource("SphereMesh_copa_baja")
+surface_material_override/0 = SubResource("StandardMaterial3D_verde_oscuro")
+
+[node name="CopaLateral1" type="MeshInstance3D" parent="CopaGrupo"]
+transform = Transform3D(0.92, 0, 0.39, 0, 1, 0, -0.39, 0, 0.92, 0.46, 0.65, 0.28)
+mesh = SubResource("SphereMesh_copa_media")
+surface_material_override/0 = SubResource("StandardMaterial3D_verde_oliva")
+
+[node name="CopaLateral2" type="MeshInstance3D" parent="CopaGrupo"]
+transform = Transform3D(0.86, 0, -0.5, 0, 1, 0, 0.5, 0, 0.86, -0.44, 0.72, -0.24)
+mesh = SubResource("SphereMesh_copa_media")
+surface_material_override/0 = SubResource("StandardMaterial3D_verde_oscuro")
+
+[node name="CopaCumbre" type="MeshInstance3D" parent="CopaGrupo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.48, 0)
+mesh = SubResource("CylinderMesh_copa_alta")
+surface_material_override/0 = SubResource("StandardMaterial3D_verde_claro")
+
+[node name="AnimadorRecursoVisual" type="Node" parent="." node_paths=PackedStringArray("nodo_copa")]
+script = ExtResource("2_anim")
+oscilar_viento = true
+nodo_copa = NodePath("../CopaGrupo")
 
 [node name="ComponenteRecurso" type="Node" parent="."]
 script = ExtResource("1_recurso")

@@ -14,6 +14,7 @@ var _cuerpo: CharacterBody3D = null
 var _estado: Estado = Estado.INACTIVO
 var _obra: EdificioEnConstruccion = null
 var _indice_grupo: int = 0
+var _acumulador_polvo: float = 0.0
 
 
 func _ready() -> void:
@@ -67,6 +68,10 @@ func _physics_process(delta: float) -> void:
 		_procesar_yendo_a_obra()
 	elif _estado == Estado.CONSTRUYENDO:
 		BuscadorEntornoRTS.rotar_hacia_objetivo(_cuerpo, _obra.global_position, delta)
+		_acumulador_polvo += delta
+		if _acumulador_polvo >= 0.75:
+			_acumulador_polvo = 0.0
+			FabricaEfectos.emitir_construccion(get_tree(), _obra.global_position + Vector3(0.0, 0.6, 0.0))
 		var eq: int = maxi(BuscadorEntornoRTS.obtener_equipo(_cuerpo), 0)
 		var mult: float = CivilizacionManager.obtener_multiplicador_construccion(eq) if CivilizacionManager != null else 1.0
 		var factor_qa: float = 15.0 if (eq == 0 and GameState != null and GameState.modo_prueba) else 1.0

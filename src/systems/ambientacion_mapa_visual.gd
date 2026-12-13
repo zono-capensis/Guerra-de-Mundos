@@ -100,20 +100,15 @@ func _mejorar_rio_y_puentes() -> void:
 func _estilizar_montanas() -> void:
 	var raiz: Node = get_parent()
 	if raiz == null: return
+	var usa_hex: bool = ResourceLoader.exists("res://assets/models/terrain/hex_montana.glb")
 	var mat_roca: StandardMaterial3D = FabricaTexturasPBR.obtener_material_terreno("roca_montana")
-	var mat_musgo: StandardMaterial3D = FabricaTexturasPBR.obtener_material_terreno("cesped_rico")
 	for nombre: String in ["BarreraOeste", "BarreraEste"]:
 		var barrera: Node3D = raiz.find_child(nombre, true, false) as Node3D
 		if barrera == null: continue
 		for hijo: Node in barrera.get_children():
-			if hijo is MeshInstance3D: (hijo as MeshInstance3D).material_override = mat_roca
-		var offsets_x: Array[float] = [-26.0, -16.0, -6.0, 4.0, 15.0, 26.0]
-		for i: int in range(offsets_x.size()):
-			var alt: float = 5.6 + float((i * 17) % 4) * 1.4
-			var z_off: float = -1.0 if i % 2 == 0 else 1.2
-			PaletasCulturales.cilindro(barrera, 0.25, 4.2 + float(i % 2) * 1.1, alt, Vector3(offsets_x[i], alt * 0.5 + 1.2, z_off), mat_roca, 6, Vector3(0.0, float(i * 37), 0.0))
-			if i % 2 == 0:
-				PaletasCulturales.esfera(barrera, 1.55, 2.0, Vector3(offsets_x[i] + 1.6, 3.6, 2.4), mat_musgo, 6)
+			if hijo is MeshInstance3D:
+				if usa_hex: (hijo as MeshInstance3D).visible = false
+				else: (hijo as MeshInstance3D).material_override = mat_roca
 
 
 func _poblar_decoracion_ambiental() -> void:
@@ -130,13 +125,11 @@ func _poblar_decoracion_ambiental() -> void:
 		if nodo.name.contains("Mina") and nodo.get_node_or_null("VisualRecursoGLB") == null:
 			for h: Node in nodo.get_children():
 				if h is MeshInstance3D and h.name.begins_with("Roca"): (h as MeshInstance3D).material_override = mat_roca
-	var centros_tierra: PackedVector2Array = PackedVector2Array()
-	var radios_tierra: PackedFloat32Array = PackedFloat32Array()
+	var plazas_hex: Array[Vector3] = []
 	for nodo: Node in get_tree().get_nodes_in_group(ComponenteSalud.GRUPO_CON_SALUD):
 		var ent: Node3D = nodo as Node3D
 		if ent is CentroUrbano:
-			centros_tierra.append(Vector2(ent.global_position.x, ent.global_position.z))
-			radios_tierra.append(8.5)
+			plazas_hex.append(ent.global_position)
 			_brasero(deco, ent.global_position + Vector3(-3.3, 0.0, 3.2), mat_bronce, mat_fuego)
 			_brasero(deco, ent.global_position + Vector3(3.3, 0.0, 3.2), mat_bronce, mat_fuego)
 		elif ent is TemploGriego:
@@ -144,13 +137,9 @@ func _poblar_decoracion_ambiental() -> void:
 			_brasero(deco, ent.global_position + Vector3(2.4, 0.0, 2.6), mat_bronce, mat_fuego)
 	for nodo: Node in get_tree().get_nodes_in_group(AsentamientoNeutral.GRUPO_ASENTAMIENTOS):
 		if nodo is Node3D:
-			var p_a: Vector3 = (nodo as Node3D).global_position
-			centros_tierra.append(Vector2(p_a.x, p_a.z))
-			radios_tierra.append(6.4)
-	if _shader_terreno != null and not centros_tierra.is_empty():
-		_shader_terreno.set_shader_parameter("cantidad_centros_tierra", mini(centros_tierra.size(), 6))
-		_shader_terreno.set_shader_parameter("centros_tierra", centros_tierra)
-		_shader_terreno.set_shader_parameter("radios_tierra", radios_tierra)
+			plazas_hex.append((nodo as Node3D).global_position)
+	if raiz is Node3D:
+		GeneradorTerrenoHexKayKit.generar_en_escena(raiz as Node3D, int(bioma), plazas_hex)
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = 4091 + int(bioma) * 97
 	for _i: int in range(65):

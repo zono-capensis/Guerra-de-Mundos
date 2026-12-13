@@ -27,7 +27,11 @@ static func vestir_edificio(entidad: Node3D, equipo_id: int) -> void:
 	var raiz: Node3D = Node3D.new()
 	raiz.name = NOMBRE_VISUAL
 	entidad.add_child(raiz)
-	ModelosEdificiosAoM.construir(tipo, raiz, paleta)
+	var modelo_glb: Node3D = CargadorModelosGLB.intentar_cargar_modelo(tipo, false, equipo_id)
+	if modelo_glb != null:
+		raiz.add_child(modelo_glb)
+	else:
+		ModelosEdificiosAoM.construir(tipo, raiz, paleta)
 
 
 static func crear_andamios_obra(obra: Node3D, huella: Vector3, datos: DatosEdificio, equipo_id: int) -> void:

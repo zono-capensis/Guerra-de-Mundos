@@ -29,6 +29,8 @@ func _ready() -> void:
 	_destino_actual = _punto_origen
 	_espera_deambular = randf_range(0.8, 3.0)
 	_construir_modelo_low_poly()
+	var anim: ComponenteAnimacionVisual = ComponenteAnimacionVisual.new()
+	add_child(anim)
 
 
 func obtener_nombre_especie() -> String:

@@ -24,7 +24,7 @@
 [ext_resource type="PackedScene" path="res://src/ui/hud_minimapa.tscn" id="22_hud_min"]
 [ext_resource type="PackedScene" path="res://src/ui/hud_modo_prueba.tscn" id="23_hud_qa"]
 [ext_resource type="PackedScene" path="res://src/ui/tooltip_accion_aom.tscn" id="24_tooltip"]
-[ext_resource type="Script" path="res://src/systems/ambientacion_mapa.gd" id="25_amb"]
+[ext_resource type="Script" path="res://src/systems/ambientacion_mapa_visual.gd" id="25_amb"]
 [ext_resource type="PackedScene" path="res://src/entities/asentamiento_neutral.tscn" id="26_asent"]
 [ext_resource type="Script" path="res://src/systems/poblador_mapa_rts.gd" id="27_poblador"]
 

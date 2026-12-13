@@ -22,20 +22,35 @@ static func vestir_unidad(entidad: Node3D, equipo_id: int) -> void:
 	var r: Node3D = Node3D.new()
 	r.name = NOMBRE_VISUAL
 	entidad.add_child(r)
-	var p: Dictionary = PaletasCulturales.obtener_paleta(equipo_id)
-	var piel: Material = PaletasCulturales.mat(Color(0.86, 0.70, 0.54), 0.85)
-	var cuero: Material = PaletasCulturales.mat(Color(0.42, 0.27, 0.14), 0.88)
-	var bronce: Material = PaletasCulturales.mat(Color(0.78, 0.58, 0.24), 0.35, 0.70)
-	match clave:
-		"aldeano": _aldeano(r, p, piel, cuero)
-		"hoplita": _hoplita(r, p, piel, bronce)
-		"arquero": _arquero(r, p, piel, cuero)
-		"caballeria": _caballeria(r, p, piel, cuero, bronce)
-		"catapulta": _catapulta(r, p)
-		"minotauro": _minotauro(r, p, bronce)
-		"anubita": _anubita(r, p)
-		"valquiria": _valquiria(r, p, piel)
-		_: _hoplita(r, p, piel, bronce)
+	var modelo_glb: Node3D = CargadorModelosGLB.intentar_cargar_modelo(clave, true, equipo_id)
+	if modelo_glb != null:
+		r.add_child(modelo_glb)
+		if modelo_glb.has_meta("animation_player_glb"):
+			r.set_meta("animation_player_glb", modelo_glb.get_meta("animation_player_glb"))
+	else:
+		var p: Dictionary = PaletasCulturales.obtener_paleta(equipo_id)
+		var piel: Material = PaletasCulturales.mat(Color(0.86, 0.70, 0.54), 0.85)
+		var cuero: Material = PaletasCulturales.mat(Color(0.42, 0.27, 0.14), 0.88)
+		var bronce: Material = FabricaTexturasPBR.obtener_material_arquitectura("metal_bronce")
+		match clave:
+			"aldeano": _aldeano(r, p, piel, cuero)
+			"hoplita": _hoplita(r, p, piel, bronce)
+			"arquero": _arquero(r, p, piel, cuero)
+			"caballeria": _caballeria(r, p, piel, cuero, bronce)
+			"catapulta": _catapulta(r, p)
+			"minotauro": _minotauro(r, p, bronce)
+			"anubita": _anubita(r, p)
+			"valquiria": _valquiria(r, p, piel)
+			_: _hoplita(r, p, piel, bronce)
+	_conectar_animacion_visual(entidad, r)
+
+
+static func _conectar_animacion_visual(entidad: Node3D, visual: Node3D) -> void:
+	var anim: ComponenteAnimacionVisual = entidad.get_node_or_null(ComponenteAnimacionVisual.NOMBRE_NODO) as ComponenteAnimacionVisual
+	if anim == null:
+		anim = ComponenteAnimacionVisual.new()
+		entidad.add_child(anim)
+	anim.actualizar_visual(visual)
 
 
 static func detectar_tipo_unidad(entidad: Node3D) -> String:

@@ -126,6 +126,7 @@ func _morir() -> void:
 	_muerto = true
 	var padre: Node3D = get_parent() as Node3D
 	if padre != null:
+		EfectosVisualesRTS.reproducir_caida_muerte(padre)
 		entidad_muerta.emit(padre)
 		if EventBus != null:
 			EventBus.notificar_entidad_muerta(padre)

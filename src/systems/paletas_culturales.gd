@@ -34,46 +34,50 @@ static func obtener_color_bando(equipo_id: int, civ_idx: int) -> Color:
 
 static func obtener_paleta(equipo_id: int) -> Dictionary:
 	var civ: int = obtener_indice_civilizacion(equipo_id)
-	var bando: Color = obtener_color_bando(equipo_id, civ)
+	var tela: StandardMaterial3D = FabricaTexturasPBR.obtener_material_arquitectura("tela_bando", equipo_id)
+	var bronce: StandardMaterial3D = FabricaTexturasPBR.obtener_material_arquitectura("metal_bronce")
+	var madera_pbr: StandardMaterial3D = FabricaTexturasPBR.obtener_material_arquitectura("madera_nordica")
+	var roca_pbr: StandardMaterial3D = FabricaTexturasPBR.obtener_material_terreno("roca_montana")
+	var tierra_pbr: StandardMaterial3D = FabricaTexturasPBR.obtener_material_terreno("tierra_camino")
 	if civ == CIV_EGIPCIOS:
 		return {
 			"civ": civ,
-			"muro": mat(Color(0.86, 0.75, 0.50), 0.90),
-			"piedra": mat(Color(0.72, 0.58, 0.36), 0.92),
-			"techo": mat(Color(0.90, 0.84, 0.68), 0.88),
-			"madera": mat(Color(0.54, 0.37, 0.20), 0.90),
-			"oro": mat(Color(0.95, 0.78, 0.22), 0.26, 0.78),
-			"bando": mat(bando, 0.75),
-			"brillo": mat_emisivo(Color(1.0, 0.74, 0.22), 0.85),
-			"hierro": mat(Color(0.60, 0.62, 0.66), 0.38, 0.65),
-			"tierra": mat(Color(0.42, 0.30, 0.16), 0.95),
+			"muro": FabricaTexturasPBR.obtener_material_arquitectura("arenisca_egipcia"),
+			"piedra": FabricaTexturasPBR.obtener_material_terreno("arena_ribera"),
+			"techo": FabricaTexturasPBR.obtener_material_arquitectura("arenisca_egipcia"),
+			"madera": madera_pbr,
+			"oro": bronce,
+			"bando": tela,
+			"brillo": mat_emisivo(Color(1.0, 0.74, 0.22), 1.35),
+			"hierro": mat(Color(0.60, 0.62, 0.66), 0.36, 0.68),
+			"tierra": tierra_pbr,
 			"cultivo": mat(Color(0.82, 0.70, 0.24), 0.88),
 		}
 	if civ == CIV_NORDICOS:
 		return {
 			"civ": civ,
-			"muro": mat(Color(0.36, 0.24, 0.14), 0.92),
-			"piedra": mat(Color(0.48, 0.48, 0.46), 0.94),
-			"techo": mat(Color(0.56, 0.48, 0.26), 0.92),
-			"madera": mat(Color(0.46, 0.30, 0.16), 0.90),
-			"oro": mat(Color(0.88, 0.72, 0.26), 0.32, 0.68),
-			"bando": mat(bando, 0.75),
-			"brillo": mat_emisivo(Color(1.0, 0.54, 0.18), 0.90),
-			"hierro": mat(Color(0.52, 0.55, 0.60), 0.35, 0.72),
-			"tierra": mat(Color(0.38, 0.28, 0.16), 0.95),
+			"muro": madera_pbr,
+			"piedra": roca_pbr,
+			"techo": mat(Color(0.56, 0.48, 0.26), 0.90),
+			"madera": madera_pbr,
+			"oro": bronce,
+			"bando": tela,
+			"brillo": mat_emisivo(Color(1.0, 0.56, 0.18), 1.40),
+			"hierro": mat(Color(0.52, 0.55, 0.60), 0.34, 0.74),
+			"tierra": tierra_pbr,
 			"cultivo": mat(Color(0.48, 0.64, 0.24), 0.88),
 		}
 	return {
 		"civ": civ,
-		"muro": mat(Color(0.92, 0.90, 0.84), 0.84),
-		"piedra": mat(Color(0.74, 0.72, 0.66), 0.90),
-		"techo": mat(Color(0.76, 0.34, 0.22), 0.86),
-		"madera": mat(Color(0.52, 0.34, 0.18), 0.90),
-		"oro": mat(Color(0.94, 0.76, 0.24), 0.28, 0.75),
-		"bando": mat(bando, 0.75),
-		"brillo": mat_emisivo(Color(1.0, 0.68, 0.20), 0.85),
+		"muro": FabricaTexturasPBR.obtener_material_arquitectura("marmol_griego"),
+		"piedra": roca_pbr,
+		"techo": FabricaTexturasPBR.obtener_material_arquitectura("teja_terracota"),
+		"madera": madera_pbr,
+		"oro": bronce,
+		"bando": tela,
+		"brillo": mat_emisivo(Color(1.0, 0.70, 0.20), 1.35),
 		"hierro": mat(Color(0.68, 0.70, 0.74), 0.34, 0.70),
-		"tierra": mat(Color(0.44, 0.31, 0.17), 0.95),
+		"tierra": tierra_pbr,
 		"cultivo": mat(Color(0.86, 0.74, 0.24), 0.86),
 	}
 

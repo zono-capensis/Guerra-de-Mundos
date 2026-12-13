@@ -46,7 +46,7 @@ func _physics_process(delta: float) -> void:
 		_acum_chispa += delta
 		if _acum_chispa >= 0.08:
 			_acum_chispa = 0.0
-			FabricaEfectos.emitir_impacto_combate(get_tree(), global_position, false)
+			EfectosVisualesRTS.emitir_estela_proyectil(get_tree(), global_position, true)
 		if t >= 1.0:
 			_aplicar_impacto()
 		return
@@ -57,6 +57,10 @@ func _physics_process(delta: float) -> void:
 		return
 	global_position += delta_pos.normalized() * paso
 	look_at(punto_impacto, Vector3.UP)
+	_acum_chispa += delta
+	if _acum_chispa >= 0.055:
+		_acum_chispa = 0.0
+		EfectosVisualesRTS.emitir_estela_proyectil(get_tree(), global_position, false)
 
 
 func _aplicar_impacto() -> void:

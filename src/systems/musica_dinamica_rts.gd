@@ -29,8 +29,18 @@ func _ready() -> void:
 	_player_paz = _crear_reproductor("MusicaPaz", _stream_paz)
 	_player_combate = _crear_reproductor("MusicaCombate", _stream_combate)
 	_actualizar_mezcla_db()
-	_player_paz.play()
-	_player_combate.play()
+	if AudioServer.get_driver_name() != "Dummy":
+		_player_paz.play()
+		_player_combate.play()
+
+
+func _exit_tree() -> void:
+	for p: AudioStreamPlayer in [_player_paz, _player_combate]:
+		if p != null and is_instance_valid(p):
+			p.stop()
+			p.stream = null
+	_stream_paz = null
+	_stream_combate = null
 
 
 func _process(delta: float) -> void:

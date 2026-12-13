@@ -32,6 +32,15 @@ func _ready() -> void:
 	_conectar_eventos_globales()
 	get_tree().node_added.connect(_al_agregar_nodo_arbol)
 
+func _exit_tree() -> void:
+	if get_tree() != null and get_tree().node_added.is_connected(_al_agregar_nodo_arbol):
+		get_tree().node_added.disconnect(_al_agregar_nodo_arbol)
+	for p: AudioStreamPlayer in _pool_ui:
+		if is_instance_valid(p): p.stop(); p.stream = null
+	for p3: AudioStreamPlayer3D in _pool_3d:
+		if is_instance_valid(p3): p3.stop(); p3.stream = null
+	BancoSonidosRTS.limpiar_cache()
+
 func reproducir_ui(nombre_sonido: String, cooldown_seg: float = 0.04) -> bool:
 	if silenciado or volumen_sfx <= 0.001 or _pool_ui.is_empty(): return false
 	if not _permitir_disparo("ui_" + nombre_sonido, cooldown_seg): return false
@@ -40,7 +49,7 @@ func reproducir_ui(nombre_sonido: String, cooldown_seg: float = 0.04) -> bool:
 	var player: AudioStreamPlayer = _obtener_reproductor_ui()
 	player.stream = stream
 	player.pitch_scale = randf_range(0.97, 1.03)
-	player.play()
+	if AudioServer.get_driver_name() != "Dummy": player.play()
 	return true
 
 func reproducir_3d(nombre_sonido: String, posicion_mundo: Vector3, cooldown_seg: float = COOLDOWN_EVENTO_DEFECTO) -> bool:
@@ -52,7 +61,7 @@ func reproducir_3d(nombre_sonido: String, posicion_mundo: Vector3, cooldown_seg:
 	player.global_position = posicion_mundo
 	player.stream = stream
 	player.pitch_scale = randf_range(0.93, 1.07)
-	player.play()
+	if AudioServer.get_driver_name() != "Dummy": player.play()
 	return true
 
 func notificar_combate_activo(_posicion_mundo: Vector3 = Vector3.ZERO) -> void:

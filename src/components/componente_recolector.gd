@@ -148,7 +148,9 @@ func _iniciar_entrega() -> void:
 
 func _navegar_a_perimetro(objetivo: Vector3, radio: float) -> void:
 	var mapa: RID = componente_movimiento.agente_navegacion.get_navigation_map() if componente_movimiento.agente_navegacion != null else RID()
-	componente_movimiento.establecer_destino(BuscadorEntornoRTS.calcular_punto_perimetro(_cuerpo.global_position, objetivo, radio, _indice_grupo, mapa))
+	var dispersion_id: float = (float(posmod(_cuerpo.get_instance_id(), 9)) - 4.0) * (0.12 if _indice_grupo > 0 else 0.32)
+	var punto: Vector3 = BuscadorEntornoRTS.calcular_punto_perimetro(_cuerpo.global_position, objetivo, radio, _indice_grupo, mapa, dispersion_id)
+	componente_movimiento.establecer_destino(punto)
 
 
 func _manejar_recurso_perdido() -> void:

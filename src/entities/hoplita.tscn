@@ -65,11 +65,14 @@ surface_material_override/0 = SubResource("StandardMaterial3D_bronce")
 
 [node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
 path_desired_distance = 0.6
-target_desired_distance = 0.6
+target_desired_distance = 0.4
 path_height_offset = 0.5
 avoidance_enabled = true
 height = 1.85
-radius = 0.55
+radius = 0.46
+neighbor_distance = 3.5
+max_neighbors = 6
+time_horizon_agents = 0.6
 max_speed = 6.0
 
 [node name="ComponenteMovimiento3D" type="Node" parent="." node_paths=PackedStringArray("agente_navegacion")]

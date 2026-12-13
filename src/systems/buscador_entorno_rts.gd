@@ -127,14 +127,15 @@ static func calcular_punto_perimetro(
 	objetivo: Vector3,
 	radio: float,
 	indice_grupo: int,
-	mapa_nav: RID
+	mapa_nav: RID,
+	angulo_extra: float = 0.0
 ) -> Vector3:
 	var dir: Vector3 = origen - objetivo
 	dir.y = 0.0
 	dir = dir.normalized() if dir.length_squared() > 0.001 else Vector3.RIGHT
 	var signo: float = -1.0 if (indice_grupo % 2) == 1 else 1.0
 	var paso: int = int(ceil(float(indice_grupo) * 0.5))
-	dir = dir.rotated(Vector3.UP, signo * float(paso) * 0.55)
+	dir = dir.rotated(Vector3.UP, signo * float(paso) * 0.72 + angulo_extra)
 	var candidato: Vector3 = Vector3(objetivo.x + dir.x * radio, 0.0, objetivo.z + dir.z * radio)
 	if mapa_nav.is_valid():
 		var ajustado: Vector3 = NavigationServer3D.map_get_closest_point(mapa_nav, candidato)

@@ -83,11 +83,29 @@ func _determinar_estado() -> String:
 
 
 func _reproducir_clip_glb(estado: String) -> void:
-	var clip: String = estado
-	if not _anim_player.has_animation(clip):
-		clip = "Attack" if (estado == "Work" and _anim_player.has_animation("Attack")) else "Idle"
-	if _anim_player.has_animation(clip) and _anim_player.current_animation != clip:
-		_anim_player.play(clip)
+	var candidatos: PackedStringArray = PackedStringArray()
+	match estado:
+		"Walk":
+			candidatos = PackedStringArray(["Walk", "Running_A", "Walking_A", "Walking_B"]) if not _es_aldeano() else PackedStringArray(["Walk", "Walking_A", "Running_A"])
+		"Attack":
+			candidatos = PackedStringArray(["Attack", "1H_Melee_Attack_Chop", "2H_Ranged_Shoot", "Throw", "Use_Item"])
+		"Work":
+			candidatos = PackedStringArray(["Work", "Interact", "Use_Item", "PickUp"])
+		"Dead":
+			candidatos = PackedStringArray(["Death_A", "Death_B"])
+		_:
+			candidatos = PackedStringArray(["Idle", "Idle_A", "Idle_B"])
+	var elegido: String = ""
+	for c: String in candidatos:
+		if _anim_player.has_animation(c):
+			elegido = c
+			break
+	if not elegido.is_empty() and _anim_player.current_animation != elegido:
+		_anim_player.play(elegido, 0.14)
+
+
+func _es_aldeano() -> bool:
+	return _cuerpo is Aldeano
 
 
 func _aplicar_animacion_procedural(delta: float) -> void:

@@ -53,6 +53,13 @@ static func reproducir_caida_muerte(entidad: Node3D) -> void:
 	arbol.current_scene.add_child(tumba)
 	tumba.global_transform = entidad.global_transform
 	visual.reparent(tumba, false)
+	var ap: AnimationPlayer = visual.get_meta("animation_player_glb") as AnimationPlayer if visual.has_meta("animation_player_glb") else null
+	if ap != null and is_instance_valid(ap) and ap.has_animation("Death_A"):
+		ap.play("Death_A")
+		var tw_g: Tween = tumba.create_tween()
+		tw_g.tween_interval(0.95)
+		tw_g.tween_callback(tumba.queue_free)
+		return
 	var tw: Tween = tumba.create_tween()
 	tw.set_parallel(true)
 	tw.tween_property(visual, "rotation_degrees:x", 84.0, 0.42).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)

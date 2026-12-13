@@ -30,6 +30,7 @@ func _ready() -> void:
 	if padre != null and not padre.is_in_group(GRUPO_RECURSO_RECOLECTABLE):
 		padre.add_to_group(GRUPO_RECURSO_RECOLECTABLE)
 	if not recurso_infinito and padre is Node3D:
+		CargadorModelosGLB.vestir_recurso(padre as Node3D, tipo_recurso)
 		_crear_barra_3d(padre as Node3D)
 	set_process(not recurso_infinito)
 

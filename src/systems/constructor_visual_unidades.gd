@@ -22,7 +22,7 @@ static func vestir_unidad(entidad: Node3D, equipo_id: int) -> void:
 	var r: Node3D = Node3D.new()
 	r.name = NOMBRE_VISUAL
 	entidad.add_child(r)
-	var modelo_glb: Node3D = CargadorModelosGLB.intentar_cargar_modelo(clave, true, equipo_id)
+	var modelo_glb: Node3D = CargadorModelosGLB.intentar_cargar_modelo(clave, "units", equipo_id, entidad)
 	if modelo_glb != null:
 		r.add_child(modelo_glb)
 		if modelo_glb.has_meta("animation_player_glb"):

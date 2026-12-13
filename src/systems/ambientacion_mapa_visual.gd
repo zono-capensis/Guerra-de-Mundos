@@ -36,29 +36,21 @@ func _configurar_iluminacion_dorada() -> void:
 	if raiz == null: return
 	var luz: DirectionalLight3D = raiz.find_child("DirectionalLight3D", false, false) as DirectionalLight3D
 	if luz != null:
-		luz.light_color = Color(1.0, 0.91, 0.74, 1.0)
-		luz.light_energy = 1.32
-		luz.shadow_enabled = true
+		luz.light_color = Color(1.0, 0.91, 0.74, 1.0); luz.light_energy = 1.32; luz.shadow_enabled = true
 		luz.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
-		luz.directional_shadow_blend_splits = true
-		luz.shadow_blur = 1.4
-		luz.directional_shadow_max_distance = 200.0
+		luz.directional_shadow_blend_splits = true; luz.shadow_blur = 1.4; luz.directional_shadow_max_distance = 200.0
 		luz.rotation_degrees = Vector3(-46.0, 34.0, 0.0)
 	var entorno_nodo: WorldEnvironment = raiz.find_child("WorldEnvironment", false, false) as WorldEnvironment
 	if entorno_nodo == null or entorno_nodo.environment == null: return
 	var env: Environment = entorno_nodo.environment
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_sky_contribution = 0.65
-	env.tonemap_mode = Environment.TONE_MAPPER_ACES
-	env.tonemap_exposure = 1.06
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY; env.ambient_light_sky_contribution = 0.65
+	env.tonemap_mode = Environment.TONE_MAPPER_ACES; env.tonemap_exposure = 1.06
 	env.glow_enabled = true; env.glow_intensity = 0.35; env.glow_bloom = 0.12; env.glow_hdr_threshold = 1.05
 	env.sdfgi_enabled = false; env.ssao_enabled = false; env.ssr_enabled = false
 	if env.sky != null and env.sky.sky_material is ProceduralSkyMaterial:
 		var cielo: ProceduralSkyMaterial = env.sky.sky_material as ProceduralSkyMaterial
-		cielo.sky_top_color = Color(0.22, 0.52, 0.88, 1.0)
-		cielo.sky_horizon_color = Color(0.92, 0.79, 0.58, 1.0)
-		cielo.ground_horizon_color = Color(0.68, 0.59, 0.43, 1.0)
-		cielo.ground_bottom_color = Color(0.22, 0.25, 0.18, 1.0)
+		cielo.sky_top_color = Color(0.22, 0.52, 0.88, 1.0); cielo.sky_horizon_color = Color(0.92, 0.79, 0.58, 1.0)
+		cielo.ground_horizon_color = Color(0.68, 0.59, 0.43, 1.0); cielo.ground_bottom_color = Color(0.22, 0.25, 0.18, 1.0)
 
 
 func _aplicar_terreno_pbr() -> void:
@@ -131,7 +123,7 @@ func _poblar_decoracion_ambiental() -> void:
 	var mat_bronce: StandardMaterial3D = FabricaTexturasPBR.obtener_material_arquitectura("metal_bronce")
 	var mat_fuego: StandardMaterial3D = PaletasCulturales.mat_emisivo(Color(1.0, 0.56, 0.14, 1.0), 2.1)
 	for nodo: Node in get_tree().get_nodes_in_group("recurso_recolectable"):
-		if nodo.name.contains("Mina"):
+		if nodo.name.contains("Mina") and nodo.get_node_or_null("VisualRecursoGLB") == null:
 			for h: Node in nodo.get_children():
 				if h is MeshInstance3D and h.name.begins_with("Roca"): (h as MeshInstance3D).material_override = mat_roca
 	for nodo: Node in get_tree().get_nodes_in_group(ComponenteSalud.GRUPO_CON_SALUD):
